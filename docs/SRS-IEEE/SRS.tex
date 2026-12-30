@@ -1785,6 +1785,10 @@ This section lists what \progname{} shall do, grouped by feature area. Each requ
   uses, or one that differs from it only in letter case, is asked to choose a
   different one, and no account is created until they do.}
   {\srref{SR_EasyStart}, \srref{SR_ShareProgress}, G2, G3}
+\freq{FR_ConfirmMinimumAge}
+  {(HA SEC-37) The system shall not create an account until the user confirms that they are at least \texttt{MIN\_USER\_AGE} years old.}
+  {A test user who does not confirm their age while signing up has no account created.}
+  {\srref{SR_ProtectData}, G3, Hazard Analysis CA2}
 \end{itemize}
 
 
