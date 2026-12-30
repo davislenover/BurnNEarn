@@ -1789,6 +1789,10 @@ This section lists what \progname{} shall do, grouped by feature area. Each requ
   {(HA SEC-37) The system shall not create an account until the user confirms that they are at least \texttt{MIN\_USER\_AGE} years old.}
   {A test user who does not confirm their age while signing up has no account created.}
   {\srref{SR_ProtectData}, G3, Hazard Analysis CA2}
+\freq{FR_SignIn}
+  {The system shall let a registered user sign in using the email address and password of their account.}
+  {A test user who types the email address and password of their account is signed in. A test user who types a wrong password, or an email address that has no account, stays signed out.}
+  {\srref{SR_ProtectData}, G2}
 \end{itemize}
 
 
