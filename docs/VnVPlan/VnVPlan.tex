@@ -92,8 +92,8 @@ Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
 Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for portfolio
   feedback (ut-learn-1 to 4), knowledge check grading (ut-learn-5)
   and the passing threshold (ut-learn-6) (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added the shared update visibility test
-  (ut-social-1) to Section 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Clarified function names in 5.1. Added
+  ut-social-1 and ut-social-2 to 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -3927,6 +3927,11 @@ Each test identifies its module by the number in the Module Interface
 Specification (MIS). The sign-up rules for Users (M8) and the Learning
 (M14) and Social (M15) modules are planned for Revision~0.
 
+\medskip\noindent
+\textbf{Function names and signatures may change during implementation.}
+Use the module's current interface to verify the behaviour and expected
+outputs specified in each test.
+
 \subsection{Tests for Functional Requirements}
 
 % The optional first argument explains the feature below the test title.
@@ -4326,6 +4331,45 @@ Specification (MIS). The sign-up rules for Users (M8) and the Learning
    2.~Share an update with either C alone or both B and C.\par
    3.~Call \texttt{feed} for B before and after removing B as a friend.\par
    4.~Verify that the update's visibility matches the expected outputs.}
+
+\unitcase
+  [Users become friends only after the recipient accepts a pending
+   friend request.]
+  {ut-social-2 (M15) Friend request handling}
+  {FR62, FR63, SEC-36}
+  {pytest}
+  {User A has sent a pending friend request to user B. Neither user
+   is friends with the other.}
+  {The user and response shown in each row.}
+  {The result, pending request status and friendship status after
+   each case.\par\smallskip
+   \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+     \toprule
+     \textbf{Input} & \textbf{Expected result} &
+       \textbf{Request pending} & \textbf{Friends} \\
+     \midrule
+     B accepts & Success & No & Yes \\
+     B declines & Success & No & No \\
+     A attempts to accept & \texttt{NoResultFound} & Yes & No \\
+     B accepts after declining & \texttt{NoResultFound} & No & No \\
+     \bottomrule
+   \end{tabularx}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR62 and SEC-36 require acceptance by the recipient before a
+       friendship is established.
+     \item FR63 requires declined requests to be removed without
+       establishing a friendship.
+     \item Attempting acceptance by the sender tests authorization.
+     \item Attempting acceptance after rejection tests whether previously
+       resolved requests can be reused.
+   \end{itemize}}
+  {1.~Initialize a pending friend request from A to B independently for
+   each case.\par
+   2.~Call \texttt{answer\_request} with the specified user and response.\par
+   3.~Verify the expected result or exception.\par
+   4.~Verify the resulting friendship status and pending request records.}
 
 \bibliographystyle{plainnat}
 
