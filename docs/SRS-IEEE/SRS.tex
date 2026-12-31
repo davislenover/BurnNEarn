@@ -2471,7 +2471,7 @@ data \progname{} collects, which is listed in Section~\ref{SecDataDictionary},
 and keep it correct. Each one keeps its Hazard Analysis identifier and
 wording. The other Hazard Analysis requirements appear in Section~\ref{SecFR},
 except SAF-5, which applies only if goal suggestions are added, and SEC-36,
-which is split between \rref{FR_ManageFriends} and \rref{FR_ManageFriends}.
+which is covered by \rref{FR_ManageFriends}.
 
 \begin{description}
 
@@ -2826,7 +2826,7 @@ session only in the operating system's secure storage.
   retry tests, no duplicate or incomplete trades are recorded.
 
   \textit{Traces to:} G4,
-  \rref{FR_RecordTradeFullyAndOnce}, \rref{FR_RecordTradeFullyAndOnce},
+  \rref{FR_RecordTradeFullyAndOnce},
   Hazard Analysis SEC-5 and SEC-6.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Security}:]
@@ -2887,76 +2887,49 @@ Stakeholder Req & Use Case & Functional Req \\
 \midrule
 
 \srref{SR_PastMarkets}, \srref{SR_RiskFree} & \ucref{UC_MarketScenario} & \rref{FR_PracticeMarketScenario} \\
-\srref{SR_PastMarkets} & \ucref{UC_MarketScenario} & \rref{FR_PracticeMarketScenario} \\
-\srref{SR_PastMarkets} & \ucref{UC_MarketScenario} & \rref{FR_PracticeMarketScenario} \\
 \srref{SR_PastMarkets} & \ucref{UC_MarketScenario} & \rref{FR_LabelScenarioScreens} \\
-\srref{SR_EasyStart} & \ucref{UC_ManageAccount} & \rref{FR_CreateAccount} \\
+\srref{SR_EasyStart}, \srref{SR_ShareProgress} & \ucref{UC_ManageAccount} & \rref{FR_CreateAccount} \\
 \srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_ConfirmMinimumAge} \\
-\srref{SR_ShareProgress} & \ucref{UC_ManageAccount} & \rref{FR_CreateAccount} \\
 \srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_SignIn} \\
 \srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_SignOut} \\
 \srref{SR_ControlOwnData} & \ucref{UC_ManageAccount} & \rref{FR_ResetPassword} \\
-\srref{SR_ControlOwnData} & \ucref{UC_ManageAccount} & \rref{FR_EditProfile} \\
-\srref{SR_AllAbilities}, \srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_EditProfile} \\
+\srref{SR_ControlOwnData}, \srref{SR_AllAbilities}, \srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_EditProfile} \\
 \srref{SR_ControlOwnData} & \ucref{UC_ManageAccount} & \rref{FR_DownloadMyData} \\
 \srref{SR_ControlOwnData} & \ucref{UC_DeleteAccount} & \rref{FR_DeleteAccount} \\
-\srref{SR_ControlOwnData} & \ucref{UC_DeleteAccount} & \rref{FR_DeleteAccount} \\
 
-\srref{SR_AllAbilities} & \ucref{UC_EarnCurrency} & \rref{FR_EarnCurrencyFromActivity} \\
-\srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency} & \rref{FR_EarnCurrencyFromActivity} \\
+\srref{SR_AllAbilities}, \srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency}, \ucref{UC_RecordActivity} & \rref{FR_EarnCurrencyFromActivity} \\
 \srref{SR_SafeMotivation} & \ucref{UC_EarnCurrency} & \rref{FR_ShowHealthNotice} \\
-\srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency} & \rref{FR_EarnCurrencyFromActivity} \\
-\srref{SR_EarnFromActivity} & \ucref{UC_RecordActivity} & \rref{FR_EarnCurrencyFromActivity} \\
 \srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency} & \rref{FR_RejectImplausibleActivity} \\
 \srref{SR_SafeMotivation} & \ucref{UC_EarnCurrency} & \rref{FR_LimitDailyCurrency} \\
 \srref{SR_OwnGoals} & \ucref{UC_GoalsStreaks} & \rref{FR_SetActivityGoal} \\
-\srref{SR_OwnGoals} & \ucref{UC_GoalsStreaks} & \rref{FR_SetActivityGoal} \\
-\srref{SR_OwnGoals} & \ucref{UC_GoalsStreaks} & \rref{FR_SetActivityGoal} \\
-\srref{SR_SeeProgress} & \ucref{UC_GoalsStreaks} & \rref{FR_ShowStreakWithRestDays} \\
-\srref{SR_SafeMotivation} & \ucref{UC_GoalsStreaks} & \rref{FR_ShowStreakWithRestDays} \\
+\srref{SR_SeeProgress}, \srref{SR_SafeMotivation} & \ucref{UC_GoalsStreaks} & \rref{FR_ShowStreakWithRestDays} \\
 \srref{SR_SafeMotivation}, \srref{SR_NoHarmfulComparison} & \ucref{UC_GoalsStreaks} & \rref{FR_NoPenaltyForMissedGoal} \\
 \srref{SR_SeeProgress} & \ucref{UC_GoalsStreaks} & \rref{FR_ShowMilestones} \\
 \srref{SR_SafeMotivation}, \srref{SR_AllAbilities} & \ucref{UC_EarnCurrency} & \rref{FR_NoRewardForWeightOrCalories} \\
 \srref{SR_SeeProgress} & \ucref{UC_GoalsStreaks} & \rref{FR_ShowActivityTrends} \\
 
 \srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_OfferTradableAssets} \\
-\srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_OfferTradableAssets} \\
-\srref{SR_UpdateContent} & -- & \rref{FR_UpdateMarketAssets} \\
-\srref{SR_RiskFree}, \srref{SR_UpdateContent} & -- & \rref{FR_UpdateMarketAssets} \\
-\srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_ShowRealPrices} \\
+\srref{SR_UpdateContent}, \srref{SR_RiskFree} & -- & \rref{FR_UpdateMarketAssets} \\
 \srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_ShowRealPrices} \\
 \srref{SR_NotAdvice} & \ucref{UC_BuyAsset} & \rref{FR_ShowSimulationNotice} \\
 \srref{SR_RiskFree}, \srref{SR_LearnByDoing} & \ucref{UC_BuyAsset} & \rref{FR_BuyAndSellShares} \\
-\srref{SR_RiskFree}, \srref{SR_LearnByDoing} & \ucref{UC_BuyAsset} & \rref{FR_BuyAndSellShares} \\
-\srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_RecordTradeFullyAndOnce} \\
 \srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_RecordTradeFullyAndOnce} \\
 \srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_NoTradeOnOldPrice} \\
 \srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_QueueTradeWhenMarketClosed} \\
 \srref{SR_SeeProgress} & \ucref{UC_InvestmentFeedback} & \rref{FR_ShowPortfolio} \\
-\srref{SR_SeeProgress} & \ucref{UC_InvestmentFeedback} & \rref{FR_ShowPortfolio} \\
-\srref{SR_NotAdvice} & \ucref{UC_InvestmentFeedback} & \rref{FR_LabelSimulatedValuesAndGainLoss} \\
-\srref{SR_Accessible} & \ucref{UC_InvestmentFeedback} & \rref{FR_LabelSimulatedValuesAndGainLoss} \\
+\srref{SR_NotAdvice}, \srref{SR_Accessible} & \ucref{UC_InvestmentFeedback} & \rref{FR_LabelSimulatedValuesAndGainLoss} \\
 \srref{SR_NotAdvice} & \ucref{UC_InvestmentFeedback} & \rref{FR_NoAssetRecommendation} \\
 
 \srref{SR_LearnInContext}, \srref{SR_CanadianContext} & \ucref{UC_LearnConcepts} & \rref{FR_ExplainCoreConcepts} \\
-\srref{SR_LearnInContext} & \ucref{UC_LearnConcepts} & \rref{FR_ExplainCoreConcepts} \\
 \srref{SR_LearnFromDecisions} & \ucref{UC_InvestmentFeedback} & \rref{FR_ExplainPortfolioChange} \\
 \srref{SR_LearnByDoing}, \srref{SR_LearnFromDecisions} & \ucref{UC_InvestmentFeedback} & \rref{FR_ShowTradeEffect} \\
 \srref{SR_LearnFromDecisions}, \srref{SR_NotAdvice} & \ucref{UC_InvestmentFeedback} & \rref{FR_ExplainDiversification} \\
-\srref{SR_LearnByDoing} & \ucref{UC_KnowledgeCheck} & \rref{FR_KnowledgeChecksWithResults} \\
-\srref{SR_LearnFromDecisions} & \ucref{UC_KnowledgeCheck} & \rref{FR_KnowledgeChecksWithResults} \\
+\srref{SR_LearnByDoing}, \srref{SR_LearnFromDecisions} & \ucref{UC_KnowledgeCheck} & \rref{FR_KnowledgeChecksWithResults} \\
 \srref{SR_SeeProgress} & \ucref{UC_KnowledgeCheck} & \rref{FR_ShowLearningProgress} \\
-\srref{SR_UpdateContent} & \ucref{UC_UpdateLearning} & \rref{FR_UpdateLearningContent} \\
 \srref{SR_UpdateContent}, \srref{SR_LearnInContext} & \ucref{UC_UpdateLearning} & \rref{FR_UpdateLearningContent} \\
-\srref{SR_LearnFromDecisions} & \ucref{UC_InvestmentFeedback} & \rref{FR_ExplainPortfolioChange} \\
 
-\srref{SR_ShareProgress} & \ucref{UC_ManageFriends} & \rref{FR_ManageFriends} \\
-\srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_ManageFriends} \\
-\srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_ManageFriends} \\
-\srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_ManageFriends} \\
-\srref{SR_ShareProgress} & \ucref{UC_ShareProgress} & \rref{FR_ShareUpdateWithChosenFriends} \\
-\srref{SR_ControlSharing} & \ucref{UC_ShareProgress} & \rref{FR_ShareUpdateWithChosenFriends} \\
-\srref{SR_ControlSharing} & \ucref{UC_ShareProgress} & \rref{FR_ShareUpdateWithChosenFriends} \\
+\srref{SR_ShareProgress}, \srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_ManageFriends} \\
+\srref{SR_ShareProgress}, \srref{SR_ControlSharing} & \ucref{UC_ShareProgress} & \rref{FR_ShareUpdateWithChosenFriends} \\
 \srref{SR_ProtectData} & \ucref{UC_ShareProgress} & \rref{FR_NoBodyDataInSharedUpdates} \\
 \srref{SR_ShareProgress} & \ucref{UC_ManageFriends} & \rref{FR_ShowSocialFeed} \\
 \srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_DeleteSharedUpdate} \\
@@ -2964,9 +2937,7 @@ Stakeholder Req & Use Case & Functional Req \\
 
 
 \srref{SR_SafeMotivation} & \ucref{UC_Reminders} & \rref{FR_ChooseReminderTimes} \\
-\srref{SR_SafeMotivation} & \ucref{UC_Reminders} & \rref{FR_ChooseReminderTimes} \\
 \srref{SR_SafeMotivation} & \ucref{UC_Reminders} & \rref{FR_SendChosenReminderTypes} \\
--- & \ucref{UC_Reminders} & \rref{FR_SendChosenReminderTypes} \\
 \srref{SR_ControlOwnData} & \ucref{UC_WithdrawConsent} & \rref{FR_WithdrawHealthDataConsent} \\
 \srref{SR_ExplainPermissions}, \srref{SR_ProtectData} & \ucref{UC_ReviewPermissions} & \rref{FR_ShowHealthPermissions} \\
 \bottomrule
@@ -2984,76 +2955,49 @@ Functional Req & Nonfunctional Req \\
 
 \rref{FR_CreateAccount} & \nfrref{NFR_Usability}, \nfrref{NFR_Security}, \nfrref{NFR_Accessibility} \\
 \rref{FR_ConfirmMinimumAge} & \nfrref{NFR_Security} \\
-\rref{FR_CreateAccount} & \nfrref{NFR_Security} \\
 \rref{FR_SignIn} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
 \rref{FR_SignOut} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
 \rref{FR_ResetPassword} & \nfrref{NFR_Security} \\
 \rref{FR_EditProfile} & \nfrref{NFR_Security} \\
-\rref{FR_EditProfile} & \nfrref{NFR_Security} \\
 \rref{FR_DownloadMyData} & \nfrref{NFR_Security} \\
 \rref{FR_DeleteAccount} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
-\rref{FR_DeleteAccount} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
 
-\rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Accuracy} \\
 \rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Usability} \\
 \rref{FR_ShowHealthNotice} & \nfrref{NFR_Usability} \\
-\rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Usability} \\
-\rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Usability} \\
 \rref{FR_RejectImplausibleActivity} & \nfrref{NFR_Accuracy} \\
 \rref{FR_LimitDailyCurrency} & \nfrref{NFR_Accuracy} \\
 \rref{FR_SetActivityGoal} & \nfrref{NFR_Usability} \\
-\rref{FR_SetActivityGoal} & \nfrref{NFR_Usability} \\
-\rref{FR_SetActivityGoal} & \nfrref{NFR_Usability} \\
-\rref{FR_ShowStreakWithRestDays} & \nfrref{NFR_Accuracy} \\
-\rref{FR_ShowStreakWithRestDays} & \nfrref{NFR_Usability} \\
+\rref{FR_ShowStreakWithRestDays} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Usability} \\
 \rref{FR_NoPenaltyForMissedGoal} & \nfrref{NFR_Usability} \\
 \rref{FR_ShowMilestones} & \nfrref{NFR_Usability} \\
 \rref{FR_NoRewardForWeightOrCalories} & \nfrref{NFR_Accuracy} \\
 \rref{FR_ShowActivityTrends} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Performance} \\
-\rref{FR_OfferTradableAssets} & \nfrref{NFR_Usability} \\
-\rref{FR_OfferTradableAssets} & \nfrref{NFR_Accuracy} \\
-\rref{FR_UpdateMarketAssets} & \nfrref{NFR_Maintainability} \\
-\rref{FR_UpdateMarketAssets} & \nfrref{NFR_Reliability} \\
-\rref{FR_ShowRealPrices} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
-\rref{FR_ShowRealPrices} & \nfrref{NFR_Usability} \\
+\rref{FR_OfferTradableAssets} & \nfrref{NFR_Usability}, \nfrref{NFR_Accuracy} \\
+\rref{FR_UpdateMarketAssets} & \nfrref{NFR_Maintainability}, \nfrref{NFR_Reliability} \\
+\rref{FR_ShowRealPrices} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Usability} \\
 \rref{FR_ShowSimulationNotice} & \nfrref{NFR_Usability} \\
 \rref{FR_BuyAndSellShares} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
-\rref{FR_BuyAndSellShares} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
-\rref{FR_RecordTradeFullyAndOnce} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
 \rref{FR_RecordTradeFullyAndOnce} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
 \rref{FR_NoTradeOnOldPrice} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
 \rref{FR_QueueTradeWhenMarketClosed} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
-\rref{FR_ShowPortfolio} & \nfrref{NFR_Usability} \\
-\rref{FR_ShowPortfolio} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Performance} \\
-\rref{FR_LabelSimulatedValuesAndGainLoss} & \nfrref{NFR_Usability} \\
-\rref{FR_LabelSimulatedValuesAndGainLoss} & \nfrref{NFR_Accessibility} \\
-\rref{FR_PracticeMarketScenario} & \nfrref{NFR_Accuracy} \\
-\rref{FR_PracticeMarketScenario} & \nfrref{NFR_Accuracy} \\
+\rref{FR_ShowPortfolio} & \nfrref{NFR_Usability}, \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Performance} \\
+\rref{FR_LabelSimulatedValuesAndGainLoss} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
 \rref{FR_PracticeMarketScenario} & \nfrref{NFR_Accuracy} \\
 \rref{FR_LabelScenarioScreens} & \nfrref{NFR_Usability} \\
 \rref{FR_NoAssetRecommendation} & \nfrref{NFR_Usability} \\
 
 
 \rref{FR_ExplainCoreConcepts} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
-\rref{FR_ExplainCoreConcepts} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
 \rref{FR_ExplainPortfolioChange} & \nfrref{NFR_Accuracy} \\
 \rref{FR_ShowTradeEffect} & \nfrref{NFR_Accuracy} \\
 \rref{FR_ExplainDiversification} & \nfrref{NFR_Accuracy} \\
 \rref{FR_KnowledgeChecksWithResults} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
-\rref{FR_KnowledgeChecksWithResults} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
 \rref{FR_ShowLearningProgress} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
 \rref{FR_UpdateLearningContent} & \nfrref{NFR_Maintainability} \\
-\rref{FR_UpdateLearningContent} & \nfrref{NFR_Maintainability} \\
-\rref{FR_ExplainPortfolioChange} & \nfrref{NFR_Accuracy} \\
 
 
-\rref{FR_ManageFriends} & \nfrref{NFR_Usability} \\
-\rref{FR_ManageFriends} & \nfrref{NFR_Security} \\
-\rref{FR_ManageFriends} & \nfrref{NFR_Security} \\
-\rref{FR_ManageFriends} & \nfrref{NFR_Security} \\
+\rref{FR_ManageFriends} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
 \rref{FR_ShareUpdateWithChosenFriends} & \nfrref{NFR_Security}, \nfrref{NFR_Accessibility} \\
-\rref{FR_ShareUpdateWithChosenFriends} & \nfrref{NFR_Security} \\
-\rref{FR_ShareUpdateWithChosenFriends} & \nfrref{NFR_Security} \\
 \rref{FR_NoBodyDataInSharedUpdates} & \nfrref{NFR_Security} \\
 \rref{FR_ShowSocialFeed} & \nfrref{NFR_Usability}, \nfrref{NFR_Performance} \\
 \rref{FR_DeleteSharedUpdate} & \nfrref{NFR_Security} \\
@@ -3061,8 +3005,6 @@ Functional Req & Nonfunctional Req \\
 
 
 \rref{FR_ChooseReminderTimes} & \nfrref{NFR_Usability} \\
-\rref{FR_ChooseReminderTimes} & \nfrref{NFR_Usability} \\
-\rref{FR_SendChosenReminderTypes} & \nfrref{NFR_Usability} \\
 \rref{FR_SendChosenReminderTypes} & \nfrref{NFR_Usability} \\
 \rref{FR_WithdrawHealthDataConsent} & \nfrref{NFR_Security} \\
 \rref{FR_ShowHealthPermissions} & \nfrref{NFR_Security} \\
@@ -3108,7 +3050,7 @@ wants to follow a specific activity target. Rest days are also
 included so users do not feel pressured to exercise every day
 to maintain their streak. Missing a goal does not reduce
 the user's currency or holdings
-(\rref{FR_SetActivityGoal}, \rref{FR_SetActivityGoal},
+(\rref{FR_SetActivityGoal},
 \rref{FR_ShowStreakWithRestDays}, \rref{FR_NoPenaltyForMissedGoal}).
 
 \subsection{Financial Education}
@@ -3139,8 +3081,7 @@ Trades must also be recorded correctly to make sure users
 do not lose virtual currency or receive incorrect holdings.
 The system prevents duplicate trades and ensures that both
 the user's balance and holdings are updated together
-(\rref{FR_RecordTradeFullyAndOnce},
-\rref{FR_RecordTradeFullyAndOnce}).
+(\rref{FR_RecordTradeFullyAndOnce}).
 
 \subsection{Privacy and Social Features}
 
@@ -3273,7 +3214,7 @@ document and in the Hazard Analysis (HA).
 \texttt{MIN\_ANDROID\_VERSION} & 17 & \scref{SC_Platform}\\
 \texttt{MIN\_IOS\_VERSION} & 27 & \scref{SC_Platform}\\
 \texttt{MARKET\_DATA\_PROVIDER} & Finnhub (Development Plan) & \scref{SC_MarketData}\\
-\texttt{SUPPORTED\_ACTIVITY\_TYPES} & Steps (walking and running), wheelchair pushes, cycling, swimming, and other workouts such as strength training or team sports (5 types, G5) & \rref{FR_EarnCurrencyFromActivity}, \rref{FR_EarnCurrencyFromActivity}, HA SEC-7\\
+\texttt{SUPPORTED\_ACTIVITY\_TYPES} & Steps (walking and running), wheelchair pushes, cycling, swimming, and other workouts such as strength training or team sports (5 types, G5) & \rref{FR_EarnCurrencyFromActivity}, HA SEC-7\\
 \texttt{EARNING\_RATES} & 1 per 100 steps, 1 per 100 wheelchair pushes, and 1 per
   minute of cycling, swimming or another workout & \rref{FR_EarnCurrencyFromActivity}\\
 \texttt{MAX\_DAILY\_CURRENCY} & 300 & \rref{FR_EarnCurrencyFromActivity}, \rref{FR_LimitDailyCurrency}, HA SAF-7\\
