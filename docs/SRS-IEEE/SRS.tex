@@ -1801,6 +1801,10 @@ This section lists what \progname{} shall do, grouped by feature area. Each requ
   {(HA SEC-40) The system shall let a user who forgot their password set a new one through a link sent to their account's email address. Setting the new password shall end every session of that account on the server before success is reported. An ended session shall not be renewed, so the user must sign in with the new password. Requesting a link alone shall end no session. Other accounts shall not be affected.}
   {With a test account signed in on two devices, requesting a reset sends a link to the account's email address and both sessions keep working. Once a new password is set through the link, both sessions, including one in active use, are rejected before success is reported and cannot be renewed. The old password no longer signs in and the new one does. Another test account's sessions keep working.}
   {\srref{SR_ControlOwnData}, G2}
+\freq{FR_EditProfile}
+  {The system shall let the user view and edit their profile, where they may enter their height and weight. Height and weight are optional and are shown on the profile only. No feature shall depend on them.}
+  {A test user who changes a profile detail sees the new value the next time they open their profile. A test user who enters a height and weight sees them on their profile. A test user who leaves both empty can still earn currency, trade, learn, and share.}
+  {\srref{SR_ControlOwnData}, \srref{SR_AllAbilities}, \srref{SR_ProtectData}, G3, G5}
 \end{itemize}
 
 
