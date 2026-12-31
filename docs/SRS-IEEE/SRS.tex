@@ -2877,6 +2877,24 @@ session only in the operating system's secure storage.
 
   \textit{Traces to:} G2, \srref{SR_EasyStart}.
 
+\item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_ClearErrorMessages}:]
+  \textbf{Clear Error Messages}
+
+  Every error message that \progname{} shows shall say in plain words what went wrong and what the user can do next.
+
+  \textit{Fit criterion:} A tester triggers every error message in the app. Each one names the problem and gives a next step, and none shows only an error code.
+
+  \textit{Traces to:} G2, \srref{SR_EasyStart}, \rref{FR_CreateAccount}, \rref{FR_NoTradeOnOldPrice}, \rref{FR_QueueTradeWhenMarketClosed}.
+
+\item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_ScreenReaderSupport}:]
+  \textbf{Screen Reader Support}
+
+  On the screens used for \texttt{CORE\_TASKS}, every control and every image that carries meaning shall have a text label that the phone's screen reader can read.
+
+  \textit{Fit criterion:} With VoiceOver turned on in iOS and TalkBack turned on in Android, a tester completes each task in \texttt{CORE\_TASKS}. Accessibility Inspector on iOS and Accessibility Scanner on Android report no control without a label on those screens.
+
+  \textit{Traces to:} G2, \srref{SR_Accessible}.
+
 \end{itemize}
 
 
