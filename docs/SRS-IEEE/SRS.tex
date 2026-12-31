@@ -2053,6 +2053,14 @@ The settings also cover the user's health data. The two health platforms report 
   {The system shall let the user turn each reminder type in Table~\ref{TblReminderTypes} on or off. For each type that is on, the system shall send a reminder after the event of that type in Table~\ref{TblReminderTypes} happens, the next time \progname{} runs on the phone, whether in the background or because the user opened it.}
   {A test user who turns off one reminder type gets no reminders of that type and still gets reminders of the types left on. For each reminder type a test user has left on, causing the event in its Sent when column and then opening \progname{} produces one reminder of that type within the user's reminder periods.}
   {\srref{SR_SafeMotivation}, \ucref{UC_Reminders}, G2, G5}
+\freq{FR_WithdrawHealthDataConsent}
+  {The system shall let the user withdraw their consent for \progname{} to read their health data.}
+  {After a test user withdraws consent in the app, no more health data is read.}
+  {\srref{SR_ControlOwnData}, \ucref{UC_WithdrawConsent}, G3, Hazard Analysis SEC-9}
+\freq{FR_ShowHealthPermissions}
+  {The system shall show the user each health data type that \progname{} asks to read and the feature that uses it. Where the phone's health platform reports whether the user allowed \progname{} to read a type, the system shall show that. Where the platform does not report it, the system shall say so and tell the user where to review the permission in the phone's settings.}
+  {On Android, a test user who allowed some of the requested data types and denied others sees every requested type with the feature that uses it, each marked as allowed or not allowed as in Health Connect. On iOS, a test user sees every requested type with the feature that uses it, a statement that iOS does not tell apps which types were allowed, and where to review them in the phone's Health settings.}
+  {\srref{SR_ExplainPermissions}, \srref{SR_ProtectData}, \ucref{UC_ReviewPermissions}, G3, Hazard Analysis SEC-8}
 \end{itemize}
 
 
@@ -3826,12 +3834,12 @@ Stakeholder Req & Use Case & Functional Req \\
 \srref{SR_NoHarmfulComparison} & \ucref{UC_ManageFriends} & \rref{FR_NoUserRanking} \\
 
 
-\srref{SR_SafeMotivation} & \ucref{UC_Reminders} & \rref{FR_RemindPeriods} \\
-\srref{SR_SafeMotivation} & \ucref{UC_Reminders} & \rref{FR_RemindInPeriods} \\
-\srref{SR_SafeMotivation} & \ucref{UC_Reminders} & \rref{FR_RemindTypes} \\
--- & \ucref{UC_Reminders} & \rref{FR_RemindSend} \\
-\srref{SR_ControlOwnData} & \ucref{UC_WithdrawConsent} & \rref{FR_SetWithdrawConsent} \\
-\srref{SR_ExplainPermissions}, \srref{SR_ProtectData} & \ucref{UC_ReviewPermissions} & \rref{FR_SetPermissionList} \\
+\srref{SR_SafeMotivation} & \ucref{UC_Reminders} & \rref{FR_ChooseReminderTimes} \\
+\srref{SR_SafeMotivation} & \ucref{UC_Reminders} & \rref{FR_ChooseReminderTimes} \\
+\srref{SR_SafeMotivation} & \ucref{UC_Reminders} & \rref{FR_SendChosenReminderTypes} \\
+-- & \ucref{UC_Reminders} & \rref{FR_SendChosenReminderTypes} \\
+\srref{SR_ControlOwnData} & \ucref{UC_WithdrawConsent} & \rref{FR_WithdrawHealthDataConsent} \\
+\srref{SR_ExplainPermissions}, \srref{SR_ProtectData} & \ucref{UC_ReviewPermissions} & \rref{FR_ShowHealthPermissions} \\
 \bottomrule
 
 \caption{Traceability Between Stakeholder Requirements, Use Cases, and
@@ -3923,12 +3931,12 @@ Functional Req & Nonfunctional Req \\
 \rref{FR_NoUserRanking} & \nfrref{NFR_Usability} \\
 
 
-\rref{FR_RemindPeriods} & \nfrref{NFR_Usability} \\
-\rref{FR_RemindInPeriods} & \nfrref{NFR_Usability} \\
-\rref{FR_RemindTypes} & \nfrref{NFR_Usability} \\
-\rref{FR_RemindSend} & \nfrref{NFR_Usability} \\
-\rref{FR_SetWithdrawConsent} & \nfrref{NFR_Security} \\
-\rref{FR_SetPermissionList} & \nfrref{NFR_Security} \\
+\rref{FR_ChooseReminderTimes} & \nfrref{NFR_Usability} \\
+\rref{FR_ChooseReminderTimes} & \nfrref{NFR_Usability} \\
+\rref{FR_SendChosenReminderTypes} & \nfrref{NFR_Usability} \\
+\rref{FR_SendChosenReminderTypes} & \nfrref{NFR_Usability} \\
+\rref{FR_WithdrawHealthDataConsent} & \nfrref{NFR_Security} \\
+\rref{FR_ShowHealthPermissions} & \nfrref{NFR_Security} \\
 \bottomrule
 \caption{Traceability Between Functional and Nonfunctional Requirements}
 \label{tab:FR2Rtm}
@@ -4023,7 +4031,7 @@ The system also limits the health information it collects
 and does not read or store location data. This helps protect
 users from having sensitive personal information exposed.
 Health data is only accessed with consent, and users can
-withdraw that consent when they choose (\rref{FR_SetWithdrawConsent},
+withdraw that consent when they choose (\rref{FR_WithdrawHealthDataConsent},
 Hazard Analysis SEC-9 and SEC-12).
 
 
@@ -4145,16 +4153,16 @@ document and in the Hazard Analysis (HA).
 \texttt{SCENARIO\_START\_BALANCE} & 10,000 & \rref{FR_PracticeMarketScenario}\\
 \texttt{QUOTE\_STALENESS\_LIMIT} & 15 minutes (G4) & \rref{FR_ShowRealPrices},
   \rref{FR_NoTradeOnOldPrice}, HA SEC-2, SEC-3\\
-\texttt{FEEDBACK\_THRESHOLD} & 5\% & \rref{FR_ExplainPortfolioChange}, \rref{FR_RemindSend}\\
+\texttt{FEEDBACK\_THRESHOLD} & 5\% & \rref{FR_ExplainPortfolioChange}, \rref{FR_SendChosenReminderTypes}\\
 \texttt{CONCENTRATION\_LIMIT} & 50\% & \rref{FR_ExplainDiversification}\\
 \texttt{KNOWLEDGE\_CHECK\_\allowbreak PASS\_MARK} & 70\% & \rref{FR_ShowLearningProgress}\\
-\texttt{DEFAULT\_REMINDER\_PERIOD} & 9:00 to 20:00 in the user's time zone & \rref{FR_RemindInPeriods}, HA SAF-6\\
+\texttt{DEFAULT\_REMINDER\_PERIOD} & 9:00 to 20:00 in the user's time zone & \rref{FR_ChooseReminderTimes}, HA SAF-6\\
 \texttt{REST\_DAYS\_PER\_PERIOD} & 2 & \rref{FR_ShowStreakWithRestDays}, HA SAF-1\\
 \texttt{STREAK\_PERIOD} & calendar week (Monday to Sunday) in the user's time zone & \rref{FR_ShowStreakWithRestDays}, HA SAF-1\\
 \texttt{GOAL\_REVIEW\_PERIOD} & 7 & \rref{FR_SetActivityGoal}, HA SAF-4\\
 \texttt{MAX\_GOAL\_INCREASE} & 10\% & HA SAF-5\\
 \texttt{MILESTONES} & Streaks of 7, 30 and 100 days, and 1,000, 10,000 and
-  100,000 currency earned in total & \rref{FR_ShowMilestones}, \rref{FR_RemindSend}\\
+  100,000 currency earned in total & \rref{FR_ShowMilestones}, \rref{FR_SendChosenReminderTypes}\\
 \texttt{MAX\_DAILY\_STEPS} & 150,000 & \rref{FR_RejectImplausibleActivity}, HA SEC-1\\
 \texttt{MAX\_DAILY\_PUSHES} & 100,000 & \rref{FR_RejectImplausibleActivity}, HA SEC-1\\
 \texttt{MAX\_WORKOUT\_DURATION} & 12 hours & \rref{FR_RejectImplausibleActivity}, HA SEC-1\\
