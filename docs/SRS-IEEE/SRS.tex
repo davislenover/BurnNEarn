@@ -1815,6 +1815,21 @@ This section lists what \progname{} shall do, grouped by feature area. Each requ
   {\srref{SR_ControlOwnData}, \ucref{UC_DeleteAccount}, G3, Hazard Analysis SEC-18}
 \end{itemize}
 
+\subsection{Activity and Rewards}
+
+A supported activity type is one listed in \texttt{SUPPORTED\_ACTIVITY\_\allowbreak TYPES}. For each supported type, \progname{} reads the user's activity records from the health platform, shows the daily totals in the activity trends, and awards currency for them. Each activity record counts under one supported type only, so a walk or a run counts as steps and not as workout minutes. Section~\ref{SecFormal} defines the daily reward, the streak, and the milestones.
+
+\progname{} can only reward what the health platform holds, and that depends on the user's devices and apps. Apple states that wheelchair pushes are recorded on an Apple Watch in wheelchair mode~\citep{AppleHealthKit}, so a wheelchair user with only a phone may have no push counts. That user earns through workout records instead.
+
+\progname{} does not start or stop activity tracking. The health platform records activity whether or not \progname{} is open or installed, so it may already hold activity when a user first opens \progname{}. Each user starts fresh on their first day, which is the calendar day they acknowledge the health notice (\rref{FR_ShowHealthNotice}). All activity from that day counts. Activity from before that day does not count toward the user's currency, activity trends, streak, or milestones.
+
+\noindent \begin{itemize}
+\freq{FR_EarnCurrencyFromActivity}
+  {The system shall award virtual currency for the recorded activity of every type in \texttt{SUPPORTED\_ACTIVITY\_\allowbreak TYPES}. The user shall not need to do anything in \progname{} while the activity is in progress. A day with no activity data from the health platform shall count as a day with zero activity.}
+  {A tester records activity of each type in \texttt{SUPPORTED\_ACTIVITY\_\allowbreak TYPES} in the health platform, and each one earns currency. For a test user whose activity in one calendar day is plausible and would earn at most \texttt{MAX\_DAILY\_CURRENCY}, the balance goes up by the daily reward $R_d$ defined in Section~\ref{SecFormal}. A test user who records a workout without opening \progname{} gets the same currency as one who opens the app during the workout. A day with no activity data shows zero activity and earns no currency.}
+  {\srref{SR_AllAbilities}, \srref{SR_EarnFromActivity}, \ucref{UC_EarnCurrency}, \ucref{UC_RecordActivity}, G5, Hazard Analysis SAF-13 and SEC-21}
+\end{itemize}
+
 
 
 
@@ -3381,7 +3396,7 @@ session only in the operating system's secure storage.
   displayed result by no more than \texttt{VALUE\_TOLERANCE}.
 
   \textit{Traces to:} G4, G5,
-  \rref{FR_ActEarn}, \rref{FR_MktBuy},
+  \rref{FR_EarnCurrencyFromActivity}, \rref{FR_MktBuy},
   \rref{FR_LearnTradeEffect}, Hazard Analysis SEC-30.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Usability}:]
@@ -3395,7 +3410,7 @@ session only in the operating system's secure storage.
   usability test participants complete the core tasks independently.
 
   \textit{Traces to:} G1, G2,
-  \rref{FR_ActEarn}, \rref{FR_MktBuy},
+  \rref{FR_EarnCurrencyFromActivity}, \rref{FR_MktBuy},
   \rref{FR_LearnKnowledgeCheck}.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Maintainability}:]
@@ -3462,7 +3477,7 @@ session only in the operating system's secure storage.
   valid authentication or authorization are rejected.
 
   \textit{Traces to:} G3,
-  \rref{FR_AcctSignIn}, \rref{FR_AcctSignOut},
+  \rref{FR_SignIn}, \rref{FR_SignOut},
   \rref{FR_SocialChooseFriends},
   Hazard Analysis SEC-15 and SEC-17.
 
@@ -3514,22 +3529,22 @@ Stakeholder Req & Use Case & Functional Req \\
 \srref{SR_PastMarkets} & \ucref{UC_MarketScenario} & \rref{FR_MktScenarioAdvance} \\
 \srref{SR_PastMarkets} & \ucref{UC_MarketScenario} & \rref{FR_MktScenarioLabel} \\
 \srref{SR_EasyStart} & \ucref{UC_ManageAccount} & \rref{FR_CreateAccount} \\
-\srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_AcctAgeConfirm} \\
+\srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_ConfirmMinimumAge} \\
 \srref{SR_ShareProgress} & \ucref{UC_ManageAccount} & \rref{FR_CreateAccount} \\
-\srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_AcctSignIn} \\
-\srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_AcctSignOut} \\
-\srref{SR_ControlOwnData} & \ucref{UC_ManageAccount} & \rref{FR_AcctResetPassword} \\
-\srref{SR_ControlOwnData} & \ucref{UC_ManageAccount} & \rref{FR_AcctEditProfile} \\
-\srref{SR_AllAbilities}, \srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_AcctBodyOptional} \\
-\srref{SR_ControlOwnData} & \ucref{UC_ManageAccount} & \rref{FR_AcctDownloadData} \\
-\srref{SR_ControlOwnData} & \ucref{UC_DeleteAccount} & \rref{FR_AcctDeleteConfirm} \\
-\srref{SR_ControlOwnData} & \ucref{UC_DeleteAccount} & \rref{FR_AcctDelete} \\
+\srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_SignIn} \\
+\srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_SignOut} \\
+\srref{SR_ControlOwnData} & \ucref{UC_ManageAccount} & \rref{FR_ResetPassword} \\
+\srref{SR_ControlOwnData} & \ucref{UC_ManageAccount} & \rref{FR_EditProfile} \\
+\srref{SR_AllAbilities}, \srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_EditProfile} \\
+\srref{SR_ControlOwnData} & \ucref{UC_ManageAccount} & \rref{FR_DownloadMyData} \\
+\srref{SR_ControlOwnData} & \ucref{UC_DeleteAccount} & \rref{FR_DeleteAccount} \\
+\srref{SR_ControlOwnData} & \ucref{UC_DeleteAccount} & \rref{FR_DeleteAccount} \\
 
-\srref{SR_AllAbilities} & \ucref{UC_EarnCurrency} & \rref{FR_ActTypes} \\
-\srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency} & \rref{FR_ActEarn} \\
+\srref{SR_AllAbilities} & \ucref{UC_EarnCurrency} & \rref{FR_EarnCurrencyFromActivity} \\
+\srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency} & \rref{FR_EarnCurrencyFromActivity} \\
 \srref{SR_SafeMotivation} & \ucref{UC_EarnCurrency} & \rref{FR_ActHealthNotice} \\
-\srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency} & \rref{FR_ActNoInteraction} \\
-\srref{SR_EarnFromActivity} & \ucref{UC_RecordActivity} & \rref{FR_ActNoData} \\
+\srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency} & \rref{FR_EarnCurrencyFromActivity} \\
+\srref{SR_EarnFromActivity} & \ucref{UC_RecordActivity} & \rref{FR_EarnCurrencyFromActivity} \\
 \srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency} & \rref{FR_ActPlausible} \\
 \srref{SR_SafeMotivation} & \ucref{UC_EarnCurrency} & \rref{FR_ActDailyCap} \\
 \srref{SR_OwnGoals} & \ucref{UC_GoalsStreaks} & \rref{FR_ActGoal} \\
@@ -3606,22 +3621,22 @@ Functional Req & Nonfunctional Req \\
 
 
 \rref{FR_CreateAccount} & \nfrref{NFR_Usability}, \nfrref{NFR_Security}, \nfrref{NFR_Accessibility} \\
-\rref{FR_AcctAgeConfirm} & \nfrref{NFR_Security} \\
+\rref{FR_ConfirmMinimumAge} & \nfrref{NFR_Security} \\
 \rref{FR_CreateAccount} & \nfrref{NFR_Security} \\
-\rref{FR_AcctSignIn} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
-\rref{FR_AcctSignOut} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
-\rref{FR_AcctResetPassword} & \nfrref{NFR_Security} \\
-\rref{FR_AcctEditProfile} & \nfrref{NFR_Security} \\
-\rref{FR_AcctBodyOptional} & \nfrref{NFR_Security} \\
-\rref{FR_AcctDownloadData} & \nfrref{NFR_Security} \\
-\rref{FR_AcctDeleteConfirm} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
-\rref{FR_AcctDelete} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
+\rref{FR_SignIn} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
+\rref{FR_SignOut} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
+\rref{FR_ResetPassword} & \nfrref{NFR_Security} \\
+\rref{FR_EditProfile} & \nfrref{NFR_Security} \\
+\rref{FR_EditProfile} & \nfrref{NFR_Security} \\
+\rref{FR_DownloadMyData} & \nfrref{NFR_Security} \\
+\rref{FR_DeleteAccount} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
+\rref{FR_DeleteAccount} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
 
-\rref{FR_ActTypes} & \nfrref{NFR_Accuracy} \\
-\rref{FR_ActEarn} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Usability} \\
+\rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Accuracy} \\
+\rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Usability} \\
 \rref{FR_ActHealthNotice} & \nfrref{NFR_Usability} \\
-\rref{FR_ActNoInteraction} & \nfrref{NFR_Usability} \\
-\rref{FR_ActNoData} & \nfrref{NFR_Usability} \\
+\rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Usability} \\
+\rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Usability} \\
 \rref{FR_ActPlausible} & \nfrref{NFR_Accuracy} \\
 \rref{FR_ActDailyCap} & \nfrref{NFR_Accuracy} \\
 \rref{FR_ActGoal} & \nfrref{NFR_Usability} \\
@@ -3721,7 +3736,7 @@ specific individual workouts, the app uses activity that is already recorded by
 the user's phone health platform. A daily earning limit is
 enforced to discourage excessive exercise for virtual
 rewards (\scref{SC_HealthPlatform},
-\rref{FR_ActEarn}, \rref{FR_ActDailyCap}).
+\rref{FR_EarnCurrencyFromActivity}, \rref{FR_ActDailyCap}).
 
 \subsection{Goals and Streaks}
 
@@ -3814,7 +3829,7 @@ The following changes are identified in the project documents. They describe par
 \item[LC\refstepcounter{lcnum}\thelcnum\label{LC_futureChange}:]
 \textbf{Activity-data updates}
 
-The timing of \progname{}'s activity-data updates may change because of restrictions imposed by the phone's health platform. The Development Plan identifies updating activity data when the user opens the app as an alternative if background updates cannot work reliably. This would affect when activity data is retrieved in \ucref{UC_RecordActivity} (Record Daily Activity) and becomes available for awarding currency under \rref{FR_ActEarn}. Any change must still follow the health-platform access rules in SC\ref{SC_HealthAccess}.
+The timing of \progname{}'s activity-data updates may change because of restrictions imposed by the phone's health platform. The Development Plan identifies updating activity data when the user opens the app as an alternative if background updates cannot work reliably. This would affect when activity data is retrieved in \ucref{UC_RecordActivity} (Record Daily Activity) and becomes available for awarding currency under \rref{FR_EarnCurrencyFromActivity}. Any change must still follow the health-platform access rules in SC\ref{SC_HealthAccess}.
 
 
 \item[LC\refstepcounter{lcnum}\thelcnum\label{LC_secondChange}:]
@@ -3892,14 +3907,14 @@ document and in the Hazard Analysis (HA).
 \textbf{Constant} & \textbf{Value} & \textbf{Used in}\\
 \midrule
 \endhead
-\texttt{MIN\_USER\_AGE} & 18 & \rref{FR_AcctAgeConfirm}, HA SEC-37\\
+\texttt{MIN\_USER\_AGE} & 18 & \rref{FR_ConfirmMinimumAge}, HA SEC-37\\
 \texttt{MIN\_ANDROID\_VERSION} & 17 & \scref{SC_Platform}\\
 \texttt{MIN\_IOS\_VERSION} & 27 & \scref{SC_Platform}\\
 \texttt{MARKET\_DATA\_PROVIDER} & Finnhub (Development Plan) & \scref{SC_MarketData}\\
-\texttt{SUPPORTED\_ACTIVITY\_TYPES} & Steps (walking and running), wheelchair pushes, cycling, swimming, and other workouts such as strength training or team sports (5 types, G5) & \rref{FR_ActTypes}, \rref{FR_ActEarn}, HA SEC-7\\
+\texttt{SUPPORTED\_ACTIVITY\_TYPES} & Steps (walking and running), wheelchair pushes, cycling, swimming, and other workouts such as strength training or team sports (5 types, G5) & \rref{FR_EarnCurrencyFromActivity}, \rref{FR_EarnCurrencyFromActivity}, HA SEC-7\\
 \texttt{EARNING\_RATES} & 1 per 100 steps, 1 per 100 wheelchair pushes, and 1 per
-  minute of cycling, swimming or another workout & \rref{FR_ActEarn}\\
-\texttt{MAX\_DAILY\_CURRENCY} & 300 & \rref{FR_ActEarn}, \rref{FR_ActDailyCap}, HA SAF-7\\
+  minute of cycling, swimming or another workout & \rref{FR_EarnCurrencyFromActivity}\\
+\texttt{MAX\_DAILY\_CURRENCY} & 300 & \rref{FR_EarnCurrencyFromActivity}, \rref{FR_ActDailyCap}, HA SAF-7\\
 \texttt{MIN\_TRADABLE\_STOCKS} & 50 (G4) & \rref{FR_MktAssetCount}\\
 \texttt{QUOTE\_CURRENCY} & US dollars (USD) & \rref{FR_MktOneCurrency}, HA SEC-27\\
 \texttt{SCENARIO\_START\_BALANCE} & 10,000 & \rref{FR_MktScenarioStart}\\
