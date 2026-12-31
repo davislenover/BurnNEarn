@@ -92,6 +92,8 @@ Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
 Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for portfolio
   feedback (ut-learn-1 to 4), knowledge check grading (ut-learn-5)
   and the passing threshold (ut-learn-6) (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added the shared update visibility test
+  (ut-social-1) to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -3923,7 +3925,7 @@ test-nfr-accessibility-1 & NFR8 \\
 \subsection{Unit Testing Scope}
 Each test identifies its module by the number in the Module Interface
 Specification (MIS). The sign-up rules for Users (M8) and the Learning
-module (M14) are planned for Revision~0.
+(M14) and Social (M15) modules are planned for Revision~0.
 
 \subsection{Tests for Functional Requirements}
 
@@ -4284,6 +4286,46 @@ module (M14) are planned for Revision~0.
    2.~Pass each answer sequence independently to \texttt{submit\_answers}.\par
    3.~Verify that the returned \texttt{passed} attribute matches the
    expected output.}
+
+\unitcase
+  [Users control which friends can view their shared updates. Removing
+   a friend revokes their access to previously shared updates.]
+  {ut-social-1 (M15) Shared update visibility}
+  {FR64, FR66, FR69, SEC-13}
+  {pytest}
+  {User A shares an update. User B is the viewer.}
+  {Whether A selected B as a viewer and whether A and B are currently
+   friends.}
+  {Visibility of A's update in B's feed.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+     \toprule
+     \textbf{B selected as viewer} & \textbf{B currently friends with A} &
+       \textbf{Expected Output} \\
+     \midrule
+     False & False & Hidden \\
+     False & True  & Hidden \\
+     True  & False & Hidden \\
+     True  & True  & Visible \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR66 restricts shared updates to selected friends.
+     \item FR64 and SEC-13 revoke access when a friendship ends.
+     \item FR69 requires the social feed to contain only updates shared
+       with the viewer by current friends.
+     \item All four Boolean combinations are tested.
+   \end{itemize}
+   Let $S$ indicate whether B was selected as a viewer and $F$ indicate
+   whether A and B are currently friends.
+   \[
+     \mathrm{Visible} = S \land F
+   \]}
+  {1.~Initialize A with friends B and C.\par
+   2.~Share an update with either C alone or both B and C.\par
+   3.~Call \texttt{feed} for B before and after removing B as a friend.\par
+   4.~Verify that the update's visibility matches the expected outputs.}
 
 \bibliographystyle{plainnat}
 
