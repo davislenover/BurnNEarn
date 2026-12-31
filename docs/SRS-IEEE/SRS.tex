@@ -2859,6 +2859,24 @@ session only in the operating system's secure storage.
   \rref{FR_KnowledgeChecksWithResults},
   \rref{FR_ShareUpdateWithChosenFriends}.
 
+\item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_TaskCompletionTime}:]
+  \textbf{Task Completion Time}
+
+  A first time user shall be able to complete each task in \texttt{CORE\_TASKS} within \texttt{MAX\_TASK\_TIME} of starting it.
+
+  \textit{Fit criterion:} In the usability study, at least \texttt{MIN\_TASK\_SUCCESS\_RATE} of participants complete each task in \texttt{CORE\_TASKS} within \texttt{MAX\_TASK\_TIME}, timed from the moment they start the task.
+
+  \textit{Traces to:} G2, \srref{SR_EasyStart}, \rref{FR_EarnCurrencyFromActivity}, \rref{FR_ShowActivityTrends}, \rref{FR_BuyAndSellShares}, \rref{FR_ShowPortfolio}.
+
+\item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_UserSatisfaction}:]
+  \textbf{User Satisfaction}
+
+  Users shall rate \progname{} as easy to use, with an average System Usability Scale score of at least \texttt{MIN\_SUS\_SCORE}.
+
+  \textit{Fit criterion:} The usability study participants fill in the System Usability Scale after the study, and their average score is at least \texttt{MIN\_SUS\_SCORE} out of 100.
+
+  \textit{Traces to:} G2, \srref{SR_EasyStart}.
+
 \end{itemize}
 
 
@@ -3243,6 +3261,9 @@ document and in the Hazard Analysis (HA).
 \texttt{BACKUP\_INTERVAL} & 24 hours & HA SEC-26\\
 \texttt{VALUE\_TOLERANCE} & 0.01 currency units & \nfrref{NFR_Accuracy}, HA SEC-30\\
 \texttt{MIN\_TASK\_SUCCESS\_RATE} & 80\% & \nfrref{NFR_Usability}\\
+\texttt{CORE\_TASKS} & Read the steps for the day, check the currency earned, buy one share, and view the portfolio & \nfrref{NFR_Usability}, \nfrref{NFR_TaskCompletionTime}\\
+\texttt{MAX\_TASK\_TIME} & 3 minutes & \nfrref{NFR_TaskCompletionTime}\\
+\texttt{MIN\_SUS\_SCORE} & 68 & \nfrref{NFR_UserSatisfaction}\\
 \texttt{MAX\_CHANGE\_EFFORT} & 25\% & \nfrref{NFR_Maintainability}\\
 \texttt{MAX\_RESPONSE\_TIME} & 3 seconds & \nfrref{NFR_Performance}\\
 \texttt{MIN\_RESPONSE\_RATE} & 95\% & \nfrref{NFR_Performance}\\
