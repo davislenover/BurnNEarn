@@ -94,8 +94,8 @@ Dec 31, 2026 & Davis Lenover & Clarified function names in 5.1. Added
   ut-social-1 through ut-social-4 in 5.2 (\#358).\\
 Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for daily rewards,
   duplicate rewards and the sync window (ut-act-1 to 3) (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added the delayed price test
-  \mbox{(ut-mkt-1)} to Section 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added price delay and share quantity
+  tests (ut-mkt-1 to 2) (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4628,6 +4628,49 @@ outputs specified in each test.
   {1.~Set the current timestamp and quote timestamp for each case.\par
    2.~Call \texttt{is\_delayed} with both timestamps.\par
    3.~Verify that the returned Boolean matches the expected output.}
+
+\unitcase
+  [\progname{} requires users to purchase positive whole quantities of
+   shares. Invalid quantities are rejected before trade execution.]
+  {ut-mkt-2 (M12) Whole-share quantity validation}
+  {FR35, MIS M12}
+  {pytest}
+  {A valid purchase request for AAPL at 101.50 per share, with a unique
+   request identifier.}
+  {The quantity in each row below. All other request fields remain fixed.}
+  {Acceptance or rejection of the purchase request during validation.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccl@{}}
+     \toprule
+     \textbf{Quantity} & \textbf{Expected Output} & \textbf{Scenario} \\
+     \midrule
+     \texttt{1}    & Accepted & Minimum valid quantity \\
+     \texttt{0}    & Rejected & Zero quantity \\
+     \texttt{-1}   & Rejected & Negative quantity \\
+     \texttt{1.5}  & Rejected & Fractional shares \\
+     \texttt{"1"}  & Rejected & String representation \\
+     \texttt{1.0}  & Rejected & Floating-point representation \\
+     \texttt{True} & Rejected & Boolean representation \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR35 requires purchases to consist of whole shares.
+     \item SRS Section~6.7 requires the purchase quantity to be a positive
+       integer.
+     \item The trade request schema enforces strict integer validation to
+       prevent implicit type conversion.
+   \end{itemize}
+   Let $q$ represent the requested share quantity.
+   \[
+     \mathrm{Valid}(q) \iff \mathrm{type}(q) = \mathrm{int} \land q \geq 1
+   \]}
+  {1.~Initialize a valid purchase request.\par
+   2.~Substitute each quantity independently, keeping all other fields
+   unchanged.\par
+   3.~Pass each request to \texttt{TradeRequest.model\_validate}.\par
+   4.~Verify that valid quantities are accepted and invalid quantities
+   raise a \texttt{ValidationError} for the quantity field.}
 
 \bibliographystyle{plainnat}
 
