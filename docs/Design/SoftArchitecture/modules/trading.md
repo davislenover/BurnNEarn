@@ -28,12 +28,12 @@ locks the portfolio (1), and `buy` pays for the shares (2).
 2. `buy` checks the request, pays with `change_balance`, adds the shares to
    `holdings` and saves the trade. It never commits.
 3. The route commits once, so the payment, the shares and the trade are saved
-   together or not at all (FR_MktAtomicTrade).
+   together or not at all (FR_RecordTradeFullyAndOnce).
 
 **One trade per `request_id` (an idempotency key).** The phone sends a new
 `request_id` for each buy the user confirms, and the same one again when it
 retries. A repeat gets the first trade back (200 instead of 201) and pays
-nothing, even after the market closes or the price moves (FR_MktNoDuplicate).
+nothing, even after the market closes or the price moves (FR_RecordTradeFullyAndOnce).
 The same `request_id` with a different symbol, quantity or price is refused.
 The database also refuses a second trade with one `request_id` in a
 portfolio.
@@ -66,13 +66,13 @@ What the phone must do:
 `GET /v1/me/portfolio` sends each holding at its quantity × its stock's
 latest price, sorted by symbol. A delayed price is still used, and its holding
 is marked `delayed`. Each holding gives both times of its price: `obtained_at`,
-when the server got it, which the phone shows with it (FR_MktPriceAge), and
+when the server got it, which the phone shows with it (FR_ShowRealPrices), and
 `quoted_at`, when the provider set it, which `delayed` goes by.
 - `holdings_value` is the sum of the holdings, the SRS's portfolio value
-  (FR_MktPortfolioValue). It leaves the cash out.
+  (FR_ShowPortfolio). It leaves the cash out.
 - `total_value` is `cash_balance` + `holdings_value`.
 - `simulated` is always true, so the phone labels the values as simulated
-  (FR_MktLabelReturns).
+  (FR_LabelSimulatedValuesAndGainLoss).
 
 It only reads, so it doesn't lock or commit. A buy that commits while it runs
 can make one reply off by that buy. The next one is right.
@@ -100,10 +100,10 @@ pay for one trade.
 
 ## Not built in the PoC
 
-- Selling, and queueing a buy for when the market opens (FR_MktQueueClosed).
+- Selling, and queueing a buy for when the market opens (FR_QueueTradeWhenMarketClosed).
   A buy while the market is closed is refused.
 - Refusing a first trade before the user accepts the simulation notice
-  (FR_MktSimNotice).
+  (FR_ShowSimulationNotice).
 
 ## Tests
 

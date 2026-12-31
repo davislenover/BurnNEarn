@@ -98,9 +98,9 @@ from `syncResult.steps_per_coin` after a successful sync.
 `daily_reward` uses the constants in `app/core/constants.py`:
 
 - Every 100 steps earns one whole unit of currency.
-- Each day's reward stops at 300 (FR_ActDailyCap).
+- Each day's reward stops at 300 (FR_LimitDailyCurrency).
 - More than 150,000 steps earns zero and is stored with `counted=false`
-  (FR_ActPlausible). Exactly 150,000 is still counted.
+  (FR_RejectImplausibleActivity). Exactly 150,000 is still counted.
 
 For each date, `activity_paid` reads how much wallet has already paid.
 `top_up` subtracts that from the new reward, with a minimum of zero. Currency

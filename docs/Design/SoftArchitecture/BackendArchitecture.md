@@ -32,7 +32,7 @@ process with one PostgreSQL database, split into modules.
   swapped for another provider without changing other modules.
 
 The server isn't split into separate services, because a buy must change the
-balance and the shares in one database transaction (FR_MktAtomicTrade). CI
+balance and the shares in one database transaction (FR_RecordTradeFullyAndOnce). CI
 rejects any import that breaks these rules.
 
 ![UML component diagram of the PoC backend](figures/backend-poc.png)
@@ -56,7 +56,7 @@ rest were chosen while building the PoC. In short:
 
 - **Python 3.14** is the programming language the server is written in. Its
   libraries cover each of the server's jobs: calling Finnhub, serving the
-  API, and later NumPy and pandas for market scenarios (FR_MktScenario).
+  API, and later NumPy and pandas for market scenarios (FR_PracticeMarketScenario).
   TypeScript would have matched the app, but Python's numerical libraries
   suit the simulation better.
 - **FastAPI** is a Python web framework, a library for writing the routes of
@@ -79,7 +79,7 @@ rest were chosen while building the PoC. In short:
   module's tables.
   - The data is relational (users, portfolios, trades), and one transaction
     saves a buy's payment and shares together or not at all
-    (FR_MktAtomicTrade).
+    (FR_RecordTradeFullyAndOnce).
   - It stores money as exact `NUMERIC` (NFR_Accuracy), and locks a
     portfolio's row so requests for it take turns (rule 5).
   - It checks each table's constraints, such as a balance never below 0, on

@@ -62,7 +62,7 @@ phone sees is:
 
 | Code | Status | When |
 |---|---|---|
-| `insufficient_funds` | 409 | The balance would go below 0 (FR_MktAtomicTrade). Nothing changes |
+| `insufficient_funds` | 409 | The balance would go below 0 (FR_RecordTradeFullyAndOnce). Nothing changes |
 
 ## The balance route
 

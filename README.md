@@ -102,7 +102,7 @@ flowchart TB
 - **Plug-ins:** each module registers its routes through its own `plugin.py`, listed in `app/registry.py`.
 - **Kernel:** `app/core/` holds what every module shares and never imports a module.
 - **Adapter:** market data comes through a provider class, so Finnhub can be replaced without changing other modules.
-- **Why not microservices:** a purchase must change the balance and the shares in one database transaction (`FR_MktAtomicTrade`).
+- **Why not microservices:** a purchase must change the balance and the shares in one database transaction (`FR_RecordTradeFullyAndOnce`).
 
 Full details, per-module documents and UML diagrams are in [BackendArchitecture.md](docs/Design/SoftArchitecture/BackendArchitecture.md).
 

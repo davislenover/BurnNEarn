@@ -115,7 +115,7 @@ while the market is closed.
 
 A price is `delayed` when the market is open and the provider set it more than
 `QUOTE_STALENESS_LIMIT` (15 minutes, in `app/core/constants.py`) ago
-(FR_MktPriceAge). It goes by `quoted_at`, when the provider set the price, not
+(FR_ShowRealPrices). It goes by `quoted_at`, when the provider set the price, not
 `obtained_at`, when the server got it, so an old quote is delayed even if the
 server only just got it. While the market is closed, no price is delayed,
 since the last one stays the same until it opens.
@@ -129,7 +129,7 @@ Neither route needs a user.
 
 **`GET /v1/assets`** sends every tradable stock, sorted by symbol, with its
 newest price and `delayed`, and whether the market is open
-(FR_MktRealPrices, FR_MktPriceAge). A price is text with 4 decimals, such as
+(FR_ShowRealPrices). A price is text with 4 decimals, such as
 `"84.0000"`, in `USD`. Before a stock's first price, its price and both times
 are null.
 
@@ -146,8 +146,8 @@ makes one call per tradable stock, so the 15 stocks take 15 a minute.
 ![UML class diagram of market's records, errors, settings and tables](../figures/market-data.png)
 
 A stock's rows in `prices` are its price history, and its newest price is the
-one with the latest `quoted_at` (FR_MktRealPrices). Every price is in USD, and
-`assets` and `prices` refuse any other currency (FR_MktOneCurrency, SEC-27).
+one with the latest `quoted_at` (FR_ShowRealPrices). Every price is in USD, and
+`assets` and `prices` refuse any other currency (FR_OfferTradableAssets, SEC-27).
 The database sets `obtained_at` when it saves a price.
 
 ## Design patterns
@@ -165,12 +165,12 @@ The database sets `obtained_at` when it saves a price.
 
 ## Not built in the PoC
 
-- Most of the stocks. Migration `0002` adds 15, and FR_MktAssetCount asks for
+- Most of the stocks. Migration `0002` adds 15, and FR_OfferTradableAssets asks for
   `MIN_TRADABLE_STOCKS` (50).
-- Adding or removing a stock without a new release (FR_MktUpdateAssets), and
-  selling every user's shares of a removed one (FR_MktRemovedHoldings).
+- Adding or removing a stock without a new release, and
+  selling every user's shares of a removed one (FR_UpdateMarketAssets).
   `assets.is_tradable` is there, but nothing changes it yet.
-- Market scenarios, which replay past prices (FR_MktScenario).
+- Market scenarios, which replay past prices (FR_PracticeMarketScenario).
 
 ## Tests
 

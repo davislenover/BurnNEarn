@@ -92,7 +92,7 @@ user and returns their ID. It flushes but never commits.
 
 ## Not built in the PoC
 
-- Sign-in and accounts (FR_AcctCreate, FR_AcctSignIn). They bring users'
+- Sign-in and accounts (FR_CreateAccount, FR_SignIn). They bring users'
   routes, and the sign-in fields of the `users` table, such as the email
   address.
 
