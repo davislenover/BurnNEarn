@@ -1974,6 +1974,36 @@ Fitness & Each supported activity type, active minutes, rest day, streak\\
   {\srref{SR_UpdateContent}, \srref{SR_LearnInContext}, G1, Hazard Analysis SAF-16}
 \end{itemize}
 
+\subsection{Social Feed}
+
+A user can share only the kinds of update in Table~\ref{TblShareable}. Currency balances and portfolio values cannot be shared, so friends compare effort and learning and not market results.
+
+\begin{table}[H]
+\caption{Kinds of shared update} \label{TblShareable}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.28\textwidth}X}
+\toprule
+\textbf{Kind} & \textbf{Content}\\
+\midrule
+Activity total & The user's total for one activity type over a day or a week\\
+Streak & The user's current streak, in days. A rest day does not end a streak (Hazard Analysis SAF-1)\\
+Fitness milestone & A fitness milestone the user has reached\\
+Learning milestone & A knowledge check the user has passed\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent \begin{itemize}
+\freq{FR_ManageFriends}
+  {The system shall let the user send a friend request to another user by their username, and accept or decline a request they receive. Two users shall become friends only after the one who received the request accepts it. The system shall let the user remove a friend.}
+  {A test user who enters another user's username sends that user a friend request, which the other user sees. Two test users are not friends while a request between them is pending or after it is declined, and are friends once it is accepted. After a test user declines a request, it is no longer shown to them. After a test user removes a friend, neither user sees the other's shared updates.}
+  {\srref{SR_ShareProgress}, \srref{SR_ControlSharing}, \ucref{UC_ManageFriends}, G3, Hazard Analysis SEC-13 and SEC-36}
+\freq{FR_ShareUpdateWithChosenFriends}
+  {The system shall let the user share an update of a kind listed in Table~\ref{TblShareable}, and choose which of their friends can see it. The system shall share the update only after it shows the user the update exactly as those friends will see it.}
+  {A test user can share one update of each kind in Table~\ref{TblShareable} and cannot share anything else. A test update shared with one selected friend appears in that friend's social feed and in no other friend's. For every test update, the preview shown before sharing matches what the selected friends see in their social feed.}
+  {\srref{SR_ShareProgress}, \srref{SR_ControlSharing}, \ucref{UC_ShareProgress}, G3, Hazard Analysis SEC-13}
+\end{itemize}
+
 
 
 
@@ -3541,7 +3571,7 @@ session only in the operating system's secure storage.
 
   \textit{Traces to:} G4, G5,
   \rref{FR_EarnCurrencyFromActivity}, \rref{FR_BuyAndSellShares},
-  \rref{FR_LearnTradeEffect}, Hazard Analysis SEC-30.
+  \rref{FR_ShowTradeEffect}, Hazard Analysis SEC-30.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Usability}:]
   \textbf{Usability}
@@ -3555,7 +3585,7 @@ session only in the operating system's secure storage.
 
   \textit{Traces to:} G1, G2,
   \rref{FR_EarnCurrencyFromActivity}, \rref{FR_BuyAndSellShares},
-  \rref{FR_LearnKnowledgeCheck}.
+  \rref{FR_KnowledgeChecksWithResults}.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Maintainability}:]
   \textbf{Maintainability}
@@ -3568,7 +3598,7 @@ session only in the operating system's secure storage.
   \texttt{MAX\_CHANGE\_EFFORT} of the original feature's development hours.
 
   \textit{Traces to:} G1, G4, G5,
-  \rref{FR_LearnUpdateContent}.
+  \rref{FR_UpdateLearningContent}.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Portability}:]
   \textbf{Portability}
@@ -3637,7 +3667,7 @@ session only in the operating system's secure storage.
 
   \textit{Traces to:} G2,
   \rref{FR_CreateAccount}, \rref{FR_BuyAndSellShares},
-  \rref{FR_LearnKnowledgeCheck},
+  \rref{FR_KnowledgeChecksWithResults},
   \rref{FR_SocialShare}.
 
 \end{itemize}
@@ -3720,17 +3750,17 @@ Stakeholder Req & Use Case & Functional Req \\
 \srref{SR_Accessible} & \ucref{UC_InvestmentFeedback} & \rref{FR_LabelSimulatedValuesAndGainLoss} \\
 \srref{SR_NotAdvice} & \ucref{UC_InvestmentFeedback} & \rref{FR_NoAssetRecommendation} \\
 
-\srref{SR_LearnInContext}, \srref{SR_CanadianContext} & \ucref{UC_LearnConcepts} & \rref{FR_LearnExplainConcept} \\
-\srref{SR_LearnInContext} & \ucref{UC_LearnConcepts} & \rref{FR_LearnInPlace} \\
-\srref{SR_LearnFromDecisions} & \ucref{UC_InvestmentFeedback} & \rref{FR_LearnValueChange} \\
-\srref{SR_LearnByDoing}, \srref{SR_LearnFromDecisions} & \ucref{UC_InvestmentFeedback} & \rref{FR_LearnTradeEffect} \\
-\srref{SR_LearnFromDecisions}, \srref{SR_NotAdvice} & \ucref{UC_InvestmentFeedback} & \rref{FR_LearnConcentration} \\
-\srref{SR_LearnByDoing} & \ucref{UC_KnowledgeCheck} & \rref{FR_LearnKnowledgeCheck} \\
-\srref{SR_LearnFromDecisions} & \ucref{UC_KnowledgeCheck} & \rref{FR_LearnCheckResult} \\
-\srref{SR_SeeProgress} & \ucref{UC_KnowledgeCheck} & \rref{FR_LearnProgress} \\
-\srref{SR_UpdateContent} & \ucref{UC_UpdateLearning} & \rref{FR_LearnUpdateContent} \\
-\srref{SR_UpdateContent}, \srref{SR_LearnInContext} & \ucref{UC_UpdateLearning} & \rref{FR_LearnReviewed} \\
-\srref{SR_LearnFromDecisions} & \ucref{UC_InvestmentFeedback} & \rref{FR_LearnFeedbackBasis} \\
+\srref{SR_LearnInContext}, \srref{SR_CanadianContext} & \ucref{UC_LearnConcepts} & \rref{FR_ExplainCoreConcepts} \\
+\srref{SR_LearnInContext} & \ucref{UC_LearnConcepts} & \rref{FR_ExplainCoreConcepts} \\
+\srref{SR_LearnFromDecisions} & \ucref{UC_InvestmentFeedback} & \rref{FR_ExplainPortfolioChange} \\
+\srref{SR_LearnByDoing}, \srref{SR_LearnFromDecisions} & \ucref{UC_InvestmentFeedback} & \rref{FR_ShowTradeEffect} \\
+\srref{SR_LearnFromDecisions}, \srref{SR_NotAdvice} & \ucref{UC_InvestmentFeedback} & \rref{FR_ExplainDiversification} \\
+\srref{SR_LearnByDoing} & \ucref{UC_KnowledgeCheck} & \rref{FR_KnowledgeChecksWithResults} \\
+\srref{SR_LearnFromDecisions} & \ucref{UC_KnowledgeCheck} & \rref{FR_KnowledgeChecksWithResults} \\
+\srref{SR_SeeProgress} & \ucref{UC_KnowledgeCheck} & \rref{FR_ShowLearningProgress} \\
+\srref{SR_UpdateContent} & \ucref{UC_UpdateLearning} & \rref{FR_UpdateLearningContent} \\
+\srref{SR_UpdateContent}, \srref{SR_LearnInContext} & \ucref{UC_UpdateLearning} & \rref{FR_UpdateLearningContent} \\
+\srref{SR_LearnFromDecisions} & \ucref{UC_InvestmentFeedback} & \rref{FR_ExplainPortfolioChange} \\
 
 \srref{SR_ShareProgress} & \ucref{UC_ManageFriends} & \rref{FR_SocialRequest} \\
 \srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_SocialAccept} \\
@@ -3816,17 +3846,17 @@ Functional Req & Nonfunctional Req \\
 \rref{FR_NoAssetRecommendation} & \nfrref{NFR_Usability} \\
 
 
-\rref{FR_LearnExplainConcept} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
-\rref{FR_LearnInPlace} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
-\rref{FR_LearnValueChange} & \nfrref{NFR_Accuracy} \\
-\rref{FR_LearnTradeEffect} & \nfrref{NFR_Accuracy} \\
-\rref{FR_LearnConcentration} & \nfrref{NFR_Accuracy} \\
-\rref{FR_LearnKnowledgeCheck} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
-\rref{FR_LearnCheckResult} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
-\rref{FR_LearnProgress} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
-\rref{FR_LearnUpdateContent} & \nfrref{NFR_Maintainability} \\
-\rref{FR_LearnReviewed} & \nfrref{NFR_Maintainability} \\
-\rref{FR_LearnFeedbackBasis} & \nfrref{NFR_Accuracy} \\
+\rref{FR_ExplainCoreConcepts} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
+\rref{FR_ExplainCoreConcepts} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
+\rref{FR_ExplainPortfolioChange} & \nfrref{NFR_Accuracy} \\
+\rref{FR_ShowTradeEffect} & \nfrref{NFR_Accuracy} \\
+\rref{FR_ExplainDiversification} & \nfrref{NFR_Accuracy} \\
+\rref{FR_KnowledgeChecksWithResults} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
+\rref{FR_KnowledgeChecksWithResults} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
+\rref{FR_ShowLearningProgress} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
+\rref{FR_UpdateLearningContent} & \nfrref{NFR_Maintainability} \\
+\rref{FR_UpdateLearningContent} & \nfrref{NFR_Maintainability} \\
+\rref{FR_ExplainPortfolioChange} & \nfrref{NFR_Accuracy} \\
 
 
 \rref{FR_SocialRequest} & \nfrref{NFR_Usability} \\
@@ -3901,9 +3931,9 @@ understand their investment decisions. By providing explanations
 alongside market activity, users can learn financial concepts
 while practising them. Portfolio feedback also helps users
 understand the effects of their trades
-(\rref{FR_LearnInPlace},
-\rref{FR_LearnTradeEffect},
-\rref{FR_LearnKnowledgeCheck}).
+(\rref{FR_ExplainCoreConcepts},
+\rref{FR_ShowTradeEffect},
+\rref{FR_KnowledgeChecksWithResults}).
 
 \subsection{Real-World Market Data}
 
@@ -4064,9 +4094,9 @@ document and in the Hazard Analysis (HA).
 \texttt{SCENARIO\_START\_BALANCE} & 10,000 & \rref{FR_PracticeMarketScenario}\\
 \texttt{QUOTE\_STALENESS\_LIMIT} & 15 minutes (G4) & \rref{FR_ShowRealPrices},
   \rref{FR_NoTradeOnOldPrice}, HA SEC-2, SEC-3\\
-\texttt{FEEDBACK\_THRESHOLD} & 5\% & \rref{FR_LearnValueChange}, \rref{FR_RemindSend}\\
-\texttt{CONCENTRATION\_LIMIT} & 50\% & \rref{FR_LearnConcentration}\\
-\texttt{KNOWLEDGE\_CHECK\_\allowbreak PASS\_MARK} & 70\% & \rref{FR_LearnProgress}\\
+\texttt{FEEDBACK\_THRESHOLD} & 5\% & \rref{FR_ExplainPortfolioChange}, \rref{FR_RemindSend}\\
+\texttt{CONCENTRATION\_LIMIT} & 50\% & \rref{FR_ExplainDiversification}\\
+\texttt{KNOWLEDGE\_CHECK\_\allowbreak PASS\_MARK} & 70\% & \rref{FR_ShowLearningProgress}\\
 \texttt{DEFAULT\_REMINDER\_PERIOD} & 9:00 to 20:00 in the user's time zone & \rref{FR_RemindInPeriods}, HA SAF-6\\
 \texttt{REST\_DAYS\_PER\_PERIOD} & 2 & \rref{FR_ShowStreakWithRestDays}, HA SAF-1\\
 \texttt{STREAK\_PERIOD} & calendar week (Monday to Sunday) in the user's time zone & \rref{FR_ShowStreakWithRestDays}, HA SAF-1\\
