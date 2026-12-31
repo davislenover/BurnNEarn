@@ -1866,6 +1866,21 @@ A supported activity type is one listed in \texttt{SUPPORTED\_ACTIVITY\_\allowbr
   {\srref{SR_SeeProgress}, \ucref{UC_GoalsStreaks}, G2, G5}
 \end{itemize}
 
+\subsection{Simulated Market and Portfolio}
+
+The live market is the simulated market that follows current real prices. A market scenario replays past prices and has its own balance and holdings (\rref{FR_PracticeMarketScenario}). Scenario prices are the closing prices of the replayed day, so the rules on market hours and price age (\rref{FR_ShowRealPrices}, \rref{FR_NoTradeOnOldPrice}, and \rref{FR_QueueTradeWhenMarketClosed}) apply only to the live market. Every asset is priced in \texttt{QUOTE\_CURRENCY}, and one unit of virtual currency buys one unit of \texttt{QUOTE\_CURRENCY} worth of an asset. Section~\ref{SecFormal} defines trades and portfolio value. Once an asset is removed from the live market (\rref{FR_UpdateMarketAssets}), \progname{} stops getting prices for it. Market scenarios are not affected, because they replay stored prices.
+
+\noindent \begin{itemize}
+\freq{FR_OfferTradableAssets}
+  {The system shall offer at least \texttt{MIN\_TRADABLE\_STOCKS} stocks for trading in the live market. Every asset it offers shall be priced in \texttt{QUOTE\_CURRENCY}.}
+  {A tester counts the stocks that can be traded in the live market and finds at least \texttt{MIN\_TRADABLE\_STOCKS}. Exchange traded funds offered as well are not counted. Every tradable test asset has its price in \texttt{QUOTE\_CURRENCY}.}
+  {\srref{SR_RealMarket}, \ucref{UC_ViewMarket}, G4, Hazard Analysis SEC-27}
+\freq{FR_UpdateMarketAssets}
+  {The system shall let an administrator add an asset to the live market or remove one from it without a new version of the app. When an asset is removed, the system shall sell every user's shares of it at its most recent price, add the money to their balance, reject any queued trades for it, and tell each affected user what was sold and at what price. This sale is not a trade request, so \rref{FR_NoTradeOnOldPrice} and \rref{FR_QueueTradeWhenMarketClosed} do not apply to it.}
+  {After an administrator adds a test asset, users can trade it with no app update. After the administrator removes a test asset that a test user holds, whether or not its market is open, the user can no longer buy it and holds no shares of it. Their balance has gone up by the number of shares times its most recent price, the sale is in their trade history, and they are told what was sold and at what price. A queued trade for the asset is rejected, and the user is told.}
+  {\srref{SR_RiskFree}, \srref{SR_UpdateContent}, G4}
+\end{itemize}
+
 
 
 
