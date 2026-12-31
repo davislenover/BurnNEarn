@@ -86,8 +86,8 @@ Nov 2, 2026 & Preston Grewal & Added Sections 3, 3.1, 4.2, 4.3, 6.1, and 8 (Q3 \
 Nov 2, 2026 & Farid Bastoros & Reflection Q1, Q3 and Q4.\\
 Nov 2, 2026 & Davis Lenover & Reflection Q1.\\
 Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
-  length (ut-acct-1) and age confirmation (ut-acct-2) to Section 5.2
-  (\#358).\\
+  length (ut-acct-1), age confirmation (ut-acct-2), and username
+  uniqueness (ut-acct-3) to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -3964,6 +3964,20 @@ Revision~0.
    store.\par
    2.~Assert that only \texttt{true} results in account creation.\par
    3.~Verify that the store remains empty for both rejected inputs.}
+
+\unitcase
+  {ut-acct-3 (M8) Username uniqueness}
+  {FR3}
+  {pytest}
+  {An existing account with username \texttt{sam\_test}.}
+  {\texttt{sam\_test}, \texttt{SAM\_TEST}, \texttt{Jordan\_Test}.}
+  {Rejected, rejected, accepted, respectively.}
+  {Usernames are compared case-insensitively and stored as entered.}
+  {1.~Pass each username to the sign-up function with otherwise valid
+   account details.\par
+   2.~Assert that both existing username variants are rejected.\par
+   3.~Verify that \texttt{Jordan\_Test} is stored with its original
+   capitalization.}
 
 \bibliographystyle{plainnat}
 
