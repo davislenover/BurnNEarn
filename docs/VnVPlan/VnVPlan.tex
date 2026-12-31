@@ -85,8 +85,9 @@ Nov 2, 2026 & Davis Lenover & Removed the template hints and the early unit
 Nov 2, 2026 & Preston Grewal & Added Sections 3, 3.1, 4.2, 4.3, 6.1, and 8 (Q3 \& Q4). \\
 Nov 2, 2026 & Farid Bastoros & Reflection Q1, Q3 and Q4.\\
 Nov 2, 2026 & Davis Lenover & Reflection Q1.\\
-Dec 31, 2026 & Davis Lenover & Added the minimum password length
-  boundary test (ut-acct-1) to Section 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
+  length (ut-acct-1) and age confirmation (ut-acct-2) to Section 5.2
+  (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -3949,6 +3950,20 @@ Revision~0.
   {1.~Pass each password to the password-length validation function.\par
    2.~Assert that the 7-character password is rejected and the 8-character
    password is accepted.}
+
+\unitcase
+  {ut-acct-2 (M8) Age confirmation}
+  {FR2, SEC-37}
+  {pytest}
+  {Empty account store and otherwise valid sign-up details.}
+  {Age confirmation set to \texttt{true}, \texttt{false}, or omitted.}
+  {Account created, rejected, rejected, respectively.}
+  {Account creation requires explicit confirmation that
+   $\mathrm{age} \geq \texttt{MIN\_USER\_AGE}$ (18).}
+  {1.~Pass each input to the sign-up function using an empty mock account
+   store.\par
+   2.~Assert that only \texttt{true} results in account creation.\par
+   3.~Verify that the store remains empty for both rejected inputs.}
 
 \bibliographystyle{plainnat}
 
