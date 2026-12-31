@@ -1903,6 +1903,14 @@ The live market is the simulated market that follows current real prices. A mark
   {(HA SEC-4) The system shall queue a trade that is requested while the asset's market is closed, and carry it out at the first price it gets after the market opens again. If the user's balance or holdings cannot cover the trade at that price, the system shall reject it and tell the user.}
   {A test trade requested while the market is closed is shown to the user as queued, with a notice that it will run at the opening price, and is carried out at the first price obtained after the market opens. A queued purchase that costs more than the user's balance at that price, or a queued sale of more shares than the user holds, is rejected, and the user is told.}
   {\srref{SR_RealMarket}, \ucref{UC_BuyAsset}, G4}
+\freq{FR_ShowPortfolio}
+  {The system shall show the user each of their holdings and their portfolio value.}
+  {A test user who owns shares of two assets sees both holdings, each with the number of shares held. For a test user with known holdings, the portfolio value shown equals $V$ as defined in Section~\ref{SecFormal}, which is the sum of each holding multiplied by the most recent price of its asset.}
+  {\srref{SR_SeeProgress}, \ucref{UC_InvestmentFeedback}, G2, G4}
+\freq{FR_LabelSimulatedValuesAndGainLoss}
+  {The system shall label every return and portfolio value it shows as simulated. It shall show every gain or loss with a sign or a text label, and not by colour alone.}
+  {Every screen that shows a return or a portfolio value shows a ``Simulated'' label next to it. With the display in greyscale, a tester can tell every gain from every loss on every screen.}
+  {\srref{SR_NotAdvice}, \srref{SR_Accessible}, \ucref{UC_InvestmentFeedback}, G2, G4, Hazard Analysis SAF-10 and SAF-18}
 \end{itemize}
 
 
