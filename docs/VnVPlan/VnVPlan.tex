@@ -87,8 +87,8 @@ Nov 2, 2026 & Farid Bastoros & Reflection Q1, Q3 and Q4.\\
 Nov 2, 2026 & Davis Lenover & Reflection Q1.\\
 Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
   length (ut-acct-1), age confirmation (ut-acct-2), username
-  uniqueness (ut-acct-3), and password storage and verification
-  (ut-acct-4) to Section 5.2 (\#358).\\
+  uniqueness (ut-acct-3), password storage and verification (ut-acct-4),
+  and password reset links (ut-acct-5) to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4001,6 +4001,31 @@ Revision~0.
    2.~Pass both inputs and the stored hash to the password verification
    function.\par
    3.~Assert that only the original password is accepted.}
+
+\unitcase
+  {ut-acct-5 (M8) Password reset links}
+  {FR6, SEC-40, MG M8}
+  {pytest}
+  {Accounts A and B have active sessions. A valid, unused reset token
+   exists for account A.}
+  {A's token used for B, used for A, then reused for A.}
+  {Rejected, accepted, rejected, respectively. Only A's sessions are
+   terminated upon successful reset.}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR6 requires password resets to affect only the intended account.
+     \item SEC-40 requires existing sessions to terminate upon successful
+       password reset.
+     \item M8 specifies single-use reset tokens. Reusing a consumed token
+       tests this restriction.
+   \end{itemize}}
+  {1.~Attempt to reset B's password using A's token and verify rejection.\par
+   2.~Independently, reset A's password using its valid token and verify
+   success.\par
+   3.~Verify that all of A's sessions are terminated while B's remain
+   active.\par
+   4.~Reuse the consumed token and verify rejection.}
 
 \bibliographystyle{plainnat}
 
