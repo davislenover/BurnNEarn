@@ -85,18 +85,13 @@ Nov 2, 2026 & Davis Lenover & Removed the template hints and the early unit
 Nov 2, 2026 & Preston Grewal & Added Sections 3, 3.1, 4.2, 4.3, 6.1, and 8 (Q3 \& Q4). \\
 Nov 2, 2026 & Farid Bastoros & Reflection Q1, Q3 and Q4.\\
 Nov 2, 2026 & Davis Lenover & Reflection Q1.\\
-Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for sign-up and
-  password handling (ut-acct-1 through ut-acct-5) (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added portfolio feedback and knowledge
-  check tests (ut-learn-1 to 6) in 5.2 (\#358).\\
-Dec 31, 2026 & Davis Lenover & Clarified function names in 5.1. Added
-  ut-social-1 through ut-social-4 in 5.2 (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for daily rewards,
-  duplicate rewards and the sync window (ut-act-1 to 3) (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added quote and share quantity tests
-  (ut-mkt-1 to 3) (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added reminder and step sync tests
-  (ut-remind-1, ut-api-1) (\#358).\\
+Dec 31, 2026 & Davis Lenover & Clarified function references in 5.1.
+  Added Section 5.2 tests for accounts (ut-acct-1 to 5), learning
+  (ut-learn-1 to 6), social updates and friend requests (ut-social-1 to 4),
+  activity rewards and sync dates (ut-act-1 to 3), market prices and
+  share quantities (ut-mkt-1 to 3), reminders (ut-remind-1) and step
+  sync responses (ut-api-1). Added the currency precision and serialization
+  test (ut-money-1) in 5.3 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -201,7 +196,7 @@ An identifier is a prefix followed by a number, such as FR12 or test-act-5.
 (Accounts and Profile), \texttt{act} (Activity and Rewards), \texttt{mkt}
 (Simulated Market and Portfolio), \texttt{learn} (Learning and Feedback),
 \texttt{social} (Social Feed), \texttt{remind} (Reminders and Settings),
-\texttt{api} (API Service), and
+\texttt{api} (API Service), \texttt{money} (Currency Representation), and
 \texttt{nfr} (Non-functional Requirements, Section 4.2). In an \texttt{nfr}
 identifier, the next part names the quality tested, as in test-nfr-accuracy-1.
 
@@ -4801,6 +4796,50 @@ outputs specified in each test.
    3.~Verify that the correctly formatted response is returned unchanged.\par
    4.~Verify that each invalid response raises an error indicating an
    invalid step synchronization response.}
+
+\clearpage
+\subsection{Tests for Nonfunctional Requirements}
+
+\unitcase
+  [\progname{} uses the \texttt{Decimal} data type for currency
+   calculations and transmits currency values as strings with four
+   decimal places to maintain consistent precision.]
+  {ut-money-1 (M23) Currency precision and serialization}
+  {MIS M23, NFR1, SEC-30}
+  {pytest}
+  {A backend data model containing a single \texttt{Money} field.}
+  {Each currency amount in the table below.}
+  {The serialized JSON value for each accepted input or a validation
+   error for excessive precision.\par\smallskip
+   \begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+     \toprule
+     \textbf{Input} & \textbf{Expected JSON output} & \textbf{Scenario} \\
+     \midrule
+     \texttt{412.0000} & \texttt{"412.0000"} & Standard currency value \\
+     \texttt{84} & \texttt{"84.0000"} & Decimal padding \\
+     \texttt{-0} & \texttt{"0.0000"} & Negative zero normalization \\
+     \texttt{-12.3456} & \texttt{"-12.3456"} & Negative currency value \\
+     \texttt{1.23450} & \texttt{"1.2345"} & Redundant trailing zero \\
+     \texttt{1.23456} & \texttt{ValidationError} & Excessive precision \\
+     \bottomrule
+   \end{tabularx}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item M23 requires currency values to be represented internally as
+       \texttt{Decimal} values and serialized as strings with exactly
+       four decimal places.
+     \item NFR1 and SEC-30 require accurate currency calculations.
+     \item Values requiring rounding beyond four decimal places are
+       rejected to prevent unintended precision loss.
+     \item Negative zero and trailing zeros verify consistent formatting.
+   \end{itemize}}
+  {1.~Initialize the \texttt{Money} field with each input independently.\par
+   2.~Verify that accepted values retain their original numerical value
+   and \texttt{Decimal} type.\par
+   3.~Serialize each accepted value using \texttt{model\_dump(mode="json")}.\par
+   4.~Compare the serialized output against the expected string.\par
+   5.~Verify that excessive precision raises a \texttt{ValidationError}.}
 
 \bibliographystyle{plainnat}
 
