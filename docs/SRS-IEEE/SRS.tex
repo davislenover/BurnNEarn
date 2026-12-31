@@ -152,6 +152,7 @@ Nov 1, 2026 & 1.4 & Davis Lenover: 6.1 Accounts and Profile, 6.4 Learning and
 Feedback, Appendix C: FR1 refuses an email address already in use, FR3 compares
 usernames without regard to case, FR52 gives no feedback when the previous value
 was 0, and FR57 sets a pass mark for knowledge checks.\\
+Dec 23--26, 2026 & 1.5 & Zaid Alsaadi: 6 Functional Requirements. The 77 requirements were merged into 48 (FR1 to FR48) wrote all over again. The links and traceability tables in the SRS were updated to match, and optional height and weight were added to the profile requirement (FR6).\\
 \bottomrule
 \end{tabularx}
 
@@ -1875,10 +1876,6 @@ The live market is the simulated market that follows current real prices. A mark
   {The system shall offer at least \texttt{MIN\_TRADABLE\_STOCKS} stocks for trading in the live market. Every asset it offers shall be priced in \texttt{QUOTE\_CURRENCY}.}
   {A tester counts the stocks that can be traded in the live market and finds at least \texttt{MIN\_TRADABLE\_STOCKS}. Exchange traded funds offered as well are not counted. Every tradable test asset has its price in \texttt{QUOTE\_CURRENCY}.}
   {\srref{SR_RealMarket}, \ucref{UC_ViewMarket}, G4, Hazard Analysis SEC-27}
-\freq{FR_UpdateMarketAssets}
-  {The system shall let an administrator add an asset to the live market or remove one from it without a new version of the app. When an asset is removed, the system shall sell every user's shares of it at its most recent price, add the money to their balance, reject any queued trades for it, and tell each affected user what was sold and at what price. This sale is not a trade request, so \rref{FR_NoTradeOnOldPrice} and \rref{FR_QueueTradeWhenMarketClosed} do not apply to it.}
-  {After an administrator adds a test asset, users can trade it with no app update. After the administrator removes a test asset that a test user holds, whether or not its market is open, the user can no longer buy it and holds no shares of it. Their balance has gone up by the number of shares times its most recent price, the sale is in their trade history, and they are told what was sold and at what price. A queued trade for the asset is rejected, and the user is told.}
-  {\srref{SR_RiskFree}, \srref{SR_UpdateContent}, G4}
 \freq{FR_ShowRealPrices}
   {The system shall price each asset in the live market at the most recent price it got for that asset from the market data provider. It shall show each price with the time it was obtained, and shall mark the price as delayed when the asset's market is open and the price is older than \texttt{QUOTE\_STALENESS\_LIMIT}.}
   {For a test asset in the live market, the price \progname{} shows and uses for trades is the latest price it received from the market data provider. While the asset's market is open, a price older than \texttt{QUOTE\_STALENESS\_LIMIT} is shown with its time and a ``Delayed'' marker, and a price within the limit is shown with its time and no marker. While the market is closed, the last price is shown with its time and no marker.}
@@ -1903,6 +1900,10 @@ The live market is the simulated market that follows current real prices. A mark
   {(HA SEC-4) The system shall queue a trade that is requested while the asset's market is closed, and carry it out at the first price it gets after the market opens again. If the user's balance or holdings cannot cover the trade at that price, the system shall reject it and tell the user.}
   {A test trade requested while the market is closed is shown to the user as queued, with a notice that it will run at the opening price, and is carried out at the first price obtained after the market opens. A queued purchase that costs more than the user's balance at that price, or a queued sale of more shares than the user holds, is rejected, and the user is told.}
   {\srref{SR_RealMarket}, \ucref{UC_BuyAsset}, G4}
+\freq{FR_UpdateMarketAssets}
+  {The system shall let an administrator add an asset to the live market or remove one from it without a new version of the app. When an asset is removed, the system shall sell every user's shares of it at its most recent price, add the money to their balance, reject any queued trades for it, and tell each affected user what was sold and at what price. This sale is not a trade request, so \rref{FR_NoTradeOnOldPrice} and \rref{FR_QueueTradeWhenMarketClosed} do not apply to it.}
+  {After an administrator adds a test asset, users can trade it with no app update. After the administrator removes a test asset that a test user holds, whether or not its market is open, the user can no longer buy it and holds no shares of it. Their balance has gone up by the number of shares times its most recent price, the sale is in their trade history, and they are told what was sold and at what price. A queued trade for the asset is rejected, and the user is told.}
+  {\srref{SR_RiskFree}, \srref{SR_UpdateContent}, G4}
 \freq{FR_ShowPortfolio}
   {The system shall show the user each of their holdings and their portfolio value.}
   {A test user who owns shares of two assets sees both holdings, each with the number of shares held. For a test user with known holdings, the portfolio value shown equals $V$ as defined in Section~\ref{SecFormal}, which is the sum of each holding multiplied by the most recent price of its asset.}
