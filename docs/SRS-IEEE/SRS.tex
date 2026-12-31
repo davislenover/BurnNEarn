@@ -1952,6 +1952,14 @@ Fitness & Each supported activity type, active minutes, rest day, streak\\
   {When the user's portfolio value has changed by more than \texttt{FEEDBACK\_THRESHOLD} since they last viewed their portfolio, the system shall show feedback that names the holdings that contributed most to the change. All feedback on a portfolio change shall be based on the user's own holdings and price changes, and shall show the data it is based on. No such feedback is shown when the value at the last view was 0.}
   {For a test portfolio whose value has changed by more than the threshold, the feedback names the holding whose value changed most. It names the holdings and price changes it refers to, and these match the portfolio's records. A test portfolio whose value was 0 at the last view shows no such feedback.}
   {\srref{SR_LearnFromDecisions}, G1, Hazard Analysis SAF-17}
+\freq{FR_ShowTradeEffect}
+  {After each trade, the system shall show the user how the trade changed the share of their portfolio value held in each asset.}
+  {After a test trade, the feedback shows the share of portfolio value of each holding before and after the trade, and these match the values calculated from the holdings.}
+  {\srref{SR_LearnByDoing}, \srref{SR_LearnFromDecisions}, G1, G4}
+\freq{FR_ExplainDiversification}
+  {When one holding is more than \texttt{CONCENTRATION\_LIMIT} of the user's portfolio value, the system shall show the user an explanation of diversification.}
+  {A test portfolio with one holding above \texttt{CONCENTRATION\_LIMIT} of its value shows the explanation, and the explanation names no asset to buy or sell (Hazard Analysis SAF-9).}
+  {\srref{SR_LearnFromDecisions}, \srref{SR_NotAdvice}, G1, Hazard Analysis SAF-9}
 \end{itemize}
 
 
