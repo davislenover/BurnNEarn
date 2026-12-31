@@ -92,8 +92,8 @@ Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for portfolio
   and the passing threshold (ut-learn-6) (\#358).\\
 Dec 31, 2026 & Davis Lenover & Clarified function names in 5.1. Added
   ut-social-1 through ut-social-4 in 5.2 (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added the daily step reward test
-  \mbox{(ut-act-1)} to Section 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added tests for daily step rewards and
+  duplicate rewards (ut-act-1 and ut-act-2) to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4495,6 +4495,50 @@ outputs specified in each test.
   {1.~Pass each step count independently to \texttt{daily\_reward}.\par
    2.~Verify that the returned reward matches the expected value.\par
    3.~Verify that each reward is returned as a \texttt{Decimal}.}
+
+\unitcase
+  [When activity data is synchronized multiple times throughout the day,
+   \progname{} awards only the additional currency earned since the
+   previous synchronization.]
+  {ut-act-2 (M11) Preventing duplicate activity rewards}
+  {SEC-19, SEC-20}
+  {pytest}
+  {A single user with an eligible activity record for a given calendar day.}
+  {Current reward and amount previously awarded for that day, in credits.}
+  {Additional credits owed for each scenario.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrl@{}}
+     \toprule
+     \textbf{Reward} & \textbf{Already paid} & \textbf{Expected credit} &
+       \textbf{Scenario} \\
+     \midrule
+     84 & 0    & 84  & First synchronization \\
+     85 & 84   & 1   & Additional activity \\
+     85 & 85   & 0   & Duplicate synchronization \\
+     80 & 85   & 0   & Decreased activity total \\
+     0  & 85   & 0   & Activity total reset \\
+     85 & 84.5 & 0.5 & Fractional credit \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item SEC-19 requires each activity record to be rewarded at most once.
+     \item SEC-20 requires previously unrewarded eligible activity to
+       receive credit.
+     \item A decreased activity total must not deduct previously awarded
+       currency, as specified by M11.
+     \item Fractional values verify decimal precision.
+   \end{itemize}
+   Let $R$ be the recalculated daily reward, $P$ be the currency previously
+   awarded for that day, and $C$ be the additional currency owed.
+   \[
+     C = \max(R-P,0)
+   \]}
+  {1.~Pass each reward and previously awarded amount to \texttt{top\_up}
+   as \texttt{Decimal} values.\par
+   2.~Verify that the returned amount matches the expected additional
+   credits.\par
+   3.~Assert that no returned amount is negative.}
 
 \bibliographystyle{plainnat}
 
