@@ -3044,16 +3044,16 @@ Functional Req & Nonfunctional Req \\
 \midrule
 
 
-\rref{FR_CreateAccount} & \nfrref{NFR_Usability}, \nfrref{NFR_Security}, \nfrref{NFR_Accessibility} \\
+\rref{FR_CreateAccount} & \nfrref{NFR_Usability}, \nfrref{NFR_Security}, \nfrref{NFR_Accessibility}, \nfrref{NFR_ClearErrorMessages} \\
 \rref{FR_ConfirmMinimumAge} & \nfrref{NFR_Security} \\
-\rref{FR_SignIn} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
+\rref{FR_SignIn} & \nfrref{NFR_Usability}, \nfrref{NFR_Security}, \nfrref{NFR_ServerActionTime} \\
 \rref{FR_SignOut} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
 \rref{FR_ResetPassword} & \nfrref{NFR_Security} \\
 \rref{FR_EditProfile} & \nfrref{NFR_Security} \\
 \rref{FR_DownloadMyData} & \nfrref{NFR_Security} \\
 \rref{FR_DeleteAccount} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
 
-\rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Usability} \\
+\rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Usability}, \nfrref{NFR_TaskCompletionTime}, \nfrref{NFR_OfflineActivityNotLost} \\
 \rref{FR_ShowHealthNotice} & \nfrref{NFR_Usability} \\
 \rref{FR_RejectImplausibleActivity} & \nfrref{NFR_Accuracy} \\
 \rref{FR_LimitDailyCurrency} & \nfrref{NFR_Accuracy} \\
@@ -3062,17 +3062,17 @@ Functional Req & Nonfunctional Req \\
 \rref{FR_NoPenaltyForMissedGoal} & \nfrref{NFR_Usability} \\
 \rref{FR_ShowMilestones} & \nfrref{NFR_Usability} \\
 \rref{FR_NoRewardForWeightOrCalories} & \nfrref{NFR_Accuracy} \\
-\rref{FR_ShowActivityTrends} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Performance} \\
+\rref{FR_ShowActivityTrends} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Performance}, \nfrref{NFR_TaskCompletionTime} \\
 \rref{FR_OfferTradableAssets} & \nfrref{NFR_Usability}, \nfrref{NFR_Accuracy} \\
 \rref{FR_UpdateMarketAssets} & \nfrref{NFR_Maintainability}, \nfrref{NFR_Reliability} \\
-\rref{FR_ShowRealPrices} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Usability} \\
+\rref{FR_ShowRealPrices} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Usability}, \nfrref{NFR_MarketDataOutage} \\
 \rref{FR_ShowSimulationNotice} & \nfrref{NFR_Usability} \\
-\rref{FR_BuyAndSellShares} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
+\rref{FR_BuyAndSellShares} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility}, \nfrref{NFR_TaskCompletionTime}, \nfrref{NFR_ServerActionTime} \\
 \rref{FR_RecordTradeFullyAndOnce} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
-\rref{FR_NoTradeOnOldPrice} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
-\rref{FR_QueueTradeWhenMarketClosed} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
-\rref{FR_ShowPortfolio} & \nfrref{NFR_Usability}, \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Performance} \\
-\rref{FR_LabelSimulatedValuesAndGainLoss} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
+\rref{FR_NoTradeOnOldPrice} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_ClearErrorMessages}, \nfrref{NFR_MarketDataOutage} \\
+\rref{FR_QueueTradeWhenMarketClosed} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_ClearErrorMessages} \\
+\rref{FR_ShowPortfolio} & \nfrref{NFR_Usability}, \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Performance}, \nfrref{NFR_TaskCompletionTime} \\
+\rref{FR_LabelSimulatedValuesAndGainLoss} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility}, \nfrref{NFR_ColourContrast} \\
 \rref{FR_PracticeMarketScenario} & \nfrref{NFR_Accuracy} \\
 \rref{FR_LabelScenarioScreens} & \nfrref{NFR_Usability} \\
 \rref{FR_NoAssetRecommendation} & \nfrref{NFR_Usability} \\
@@ -3088,7 +3088,7 @@ Functional Req & Nonfunctional Req \\
 
 
 \rref{FR_ManageFriends} & \nfrref{NFR_Usability}, \nfrref{NFR_Security} \\
-\rref{FR_ShareUpdateWithChosenFriends} & \nfrref{NFR_Security}, \nfrref{NFR_Accessibility} \\
+\rref{FR_ShareUpdateWithChosenFriends} & \nfrref{NFR_Security}, \nfrref{NFR_Accessibility}, \nfrref{NFR_ServerActionTime} \\
 \rref{FR_NoBodyDataInSharedUpdates} & \nfrref{NFR_Security} \\
 \rref{FR_ShowSocialFeed} & \nfrref{NFR_Usability}, \nfrref{NFR_Performance} \\
 \rref{FR_DeleteSharedUpdate} & \nfrref{NFR_Security} \\
