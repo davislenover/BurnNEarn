@@ -119,9 +119,10 @@
 
 \section*{Revision History}
 
-\begin{tabularx}{\textwidth}{p{3cm}p{2cm}X}
+\begin{longtable}{p{3cm}p{2cm}p{\dimexpr\textwidth-5cm-6\tabcolsep\relax}}
   \toprule {\bf Date} & {\bf Version} & {\bf Notes}\\
 \midrule
+\endhead
 Oct 19, 2026 & 1.0 & Farid Bastoros: 1 Introduction, 3 Stakeholder
 Requirements, 4 User Personas, 6.1 Accounts and Profile, 6.4 Learning and
 Feedback, 6.5 Social Feed.\\
@@ -153,8 +154,11 @@ Feedback, Appendix C: FR1 refuses an email address already in use, FR3 compares
 usernames without regard to case, FR52 gives no feedback when the previous value
 was 0, and FR57 sets a pass mark for knowledge checks.\\
 Dec 23--26, 2026 & 1.5 & Zaid Alsaadi: 6 Functional Requirements. The 77 requirements were merged into 48 (FR1 to FR48) wrote all over again. The links and traceability tables in the SRS were updated to match, and optional height and weight were added to the profile requirement (FR6).\\
+Dec 28--31, 2026 & 1.6 & Zaid Alsaadi: Section 8 Non-Functional Requirements, Requirements Traceability Matrices, Rationale, Appendix C. Adding 10 nonfunctional requirements (NFR9 to NFR18) for usability, accessibility, performance, and reliability, with their constants.\\
+Dec 31, 2026 & 1.7 & Zaid Alsaadi: Privacy and Data Retention. Adding a note that explains why the security requirements in the list start at SEC-7.\\
 \bottomrule
-\end{tabularx}
+\end{longtable}
+\addtocounter{table}{-1}
 
 ~\\
 % \plt{All capstone SRS documents should have a reflection appendix.}
@@ -2474,6 +2478,8 @@ wording. The other Hazard Analysis requirements appear in Section~\ref{SecFR},
 except SAF-5, which applies only if goal suggestions are added, and SEC-36,
 which is covered by \rref{FR_ManageFriends}.
 
+\paragraph{Note:} The numbers in this list are the identifiers from the Hazard Analysis, which has SEC-1 to SEC-40. The list starts at SEC-7 and has gaps because the others, such as SEC-1 to SEC-6, are covered by functional requirements in Section~\ref{SecFR} and are not repeated here.
+
 \begin{description}
 
 \item[SEC-7 (Least-privilege health access).] The system shall request read access only to the health data types needed for
@@ -3214,6 +3220,10 @@ main features are designed to be easy to understand, and they support
 different levels of physical activity and the phone's accessibility settings
 (\nfrref{NFR_Usability}, \nfrref{NFR_Portability},
 \nfrref{NFR_Accessibility}).
+
+One usability requirement is not enough for an app aimed at beginners, so usability is split into parts that can each be measured. Users should finish the core tasks, finish them in a reasonable time, find the app easy to use, and understand what to do when something goes wrong (\nfrref{NFR_Usability}, \nfrref{NFR_TaskCompletionTime}, \nfrref{NFR_UserSatisfaction}, \nfrref{NFR_ClearErrorMessages}). Accessibility is also more than text size. Users who rely on a screen reader, who have low vision, or who have limited hand control need labelled controls, readable contrast, and controls large enough to tap (\nfrref{NFR_ScreenReaderSupport}, \nfrref{NFR_ColourContrast}, \nfrref{NFR_TouchTargetSize}).
+
+A beginner is also more likely to give up on an app that is slow or that stops working. The app should open quickly, respond quickly to actions that need the server, keep the currency a user earned while offline, and stay usable when prices cannot be fetched (\nfrref{NFR_AppStartTime}, \nfrref{NFR_ServerActionTime}, \nfrref{NFR_OfflineActivityNotLost}, \nfrref{NFR_MarketDataOutage}).
 
 \section{Likely Changes} 
 
