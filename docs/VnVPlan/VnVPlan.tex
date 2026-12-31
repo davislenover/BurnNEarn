@@ -89,8 +89,9 @@ Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
   length (ut-acct-1), age confirmation (ut-acct-2), username
   uniqueness (ut-acct-3), password storage and verification (ut-acct-4),
   and password reset links (ut-acct-5) to Section 5.2 (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added the portfolio value feedback
-  threshold test (ut-learn-1) to Section 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added unit tests for the portfolio value
+  feedback threshold (ut-learn-1) and the largest contributor to a
+  portfolio value change (ut-learn-2) to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4068,6 +4069,55 @@ module (M14) are planned for Revision~0.
   {1.~Set the previous and current portfolio values for each test case.\par
    2.~Call the \texttt{portfolio\_feedback} function.\par
    3.~Assert that value-change feedback is returned exactly when expected.}
+
+\unitcase
+  [When portfolio feedback is triggered, the system identifies the holding
+   responsible for the largest absolute change in portfolio value.]
+  {ut-learn-2 (M14) Largest contributor to portfolio value change}
+  {FR52, FR60}
+  {pytest}
+  {Assets A and B are initially priced at 50.00 per share. Total
+   portfolio value is 1,000.00.}
+  {Share quantities and new prices for A and B, in that order.}
+  {The asset with the largest absolute change in holding value.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccc@{}}
+     \toprule
+     \textbf{Shares} & \textbf{New prices} & \textbf{Holding value changes} &
+       \textbf{Expected Output} \\
+     \midrule
+     $(10,10)$ & $(57,49)$ & $(+70,-10)$ & Asset A \\
+     $(10,10)$ & $(50,43)$ & $(0,-70)$   & Asset B \\
+     $(15,5)$  & $(54,56)$ & $(+60,+30)$ & Asset A \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR52 requires feedback to identify the holding with the largest
+       absolute change in value.
+     \item FR60 requires the calculation to reflect the user's holdings
+       and actual price changes.
+     \item Unequal share quantities distinguish changes in holding value
+       from changes in individual share prices.
+   \end{itemize}
+   \begin{tabularx}{\linewidth}{@{}lX@{}}
+     $i$ & An asset in the portfolio. \\
+     $q_i$ & Number of shares held in asset $i$. \\
+     $p_{\mathrm{old},i}$ & Previous price per share of asset $i$. \\
+     $p_{\mathrm{new},i}$ & Current price per share of asset $i$. \\
+     $\Delta V_i$ & Change in the total value of the holding in asset $i$. \\
+   \end{tabularx}
+   \[
+     \Delta V_i = q_i(p_{\mathrm{new},i}-p_{\mathrm{old},i})
+     \qquad
+     \mathrm{Largest\ contributor} =
+       \mathop{\mathrm{arg\,max}}_{i} |\Delta V_i|
+   \]}
+  {1.~Initialize the portfolio with the specified share quantities and
+   original prices.\par
+   2.~Apply the new prices and call \texttt{portfolio\_feedback}.\par
+   3.~Verify that the feedback identifies the expected asset and reports
+   the correct price changes.}
 
 \bibliographystyle{plainnat}
 
