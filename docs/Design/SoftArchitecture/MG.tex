@@ -81,6 +81,7 @@ Decomposition: Navigation, Screens and API Service.\\
 Nov 18, 2026 & 1.13 & Davis Lenover: Navigation is built after the proof of
 concept. Review fixes to 4, 5, 7, 9, 11 and 12 (\#323, \#326, \#328, \#329).\\
 Nov 18, 2026 & 1.14 & Farid Bastoros: 6.1 Decisions from the Design Thinking.\\
+Dec 31, 2026 & 1.15 & Zaid Alsaadi: Sections 4, 6, 7, 8, 11, and 12. Updating the requirement numbers and names to match the rewritten SRS, which now has 48 functional and 18 nonfunctional requirements.\\
 \bottomrule
 \end{xltabular}
 
@@ -905,7 +906,7 @@ the MIS specifies them at Revision~0.
 \begin{description}
 \item[Secrets:] The rules for goals, streaks, rest days and milestones.
 \item[Services:] Keeps each user's daily activity goals and rest days. Works out the user's streak and the milestones they have reached, and serves them to the phone. Gives Social only what the user may share.
-\item[Rationale:] A goal is the user's own choice. It is optional (FR13), changes only when the user confirms it (FR13), and takes effect the next day (FR13), so a day's goal can't move once the day has started. The streak follows the SRS's formal definition (FR14). It is worked out from \mref{mActivity} Activity's daily totals, the goals in effect and the rest days (FR14), rather than kept as a counter that each sync adds to. A total that arrives late (SEC-20), or a rest day marked after that day's totals were sent, then gives the right streak without a fix-up. Each milestone is recorded with the date it was reached, so it is shown only once, even if a later sync lowers a day's total (FR16). Milestones of currency earned count the rewards that \mref{mWallet} Wallet has recorded, which Goals reads but never changes. A missed goal or an ended streak never costs currency or holdings and is never shown to anyone else (FR15), and no goal or milestone uses body weight or calories (FR17).
+\item[Rationale:] A goal is the user's own choice. It is optional, changes only when the user confirms it, and takes effect the next day (FR13), so a day's goal can't move once the day has started. The streak follows the SRS's formal definition (FR14). It is worked out from \mref{mActivity} Activity's daily totals, the goals in effect and the rest days (FR14), rather than kept as a counter that each sync adds to. A total that arrives late (SEC-20), or a rest day marked after that day's totals were sent, then gives the right streak without a fix-up. Each milestone is recorded with the date it was reached, so it is shown only once, even if a later sync lowers a day's total (FR16). Milestones of currency earned count the rewards that \mref{mWallet} Wallet has recorded, which Goals reads but never changes. A missed goal or an ended streak never costs currency or holdings and is never shown to anyone else (FR15), and no goal or milestone uses body weight or calories (FR17).
 \item[Implemented By:] \progname{} server, in \path{goals/}, after the proof of concept
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -935,7 +936,7 @@ the MIS specifies them at Revision~0.
 \begin{description}
 \item[Secrets:] The number and selection of historical market scenarios, and where their past prices come from.
 \item[Services:] Lists the scenarios the user can practise in, with the dates each one replays. Starts a scenario in a portfolio of its own, moves it on one trading day each time the user continues, and trades in it at that day's closing prices.
-\item[Rationale:] A scenario must never touch the live balance or holdings, and nothing in the live market may touch a scenario's, such as the sale when an asset is removed, which sells only live holdings (FR26, FR29, SEC-31). So a scenario starts in its own \mref{mWallet} Wallet portfolio, with \texttt{SCENARIO\_START\_BALANCE} and no holdings (FR29), and trades through \mref{mTrading} Trading at the replayed day's closing prices (FR29). One set of trade rules, such as buying only whole shares and never spending more than the balance, then serves both markets, instead of a second copy that could drift from the first. Scenarios hands Trading the replayed day's prices, to trade in and to value the scenario's portfolio, so Trading doesn't need to know how a scenario replays. Trading checks market hours and price age only on a price it reads from \mref{mMarket} Market, since those rules apply only to the live market (FR20, FR24, FR25). It takes a handed price only with the lock on a scenario's portfolio, which Wallet gives only for a scenario (a lock token), so the live portfolio always trades at the live price (SEC-29, SEC-31). The assets are ones Market keeps, so a stock is named the same way in both. Market keeps an asset after it is removed from the live market, so a removal doesn't change a scenario's assets (FR26). Past prices are stored with each scenario, and a scenario is offered only once its data has a price for every asset on every trading day (SEC-32), so a replay never stops on a missing day. How many scenarios there are, and where their prices come from, depend on the cost of historical data (SRS LC4), so both are hidden here. Every scenario screen shows that it is a scenario and the dates it replays (FR30), which \mref{mScreens} Screens displays.
+\item[Rationale:] A scenario must never touch the live balance or holdings, and nothing in the live market may touch a scenario's, such as the sale when an asset is removed, which sells only live holdings (FR26, FR29, SEC-31). So a scenario starts in its own \mref{mWallet} Wallet portfolio, with \texttt{SCENARIO\_START\_BALANCE} and no holdings, and trades through \mref{mTrading} Trading at the replayed day's closing prices (FR29). One set of trade rules, such as buying only whole shares and never spending more than the balance, then serves both markets, instead of a second copy that could drift from the first. Scenarios hands Trading the replayed day's prices, to trade in and to value the scenario's portfolio, so Trading doesn't need to know how a scenario replays. Trading checks market hours and price age only on a price it reads from \mref{mMarket} Market, since those rules apply only to the live market (FR20, FR24, FR25). It takes a handed price only with the lock on a scenario's portfolio, which Wallet gives only for a scenario (a lock token), so the live portfolio always trades at the live price (SEC-29, SEC-31). The assets are ones Market keeps, so a stock is named the same way in both. Market keeps an asset after it is removed from the live market, so a removal doesn't change a scenario's assets (FR26). Past prices are stored with each scenario, and a scenario is offered only once its data has a price for every asset on every trading day (SEC-32), so a replay never stops on a missing day. How many scenarios there are, and where their prices come from, depend on the cost of historical data (SRS LC4), so both are hidden here. Every scenario screen shows that it is a scenario and the dates it replays (FR30), which \mref{mScreens} Screens displays.
 \item[Implemented By:] \progname{} server, in \path{scenarios/}, after the proof of concept
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -966,7 +967,7 @@ the MIS specifies them at Revision~0.
 \begin{description}
 \item[Secrets:] The layout and appearance of the app's screens.
 \item[Services:] Displays daily activity totals, earned virtual currency, available balance, stock prices, simulated purchases and portfolio holdings. Accepts user input, such as selecting a stock or entering the number of shares to purchase, and displays confirmations and error messages. The proof of concept has one demo screen, which shows today's steps and what they earned, the balance, one stock to buy and the user's holdings. At Revision~0, the seven Figma-designed screens replace it: Home Dashboard, Stock Market, Stock Details, Buy Stock, Review Purchase, Purchase Successful and My Portfolio. Further screens then cover the account, activity and goals, learning, social, market scenario, reminder settings and privacy settings.
-\item[Rationale:] The interface is expected to change based on usability testing (NFR2), so its appearance and wording are kept in one module (\acref{acScreens}). Screens gets today's steps and their result from \mref{mSync} Sync Service, and the server's other replies through \mref{mAPI} API Service. It does not calculate activity rewards, currency balances or trade results, since these decisions belong to the server (SEC-24). Every portfolio value and return is labelled as simulated (FR28), and gains and losses use signs or text rather than colour alone (FR28). Stock prices include their timestamps and indicate when they are delayed (FR20). At Revision~0, the interface shows the health notice before the first read (FR10) and the simulation notice before the first trade (FR21). The layouts must also remain usable at \texttt{MAX\_TEXT\_SCALE} (NFR8). Keeping presentation separate from the services allows the team to change the design without affecting the underlying functionality (NFR3).
+\item[Rationale:] The interface is expected to change based on usability testing (NFR2), so its appearance and wording are kept in one module (\acref{acScreens}). Screens gets today's steps and their result from \mref{mSync} Sync Service, and the server's other replies through \mref{mAPI} API Service. It does not calculate activity rewards, currency balances or trade results, since these decisions belong to the server (SEC-24). Every portfolio value and return is labelled as simulated, and gains and losses use signs or text rather than colour alone (FR28). Stock prices include their timestamps and indicate when they are delayed (FR20). At Revision~0, the interface shows the health notice before the first read (FR10) and the simulation notice before the first trade (FR21). The layouts must also remain usable at \texttt{MAX\_TEXT\_SCALE} (NFR8). Keeping presentation separate from the services allows the team to change the design without affecting the underlying functionality (NFR3).
 \item[Implemented By:] \progname{} app, in \path{app/App.tsx} and \path{app/screens/}, based on the Figma mockups in Figure~\ref{FigUIMockups}
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -1052,8 +1053,8 @@ at Revision~0. The PoC does not include reminders.
 \section{Traceability Matrices} \label{SecTM}
 
 Table~\ref{TblRT} assigns the SRS requirements to the modules responsible
-for their behaviour, presentation or platform interface. It covers all 77
-functional requirements, eight nonfunctional requirements, seven system
+for their behaviour, presentation or platform interface. It covers all 48
+functional requirements, 18 nonfunctional requirements, seven system
 constraints, and the 30 security and data-protection requirements stated
 separately in SRS Section~7.3. IDs and short names follow the SRS; the names
 below summarize the requirements rather than replace their wording.
@@ -1156,6 +1157,16 @@ NFR5 -- Performance & \mref{mScreens}, \mref{mAPI}, \mref{mActivity}, \mref{mTra
 NFR6 -- Reliability & \mref{mTrading}, \mref{mWallet}, \mref{mDB}, \mref{mAPI}\\ % NFR_Reliability
 NFR7 -- Security & \mref{mUsers}, \mref{mPrivacy}, \mref{mAPI}, \mref{mDevice}, \mref{mDB}, \mref{mSocial}\\ % NFR_Security
 NFR8 -- Accessibility & \mref{mScreens}\\ % NFR_Accessibility
+NFR9 -- Task completion time & \mref{mScreens}, \mref{mNavigation}\\ % NFR_TaskCompletionTime
+NFR10 -- User satisfaction & \mref{mScreens}, \mref{mNavigation}\\ % NFR_UserSatisfaction
+NFR11 -- Clear error messages & \mref{mScreens}, \mref{mAPI}\\ % NFR_ClearErrorMessages
+NFR12 -- Screen reader support & \mref{mScreens}\\ % NFR_ScreenReaderSupport
+NFR13 -- Colour contrast & \mref{mScreens}\\ % NFR_ColourContrast
+NFR14 -- Touch target size & \mref{mScreens}\\ % NFR_TouchTargetSize
+NFR15 -- App start time & \mref{mScreens}, \mref{mNavigation}\\ % NFR_AppStartTime
+NFR16 -- Server action time & \mref{mAPI}, \mref{mUsers}, \mref{mTrading}, \mref{mSocial}, \mref{mScreens}\\ % NFR_ServerActionTime
+NFR17 -- Offline activity not lost & \mref{mHealth}, \mref{mSync}, \mref{mActivity}\\ % NFR_OfflineActivityNotLost
+NFR18 -- Market data outage & \mref{mMarket}, \mref{mProviders}, \mref{mTrading}, \mref{mScreens}\\ % NFR_MarketDataOutage
 \addlinespace
 \multicolumn{2}{@{}l}{\textbf{System constraints}}\\*
 SC1 -- Supported Android and iOS phones & \mref{mHealth}, \mref{mDevice}, \mref{mNavigation}, \mref{mScreens}\\ % SC_Platform
