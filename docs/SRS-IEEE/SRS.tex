@@ -2931,6 +2931,24 @@ session only in the operating system's secure storage.
 
   \textit{Traces to:} G2, G4, \rref{FR_SignIn}, \rref{FR_BuyAndSellShares}, \rref{FR_ShareUpdateWithChosenFriends}.
 
+\item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_OfflineActivityNotLost}:]
+  \textbf{Offline Activity Not Lost}
+
+  Activity recorded while the phone has no network connection shall earn the same currency after the phone reconnects, as long as it reconnects within \texttt{SYNC\_LOOKBACK\_PERIOD} of the activity.
+
+  \textit{Fit criterion:} A test user records activity with the phone offline and reconnects within \texttt{SYNC\_LOOKBACK\_PERIOD}. The currency they earn is the same as for the same activity recorded with the phone online, and it is awarded once.
+
+  \textit{Traces to:} G5, \rref{FR_EarnCurrencyFromActivity}, Hazard Analysis SEC-20.
+
+\item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_MarketDataOutage}:]
+  \textbf{Market Data Outage}
+
+  When \progname{} cannot get prices from the market data provider, every feature that does not need a new price shall keep working, and the system shall tell the user that prices are delayed.
+
+  \textit{Fit criterion:} With the price feed cut off in a test while the market is open, a test user can still view their activity, portfolio, learning content, and social feed. Prices older than \texttt{QUOTE\_STALENESS\_LIMIT} show the ``Delayed'' marker, and a trade request is refused with a message that the price is out of date.
+
+  \textit{Traces to:} G4, \rref{FR_ShowRealPrices}, \rref{FR_NoTradeOnOldPrice}, Hazard Analysis SEC-2 and SEC-3.
+
 \end{itemize}
 
 
