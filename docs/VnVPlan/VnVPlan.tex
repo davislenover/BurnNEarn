@@ -85,6 +85,15 @@ Nov 2, 2026 & Davis Lenover & Removed the template hints and the early unit
 Nov 2, 2026 & Preston Grewal & Added Sections 3, 3.1, 4.2, 4.3, 6.1, and 8 (Q3 \& Q4). \\
 Nov 2, 2026 & Farid Bastoros & Reflection Q1, Q3 and Q4.\\
 Nov 2, 2026 & Davis Lenover & Reflection Q1.\\
+Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
+  length (ut-acct-1), age confirmation (ut-acct-2), username
+  uniqueness (ut-acct-3), password storage and verification (ut-acct-4),
+  and password reset links (ut-acct-5) to Section 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for portfolio
+  feedback (ut-learn-1 to 4), knowledge check grading (ut-learn-5)
+  and the passing threshold (ut-learn-6) (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added the shared update visibility test
+  (ut-social-1) to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -176,8 +185,7 @@ An identifier is a prefix followed by a number, such as FR12 or test-act-5.
   SC & System constraint in SRS Section 2.5\\
   SEC & Security requirement in the Hazard Analysis\\
   test- & System test, as in test-act-5 (Sections 4.1 and 4.2)\\
-  % Add this row back once Section 5 is written.
-  % ut- & Unit test, as in ut-acct-3 (Section 5.2)\\
+  ut- & Unit test, as in ut-acct-1 (Section 5.2)\\
   A to F, I, L & Usability survey question (Section 6.2): A to F for the parts
     of the questionnaires, L for the experience log, and I for the debrief
     interview\\
@@ -3911,10 +3919,413 @@ test-nfr-accessibility-1 & NFR8 \\
 \end{tabular}
 \end{center}
 
+\clearpage
 \section{Unit Test Description}
 
-The unit tests will be written once the Module Interface Specification (MIS)
-is complete, since they will be organized by the modules it defines.
+\subsection{Unit Testing Scope}
+Each test identifies its module by the number in the Module Interface
+Specification (MIS). The sign-up rules for Users (M8) and the Learning
+(M14) and Social (M15) modules are planned for Revision~0.
+
+\subsection{Tests for Functional Requirements}
+
+% The optional first argument explains the feature below the test title.
+\newcommand{\unitcase}[9][]{%
+  \par\noindent\begin{minipage}{\linewidth}
+    \raggedright\small
+    \textbf{\normalsize #2}\par
+    {\itshape #1\par}
+    \vspace{2pt}
+    \textbf{Requirements:} #3 \hfill\textbf{Control:} Automatic (#4)\par
+    \textbf{Initial State:} #5\par
+    \textbf{Input:} #6\par
+    \textbf{Output:} #7\par
+    \textbf{Test Case Derivation:} #8\par
+    \textbf{How test will be performed:}\par
+    #9\par
+  \end{minipage}\par\vspace{10pt}
+}
+
+\unitcase
+  {ut-acct-1 (M8) Minimum password length}
+  {SEC-38}
+  {pytest}
+  {All other sign-up fields are valid.}
+  {\texttt{Walk26!} (7 characters), \texttt{Walk26!a} (8 characters).}
+  {Rejected, accepted, respectively.}
+  {Let $m = \texttt{MIN\_PASSWORD\_LENGTH}$. Test $m-1$ and $m$.}
+  {1.~Pass each password to the password-length validation function.\par
+   2.~Assert that the 7-character password is rejected and the 8-character
+   password is accepted.}
+
+\unitcase
+  {ut-acct-2 (M8) Age confirmation}
+  {FR2, SEC-37}
+  {pytest}
+  {Empty account store and otherwise valid sign-up details.}
+  {Age confirmation set to \texttt{true}, \texttt{false}, or omitted.}
+  {Account created, rejected, rejected, respectively.}
+  {Account creation requires explicit confirmation that
+   $\mathrm{age} \geq \texttt{MIN\_USER\_AGE}$ (18).}
+  {1.~Pass each input to the sign-up function using an empty mock account
+   store.\par
+   2.~Assert that only \texttt{true} results in account creation.\par
+   3.~Verify that the store remains empty for both rejected inputs.}
+
+\unitcase
+  {ut-acct-3 (M8) Username uniqueness}
+  {FR3}
+  {pytest}
+  {An existing account with username \texttt{sam\_test}.}
+  {\texttt{sam\_test}, \texttt{SAM\_TEST}, \texttt{Jordan\_Test}.}
+  {Rejected, rejected, accepted, respectively.}
+  {Usernames are compared case-insensitively and stored as entered.}
+  {1.~Pass each username to the sign-up function with otherwise valid
+   account details.\par
+   2.~Assert that both existing username variants are rejected.\par
+   3.~Verify that \texttt{Jordan\_Test} is stored with its original
+   capitalization.}
+
+\unitcase
+  {ut-acct-4 (M8) Password storage and verification}
+  {FR4, Hazard Analysis C9}
+  {pytest}
+  {A test account created with password \texttt{Walk2026run}.}
+  {\texttt{Walk2026run}, \texttt{Walk2026ruN}.}
+  {A valid password hash is stored. Verification returns \texttt{true},
+   \texttt{false}, respectively.}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item C9 specifies that passwords are stored as hashes.
+     \item FR4 requires correct passwords to be accepted and incorrect
+       passwords to be rejected.
+     \item The inputs differ by a single uppercase character to detect
+       case-insensitive password comparisons.
+   \end{itemize}}
+  {1.~Verify that the stored password conforms to the expected hash format.\par
+   2.~Pass both inputs and the stored hash to the password verification
+   function.\par
+   3.~Assert that only the original password is accepted.}
+
+\unitcase
+  {ut-acct-5 (M8) Password reset links}
+  {FR6, SEC-40, MG M8}
+  {pytest}
+  {Accounts A and B have active sessions. A valid, unused reset token
+   exists for account A.}
+  {A's token used for B, used for A, then reused for A.}
+  {Rejected, accepted, rejected, respectively. Only A's sessions are
+   terminated upon successful reset.}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR6 requires password resets to affect only the intended account.
+     \item SEC-40 requires existing sessions to terminate upon successful
+       password reset.
+     \item M8 specifies single-use reset tokens. Reusing a consumed token
+       tests this restriction.
+   \end{itemize}}
+  {1.~Attempt to reset B's password using A's token and verify rejection.\par
+   2.~Independently, reset A's password using its valid token and verify
+   success.\par
+   3.~Verify that all of A's sessions are terminated while B's remain
+   active.\par
+   4.~Reuse the consumed token and verify rejection.}
+
+\unitcase
+  [Portfolio feedback explains changes in a user's portfolio value since
+   their last visit and identifies the holdings that contributed most to
+   the change.]
+  {ut-learn-1 (M14) Portfolio value feedback threshold}
+  {FR52}
+  {pytest}
+  {Previous portfolio value $V_0$.}
+  {Current portfolio value $V$ for each trial below.}
+  {Presence or absence of value-change feedback.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrl@{}}
+     \toprule
+     \textbf{Input $V_0$} & \textbf{Input $V$} & \textbf{Change} &
+       \textbf{Expected Output} \\
+     \midrule
+     1,000.00 &   950.00 & $-5\%$     & No feedback \\
+     1,000.00 & 1,050.00 & $+5\%$     & No feedback \\
+     1,000.00 &   949.99 & $-5.001\%$ & Feedback \\
+     1,000.00 & 1,050.01 & $+5.001\%$ & Feedback \\
+         0.00 & 1,000.00 & Undefined  & No feedback \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR52 requires value-change feedback when the portfolio value
+       changes by more than \texttt{FEEDBACK\_THRESHOLD} (5\%).
+     \item Both gains and losses are tested at and immediately beyond
+       the threshold.
+     \item A previous portfolio value of zero produces no feedback,
+       preventing division by zero.
+   \end{itemize}
+   \[
+     \mathrm{Feedback} \iff V_0 > 0 \land |V - V_0| > 0.05 V_0
+   \]}
+  {1.~Set the previous and current portfolio values for each test case.\par
+   2.~Call the \texttt{portfolio\_feedback} function.\par
+   3.~Assert that value-change feedback is returned exactly when expected.}
+
+\unitcase
+  [When portfolio feedback is triggered, the system identifies the holding
+   responsible for the largest absolute change in portfolio value.]
+  {ut-learn-2 (M14) Largest contributor to portfolio value change}
+  {FR52, FR60}
+  {pytest}
+  {Assets A and B are initially priced at 50.00 per share. Total
+   portfolio value is 1,000.00.}
+  {Share quantities and new prices for A and B, in that order.}
+  {The asset with the largest absolute change in holding value.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccc@{}}
+     \toprule
+     \textbf{Shares} & \textbf{New prices} & \textbf{Holding value changes} &
+       \textbf{Expected Output} \\
+     \midrule
+     $(10,10)$ & $(57,49)$ & $(+70,-10)$ & Asset A \\
+     $(10,10)$ & $(50,43)$ & $(0,-70)$   & Asset B \\
+     $(15,5)$  & $(54,56)$ & $(+60,+30)$ & Asset A \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR52 requires feedback to identify the holding with the largest
+       absolute change in value.
+     \item FR60 requires the calculation to reflect the user's holdings
+       and actual price changes.
+     \item Unequal share quantities distinguish changes in holding value
+       from changes in individual share prices.
+   \end{itemize}
+   \begin{tabularx}{\linewidth}{@{}lX@{}}
+     $i$ & An asset in the portfolio. \\
+     $q_i$ & Number of shares held in asset $i$. \\
+     $p_{\mathrm{old},i}$ & Previous price per share of asset $i$. \\
+     $p_{\mathrm{new},i}$ & Current price per share of asset $i$. \\
+     $\Delta V_i$ & Change in the total value of the holding in asset $i$. \\
+   \end{tabularx}
+   \[
+     \Delta V_i = q_i(p_{\mathrm{new},i}-p_{\mathrm{old},i})
+     \qquad
+     \mathrm{Largest\ contributor} =
+       \mathop{\mathrm{arg\,max}}_{i} |\Delta V_i|
+   \]}
+  {1.~Initialize the portfolio with the specified share quantities and
+   original prices.\par
+   2.~Apply the new prices and call \texttt{portfolio\_feedback}.\par
+   3.~Verify that the feedback identifies the expected asset and reports
+   the correct price changes.}
+
+\unitcase
+  [Portfolio allocation describes the proportion of a portfolio's total
+   investment value held in each asset.]
+  {ut-learn-3 (M14) Portfolio allocation before and after trades}
+  {FR53}
+  {pytest}
+  {One share of A worth 100.00, with 300.00 available to invest.}
+  {Execute the three purchases below in order, keeping prices fixed.}
+  {Expected allocations in (A, B, C) order. Each purchase changes the
+   allocation from the preceding row to the current row.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+     \toprule
+     \textbf{Input} & \textbf{Holding values} & \textbf{Expected allocation} \\
+     \midrule
+     Initial portfolio & $(100,0,0)$     & $(100\%,0\%,0\%)$ \\
+     Buy 2 B at 50.00  & $(100,100,0)$   & $(50\%,50\%,0\%)$ \\
+     Buy 4 C at 25.00  & $(100,100,100)$ & $(1/3,1/3,1/3)$ \\
+     Buy 1 A at 100.00 & $(200,100,100)$ & $(50\%,25\%,25\%)$ \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR53 requires feedback showing each holding's allocation
+       before and after a trade.
+     \item Equal and unequal holding values test proportional allocation.
+     \item Uninvested currency is excluded from portfolio value under
+       SRS Section~6.7.
+   \end{itemize}
+   \begin{tabularx}{\linewidth}{@{}lX@{}}
+     $i$ & An asset in the portfolio. \\
+     $V_i$ & Total value of the holding in asset $i$. \\
+     $V$ & Total value of all holdings. \\
+     $w_i$ & Proportion of portfolio value held in asset $i$. \\
+   \end{tabularx}
+   \[
+     V = \sum_i V_i \qquad w_i = \frac{V_i}{V}
+     \qquad \sum_i w_i = 1
+   \]}
+  {1.~Initialize the portfolio with the specified holdings and balance.\par
+   2.~Simulate each trade sequentially and call \texttt{trade\_feedback}.\par
+   3.~Verify the allocation of each asset before and after each trade
+   against the expected values.}
+
+\unitcase
+  [Portfolio concentration occurs when a significant proportion of a
+   portfolio's value is held in a single asset. \progname{} provides
+   educational feedback explaining diversification when this proportion
+   exceeds a specified threshold.]
+  {ut-learn-4 (M14) Portfolio concentration threshold}
+  {FR54, SAF-9}
+  {pytest}
+  {Previous and current portfolio values of 1,000.00.}
+  {Holding values for assets A, B and C, in that order.}
+  {Presence or absence of a diversification explanation.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccl@{}}
+     \toprule
+     \textbf{Holding values} & \textbf{Largest allocation} &
+       \textbf{Expected Output} \\
+     \midrule
+     $(499,251,250)$ & $49.9\%$ & No explanation \\
+     $(500,250,250)$ & $50.0\%$ & No explanation \\
+     $(501,249,250)$ & $50.1\%$ & Diversification explanation \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR54 requires a diversification explanation when a single
+       holding exceeds \texttt{CONCENTRATION\_LIMIT} (50\%).
+     \item Values below, at and above the threshold test the strict
+       inequality.
+     \item SAF-9 prohibits recommendations to buy or sell specific assets.
+   \end{itemize}
+   Let $w_i$ represent the proportion of portfolio value held in asset $i$.
+   \[
+     \mathrm{Diversification\ feedback} \iff \max_i(w_i) > 0.5
+   \]}
+  {1.~Initialize the portfolio with each set of holding values.\par
+   2.~Call \texttt{portfolio\_feedback}.\par
+   3.~Verify that diversification feedback is returned only when
+   expected.\par
+   4.~Verify that the explanation contains no specific buy or sell
+   recommendations.}
+
+\unitcase
+  [Knowledge checks assess a user's understanding of an investing or
+   fitness concept. Users receive feedback identifying incorrect answers
+   and explaining the correct answers.]
+  {ut-learn-5 (M14) Knowledge check grading}
+  {FR56}
+  {pytest}
+  {A three-question knowledge check with answer key $(b,a,c)$ and a
+   predefined explanation for each correct answer.}
+  {Submitted answers in question order.}
+  {Correctness of each answer and questions requiring explanations.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+     \toprule
+     \textbf{Submitted answers} & \textbf{Expected correctness} &
+       \textbf{Questions to explain} \\
+     \midrule
+     $(b,c,c)$ & (True, False, True)   & 2 \\
+     $(b,a,c)$ & (True, True, True)    & None \\
+     $(a,b,a)$ & (False, False, False) & 1, 2, 3 \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR56 requires each answer to be graded individually and each
+       incorrect answer to receive an explanation.
+     \item All-correct and all-incorrect submissions test both extremes.
+     \item A partially correct submission verifies that grading and
+       explanations correspond to the correct question.
+   \end{itemize}
+   Let $a_i$ be the submitted answer and $k_i$ be the correct answer for
+   question $i$.
+   \[
+     \mathrm{Correct}_i = (a_i = k_i)
+   \]}
+  {1.~Initialize the knowledge check with the predefined answer key and
+   explanations.\par
+   2.~Pass each answer sequence to \texttt{submit\_answers}.\par
+   3.~Compare the returned correctness values against the expected
+   outputs.\par
+   4.~Verify that each incorrect answer receives its corresponding
+   predefined explanation.}
+
+\unitcase
+  [Users pass a knowledge check when the proportion of correct answers
+   meets or exceeds the required passing grade.]
+  {ut-learn-6 (M14) Knowledge check passing threshold}
+  {FR57}
+  {pytest}
+  {A ten-question knowledge check with \texttt{a} as the correct answer
+   for every question.}
+  {The three answer sequences below, submitted independently.}
+  {The pass or fail result for each submission.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+     \toprule
+     \textbf{Submitted answers} & \textbf{Score} & \textbf{Expected Output} \\
+     \midrule
+     $6 \times \mathtt{a},\ 4 \times \mathtt{b}$ & 60\% & Failed \\
+     $7 \times \mathtt{a},\ 3 \times \mathtt{b}$ & 70\% & Passed \\
+     $8 \times \mathtt{a},\ 2 \times \mathtt{b}$ & 80\% & Passed \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR57 requires a minimum score of
+       \texttt{KNOWLEDGE\_CHECK\_PASS\_MARK} (70\%) to pass.
+     \item Ten questions allow the passing threshold to be tested exactly.
+     \item Scores below, at and above the threshold verify the inclusive
+       inequality.
+   \end{itemize}
+   Let $c$ be the number of correct answers and $n$ be the total number
+   of questions.
+   \[
+     \mathrm{Passed} \iff \frac{c}{n} \geq 0.70
+   \]}
+  {1.~Initialize the knowledge check with the predefined answer key.\par
+   2.~Pass each answer sequence independently to \texttt{submit\_answers}.\par
+   3.~Verify that the returned \texttt{passed} attribute matches the
+   expected output.}
+
+\unitcase
+  [Users control which friends can view their shared updates. Removing
+   a friend revokes their access to previously shared updates.]
+  {ut-social-1 (M15) Shared update visibility}
+  {FR64, FR66, FR69, SEC-13}
+  {pytest}
+  {User A shares an update. User B is the viewer.}
+  {Whether A selected B as a viewer and whether A and B are currently
+   friends.}
+  {Visibility of A's update in B's feed.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+     \toprule
+     \textbf{B selected as viewer} & \textbf{B currently friends with A} &
+       \textbf{Expected Output} \\
+     \midrule
+     False & False & Hidden \\
+     False & True  & Hidden \\
+     True  & False & Hidden \\
+     True  & True  & Visible \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR66 restricts shared updates to selected friends.
+     \item FR64 and SEC-13 revoke access when a friendship ends.
+     \item FR69 requires the social feed to contain only updates shared
+       with the viewer by current friends.
+     \item All four Boolean combinations are tested.
+   \end{itemize}
+   Let $S$ indicate whether B was selected as a viewer and $F$ indicate
+   whether A and B are currently friends.
+   \[
+     \mathrm{Visible} = S \land F
+   \]}
+  {1.~Initialize A with friends B and C.\par
+   2.~Share an update with either C alone or both B and C.\par
+   3.~Call \texttt{feed} for B before and after removing B as a friend.\par
+   4.~Verify that the update's visibility matches the expected outputs.}
 
 \bibliographystyle{plainnat}
 
