@@ -85,6 +85,7 @@ Nov 2, 2026 & Davis Lenover & Removed the template hints and the early unit
 Nov 2, 2026 & Preston Grewal & Added Sections 3, 3.1, 4.2, 4.3, 6.1, and 8 (Q3 \& Q4). \\
 Nov 2, 2026 & Farid Bastoros & Reflection Q1, Q3 and Q4.\\
 Nov 2, 2026 & Davis Lenover & Reflection Q1.\\
+Dec 31, 2026 & Zaid Alsaadi & Sections 4.1, 4.2, and 4.3. Updating the requirement numbers in the tests and the traceability tables to match the rewritten SRS, which now has 48 functional requirements.\\
 \bottomrule
 \end{xltabular}
 
@@ -159,7 +160,7 @@ SRS Appendix~C and Section~6.1.
 \noindent\begin{minipage}{\textwidth}
 \subsection*{Identifier Prefixes}
 
-An identifier is a prefix followed by a number, such as FR12 or test-act-5.
+An identifier is a prefix followed by a number, such as FR9 or test-act-5.
 
 \smallskip
 \begin{tabularx}{\textwidth}{l X}
@@ -719,7 +720,7 @@ with it.
 \subsubsection{Accounts and Profile}
 
 These tests cover the accounts and profile requirements in SRS Section 6.1
-(FR1 to FR11). Automatic tests create their own test accounts through the
+(FR1 to FR8). Automatic tests create their own test accounts through the
 backend's API, with email addresses in the reserved \texttt{.test} domain, so
 no message can reach a real person. Tests of password reset replace the email
 service with a test mailbox that records every message sent to it, so the
@@ -732,7 +733,7 @@ for a reason unrelated to the test.
 
 \item{\textbf{test-acct-1: Creating an account and signing in}\\}
 
-Requirements: FR1, FR4
+Requirements: FR1, FR3
 
 Control: Automatic
 
@@ -750,7 +751,7 @@ returns no session.
 
 Test Case Derivation: The fit criterion of FR1 is that a user who enters an
 unused email address and a valid password has an account and can sign in with
-them, which the first sign-in shows. FR4 signs in a user with the correct
+them, which the first sign-in shows. FR3 signs in a user with the correct
 password and refuses a wrong one. The wrong password differs from the correct
 one only in the case of its last letter, so a comparison that ignored case
 would let it through.
@@ -799,7 +800,7 @@ on a test device and records whether an account was created.
 
 \item{\textbf{test-acct-3: Unique usernames and email addresses}\\}
 
-Requirements: FR1, FR3
+Requirements: FR1
 
 Control: Automatic
 
@@ -818,10 +819,10 @@ choose a different username. The third is refused because the email address is
 already in use. None of these creates an account. The fourth request succeeds,
 and the account's username is stored as \texttt{Jordan\_Test}.
 
-Test Case Derivation: FR3 asks a user who chooses a username already in use to
+Test Case Derivation: FR1 asks a user who chooses a username already in use to
 choose a different one, and compares usernames without regard to case, so
 \texttt{Sam\_Test} is also in use. This stops a look-alike username from being
-used to impersonate someone. FR3 stores usernames as entered, so the capitals
+used to impersonate someone. FR1 stores usernames as entered, so the capitals
 in \texttt{Jordan\_Test} are kept. FR1 refuses an email address already in use.
 The last request combines details from the earlier ones, so it shows that each
 refusal was caused by the one detail already in use.
@@ -831,7 +832,7 @@ each response, which accounts exist afterwards, and the stored username.
 
 \item{\textbf{test-acct-4: Signing out}\\}
 
-Requirements: FR5
+Requirements: FR4
 
 Control: Manual
 
@@ -845,7 +846,7 @@ Output: After reopening, \progname{} shows the sign-in screen. Neither the
 balance of 250 nor the username \texttt{sam\_test} appears on any screen
 reachable without signing in.
 
-Test Case Derivation: The fit criterion of FR5 is that after signing out,
+Test Case Derivation: The fit criterion of FR4 is that after signing out,
 opening the app shows the sign-in screen and none of the user's data. Closing
 the app completely checks that the sign-out is kept on the phone and is not
 just a change of screen. The balance and username are known values, so the
@@ -856,7 +857,7 @@ device and records each screen shown after reopening.
 
 \item{\textbf{test-acct-5: Resetting a forgotten password}\\}
 
-Requirements: FR6
+Requirements: FR5
 
 Control: Automatic
 
@@ -874,7 +875,7 @@ signing in with \texttt{Walk2026run} is refused and signing in with
 \texttt{Swim2027lap} succeeds. The account for \texttt{jordan@fitfolio.test}
 receives no email and its password is unchanged.
 
-Test Case Derivation: FR6 (Hazard Analysis, SEC-40) sends the link to the
+Test Case Derivation: FR5 (Hazard Analysis, SEC-40) sends the link to the
 account's own email address, and its fit criterion is that the user can then
 sign in only with the new password. Checking the old password catches a reset
 that adds a new password without removing the old one. The second account
@@ -886,7 +887,7 @@ sign-in requests.
 
 \item{\textbf{test-acct-6: Editing the profile}\\}
 
-Requirements: FR7
+Requirements: FR6
 
 Control: Manual
 
@@ -898,7 +899,7 @@ Input: The tester changes the height to 175 cm and saves it, closes
 
 Output: The profile shows a height of 175 cm.
 
-Test Case Derivation: The fit criterion of FR7 is that the user sees the new
+Test Case Derivation: The fit criterion of FR6 is that the user sees the new
 value the next time they open their profile. Closing the app between saving
 and reopening checks that the change was stored, and not only kept on the
 screen.
@@ -908,7 +909,7 @@ device and records the height shown.
 
 \item{\textbf{test-acct-7: Using every feature without height or weight}\\}
 
-Requirements: FR8
+Requirements: FR6
 
 Control: Automatic
 
@@ -927,7 +928,7 @@ share is bought. The explanation opens, the knowledge check returns a result,
 and the shared streak appears in the friend's social feed. No request is
 refused for missing height or weight.
 
-Test Case Derivation: The fit criterion of FR8 names four features, earning,
+Test Case Derivation: The fit criterion of FR6 names four features, earning,
 trading, learning and sharing, and the test uses each one with both values
 empty. 5,000 steps earn $\lfloor 5000 / 100 \rfloor = 50$ (SRS Section 6.7),
 and one share at 20.00 costs 20.00. A feature that wrongly required height or
@@ -938,7 +939,7 @@ and checks each response, the balance, and the friend's feed.
 
 \item{\textbf{test-acct-8: Downloading a copy of one's data}\\}
 
-Requirements: FR9
+Requirements: FR7
 
 Control: Automatic
 
@@ -957,7 +958,7 @@ their username, age, height and weight, both daily totals, the balance of
 the shared update. It contains none of \texttt{jordan\_test}'s activity,
 holdings or shared updates.
 
-Test Case Derivation: The fit criterion of FR9 lists the profile, activity
+Test Case Derivation: The fit criterion of FR7 lists the profile, activity
 totals, balance, holdings, trades and shared updates, and each has a known
 value here so the file can be checked field by field. The balance is
 $100 - 2 \cdot 15.00 = 70.00$ for a user who earned 100 from 10,000 steps. The
@@ -971,7 +972,7 @@ above.
 
 \item{\textbf{test-acct-9: Confirming account deletion}\\}
 
-Requirements: FR10
+Requirements: FR8
 
 Control: Manual
 
@@ -984,7 +985,7 @@ Output: Before anything is deleted, a message states that deleting the
 account cannot be undone. After cancelling, the user can sign in again and
 their data is unchanged.
 
-Test Case Derivation: The fit criterion of FR10 is that the warning is shown
+Test Case Derivation: The fit criterion of FR8 is that the warning is shown
 and the account still exists if the user cancels. Signing in again checks
 that cancelling did not disable the account or start its deletion.
 
@@ -993,7 +994,7 @@ device and records the message and the result of signing in.
 
 \item{\textbf{test-acct-10: Deleting an account}\\}
 
-Requirements: FR11
+Requirements: FR8
 
 Control: Automatic
 
@@ -1008,7 +1009,7 @@ Output: Signing in as \texttt{sam\_test} is refused. A request made with
 social feed no longer contains \texttt{sam\_test}'s update, and
 \texttt{sam\_test} is no longer in their friend list.
 
-Test Case Derivation: The fit criterion of FR11 is that the user can no
+Test Case Derivation: The fit criterion of FR8 is that the user can no
 longer sign in and that none of their data is shown to them or to their
 friends. The earlier session checks that deletion also ends existing sessions,
 since otherwise data would still be shown to the user. The friend's feed and
@@ -1026,7 +1027,7 @@ old session, and reads \texttt{jordan\_test}'s feed and friend list.
 \subsubsection{Activity and Rewards}
 
 These tests cover the activity and rewards requirements in SRS Section 6.2
-(FR12 to FR27). Expected currency comes from the daily reward $R_d$ in SRS
+(FR9 to FR18). Expected currency comes from the daily reward $R_d$ in SRS
 Section 6.7, with the values in SRS Appendix C: one unit of currency per 100
 steps or wheelchair pushes, one per minute of cycling, swimming, or another
 workout, and at most \texttt{MAX\_DAILY\_CURRENCY} (300) per day.
@@ -1043,7 +1044,7 @@ on activity records, so each limit is tested at its value and just above it.
 
 \item{\textbf{test-act-1: Earning for each activity type}\\}
 
-Requirements: FR12, FR13
+Requirements: FR9
 
 Control: Automatic
 
@@ -1060,11 +1061,11 @@ balance of user 6 increases by 100.
 
 Test Case Derivation: Users 1 to 5 each have a single type, so each balance
 increase is that type's reward alone, and a type that earns nothing or earns
-at the wrong rate shows up on its own (FR12). By $R_d$, each type earns
+at the wrong rate shows up on its own (FR9). By $R_d$, each type earns
 $\lfloor x_{t,d} / u_t \rfloor$, so 2,550 steps earn 25 and 1,099 pushes earn
 10, which also checks that partial units are rounded down. Each minute of a
 workout earns 1. User 6 checks that $R_d$ adds up the rewards of all types
-(FR13): $25 + 10 + 20 + 15 + 30 = 100$. This is below the daily cap of 300, so
+(FR9): $25 + 10 + 20 + 15 + 30 = 100$. This is below the daily cap of 300, so
 the cap cannot hide a wrong sum.
 
 How test will be performed: A pytest test sends each user's daily totals to
@@ -1072,7 +1073,7 @@ the backend, then reads each balance through the API.
 
 \item{\textbf{test-act-2: Daily earning cap}\\}
 
-Requirements: FR18
+Requirements: FR12
 
 Control: Automatic
 
@@ -1092,7 +1093,7 @@ How test will be performed: As in test-act-1.
 \item{\textbf{test-act-3: Activity counts toward the day in the user's time
 zone}\\}
 
-Requirements: FR18
+Requirements: FR12
 
 Control: Automatic
 
@@ -1106,7 +1107,7 @@ time on January 15, 2027.
 Output: The app's daily totals are 20,000 steps for January 14 and 20,000
 steps for January 15.
 
-Test Case Derivation: FR18 counts each activity toward the calendar day in the
+Test Case Derivation: FR12 counts each activity toward the calendar day in the
 user's time zone at the time of the activity. Each day then earns
 $\lfloor 20000 / 100 \rfloor = 200$. Grouping the records by UTC day instead
 would put 40,000 steps on January 15, which earns only the cap of 300, so the
@@ -1118,7 +1119,7 @@ totals, and checks the totals it returns.
 
 \item{\textbf{test-act-4: Day with no activity data}\\}
 
-Requirements: FR16
+Requirements: FR9
 
 Control: Automatic
 
@@ -1131,7 +1132,7 @@ then moved to day $d+1$.
 Output: Day $d$ shows a total of 0 for every supported type, and the balance
 is still 100.
 
-Test Case Derivation: FR16 treats a day with no data as a day with zero
+Test Case Derivation: FR9 treats a day with no data as a day with zero
 activity. With $x_{t,d} = 0$ for every type, $R_d = 0$.
 
 How test will be performed: A pytest test reads the totals for day $d$ and the
@@ -1139,7 +1140,7 @@ balance through the API.
 
 \item{\textbf{test-act-5: Daily step and push limits}\\}
 
-Requirements: FR17
+Requirements: FR11
 
 Control: Automatic
 
@@ -1158,12 +1159,12 @@ not counted in the API's response.
 
 Test Case Derivation: Each user has one total, so each limit is checked on its
 own. The limits are \texttt{MAX\_DAILY\_\allowbreak STEPS} (150,000) and
-\texttt{MAX\_DAILY\_\allowbreak PUSHES} (100,000), and FR17 leaves out a record
+\texttt{MAX\_DAILY\_\allowbreak PUSHES} (100,000), and FR11 leaves out a record
 only when it exceeds its limit, so a total at the limit is counted and a total
 one above it is not. Testing both sides of each limit catches a check that
 uses $\geq$ instead of $>$. The totals at the limit earn
 more than the cap, so $R_d = 300$. With no goal set, any counted activity
-extends the streak (SRS Section 6.7), so a streak of 6 becomes 7. FR25 shows
+extends the streak (SRS Section 6.7), so a streak of 6 becomes 7. FR16 shows
 each milestone in \texttt{MILESTONES} (streaks of 7, 30, and 100 days, and
 1,000, 10,000, and 100,000 currency earned in total), so a streak of 7 reaches
 the first streak milestone. A total over the limit is left out of
@@ -1177,7 +1178,7 @@ the balance, trends, streak, and each total's status through the API.
 
 \item{\textbf{test-act-6: Workout length limit}\\}
 
-Requirements: FR17
+Requirements: FR11
 
 Control: Automatic
 
@@ -1191,7 +1192,7 @@ Output: The app counts the first workout, giving a cycling total of 720
 minutes for day $d$. It leaves the second workout out, giving a cycling total
 of 0 for day $d+1$, and marks it as not counted.
 
-Test Case Derivation: \texttt{MAX\_WORKOUT\_DURATION} is 12 hours, and FR17
+Test Case Derivation: \texttt{MAX\_WORKOUT\_DURATION} is 12 hours, and FR11
 leaves out only a workout longer than it, so the two records check the limit
 at its value and one minute above it. They are on separate days because two
 workouts this long cannot fit in one day. Checking a single workout's length
@@ -1203,7 +1204,7 @@ that builds daily totals, and checks the total and each record's status.
 
 \item{\textbf{test-act-7: Showing a record as not counted}\\}
 
-Requirements: FR17
+Requirements: FR11
 
 Control: Manual
 
@@ -1216,7 +1217,7 @@ previous day in the phone's health platform, then opens \progname{}.
 Output: \progname{} shows the workout as not counted, and the user's balance,
 activity trends, and streak are the same as before the workout was entered.
 
-Test Case Derivation: FR17 requires the user to be shown that the record was
+Test Case Derivation: FR11 requires the user to be shown that the record was
 not counted. test-act-5 and test-act-6 check the underlying values
 automatically, and this test checks the whole path on a real device. The
 workout is entered for the previous day so that all of it fits within one
@@ -1231,7 +1232,7 @@ enters the workout, then checks the same values and the workout's label in
 \item{\textbf{test-act-8: No currency before the health notice is
 acknowledged}\\}
 
-Requirements: FR14
+Requirements: FR10
 
 Control: Automatic
 
@@ -1249,7 +1250,7 @@ $d+1$. The app reads no health data and asks for no consent until the notice is
 acknowledged, and its first sync sends no total for a day before the user's
 first day.
 
-Test Case Derivation: FR14 allows no currency until the notice is
+Test Case Derivation: FR10 allows no currency until the notice is
 acknowledged, even if a daily total reaches the server, so day $d$ earns
 nothing at first. The app reads no health data before then, so that total can
 only come from an app bug or a modified app, and the test checks that the
@@ -1275,7 +1276,7 @@ first sync sends no total for the previous day.
 
 \item{\textbf{test-act-9: Health notice shown before the consent request}\\}
 
-Requirements: FR14
+Requirements: FR10
 
 Control: Manual
 
@@ -1293,21 +1294,21 @@ not appear until the tester acknowledges the notice. After the tester consents
 and the first sync finishes, the balance is still 0 and the earlier workouts do
 not appear in the activity trends.
 
-Test Case Derivation: This is the notice and the order FR14 requires. A new
+Test Case Derivation: This is the notice and the order FR10 requires. A new
 user's health platform may already hold many workouts, so the test starts with
 some. They are from before the user's first day (SRS Section 6.7), so they earn
-nothing and are not shown (FR27). There is no activity from the current day, so
+nothing and are not shown (FR18). There is no activity from the current day, so
 any currency after the first sync could only come from those workouts.
 test-act-8 sends totals to the backend directly, and this test checks the same
 rule on a real device, with real records in the health platform.
 
-How test will be performed: The tester compares the notice's text with FR14,
+How test will be performed: The tester compares the notice's text with FR10,
 checks that no consent request appears before acknowledging it, and checks the
 balance and activity trends after the first sync.
 
 \item{\textbf{test-act-10: Rewards without opening the app}\\}
 
-Requirements: FR15
+Requirements: FR9
 
 Control: Manual
 
@@ -1322,7 +1323,7 @@ the workout.
 Output: Both balances increase by 10.
 
 Test Case Derivation: At one unit per minute, a workout of between 10 and 11
-minutes earns 10, since partial minutes are rounded down. FR15 requires the
+minutes earns 10, since partial minutes are rounded down. FR9 requires the
 same reward whether or not the user interacts with \progname{} during the
 activity. The two testers do the workout together, so the only difference
 between them is whether they open \progname{} during it.
@@ -1332,7 +1333,7 @@ workout and compares it with the balance after opening \progname{}.
 
 \item{\textbf{test-act-11: Rewards ignore body weight and calories}\\}
 
-Requirements: FR26
+Requirements: FR17
 
 Control: Automatic
 
@@ -1346,7 +1347,7 @@ day $d+2$, it is removed.
 Output: The balance increases by 30 on each day, to 90 at the end of day
 $d+2$.
 
-Test Case Derivation: The fit criterion of FR26 changes and removes the
+Test Case Derivation: The fit criterion of FR17 changes and removes the
 user's weight, so this test does the same, with the same activity on each day.
 Only the weight differs between the days, so if it affected the reward, at
 least one day would earn a different amount. $R_d$ depends only on activity
@@ -1363,7 +1364,7 @@ at the end of each day.
 
 \item{\textbf{test-act-12: Goal changes apply from the next day}\\}
 
-Requirements: FR19
+Requirements: FR13
 
 Control: Automatic
 
@@ -1376,7 +1377,7 @@ a total of 6,000 steps on each of days $d$ and $d+1$.
 Output: The goal in effect is 10,000 steps on day $d$ and 5,000 steps on day
 $d+1$. The streak is 0 at the end of day $d$ and 1 at the end of day $d+1$.
 
-Test Case Derivation: FR19 applies a goal change from the next day, so the
+Test Case Derivation: FR13 applies a goal change from the next day, so the
 goal in effect on day $d$ is still 10,000. Day $d$'s 6,000 steps miss it, so
 day $d$ does not count toward the streak (SRS Section 6.7) and the streak
 resets to 0. On day $d+1$, 6,000 steps meet the new goal of 5,000, so the
@@ -1393,7 +1394,7 @@ and reads the goal in effect and the streak for each day through the API.
 
 \item{\textbf{test-act-13: Earning without a goal}\\}
 
-Requirements: FR20
+Requirements: FR13
 
 Control: Automatic
 
@@ -1405,7 +1406,7 @@ Input: For day $d$, both users have a total of 4,000 steps.
 
 Output: Both balances increase by 40.
 
-Test Case Derivation: User 1 is the case in the fit criterion of FR20: a user
+Test Case Derivation: User 1 is the case in the fit criterion of FR13: a user
 with no goal who records activity earns currency. User 2 has the same steps
 and meets their goal, so comparing the two shows whether a user without a goal
 earns less than one who meets a goal. $R_d$ has no goal term (SRS Section
@@ -1417,7 +1418,7 @@ How test will be performed: As in test-act-1.
 
 \item{\textbf{test-act-14: No automatic goal changes}\\}
 
-Requirements: FR21
+Requirements: FR13
 
 Control: Automatic
 
@@ -1429,11 +1430,11 @@ does not change the goal. The backend's clock is then moved to day $d+7$.
 
 Output: The goal in effect on day $d+7$ is still 5,000 steps.
 
-Test Case Derivation: The fit criterion of FR21 has the user exceed their goal
+Test Case Derivation: The fit criterion of FR13 has the user exceed their goal
 on \texttt{GOAL\_REVIEW\_PERIOD} (7) consecutive days, which are days $d$ to
 $d+6$. Each day's total is twice the goal, so the goal is clearly exceeded
 throughout, which is when an automatic increase would be most likely. A goal
-change applies from the next day (FR19), so a change made at the end of the
+change applies from the next day (FR13), so a change made at the end of the
 period would first take effect on day $d+7$, which is when the goal is read.
 The user confirms no change, so any goal other than 5,000 fails the test. A
 change the user does confirm is tested in test-act-12.
@@ -1444,7 +1445,7 @@ through the API.
 
 \item{\textbf{test-act-15: Streak with a goal}\\}
 
-Requirements: FR22, FR23
+Requirements: FR14
 
 Control: Automatic
 
@@ -1458,7 +1459,7 @@ a rest day and has 4,999 steps.
 
 Output: The streak at the end of days $d$ to $d+4$ is 1, 2, 3, 4, and 0.
 
-Test Case Derivation: The days follow the fit criterion of FR22: three days
+Test Case Derivation: The days follow the fit criterion of FR14: three days
 that meet the goal give a streak of 3, a rest day then gives 4, and a missed
 day then gives 0. By SRS Section 6.7, a day counts toward the streak when the
 user meets every goal, so $x_{t,d} \geq g$, or when it is a rest day. Day
@@ -1466,7 +1467,7 @@ $d+1$ has exactly the goal and day $d+4$ is one step below it, so the goal is
 checked at its value and just below, which catches a check that uses $>$
 instead of $\geq$. Day $d+4$ also has activity, which shows that with a goal
 set, recording activity is not enough to keep the streak. As in the fit
-criterion of FR23, the rest day has no activity, so the streak continues
+criterion of FR14, the rest day has no activity, so the streak continues
 because of the rest day alone.
 
 How test will be performed: A pytest test sends each day's total or rest day,
@@ -1475,7 +1476,7 @@ each day through the API.
 
 \item{\textbf{test-act-16: Streak with more than one goal}\\}
 
-Requirements: FR22
+Requirements: FR14
 
 Control: Automatic
 
@@ -1499,7 +1500,7 @@ How test will be performed: As in test-act-15.
 
 \item{\textbf{test-act-17: Streak without a goal}\\}
 
-Requirements: FR22
+Requirements: FR14
 
 Control: Automatic
 
@@ -1511,20 +1512,20 @@ The backend receives no activity totals for day $d+2$.
 
 Output: The streak at the end of days $d$ to $d+2$ is 1, 2, and 0.
 
-Test Case Derivation: The fit criterion of FR22 increases the streak of a
+Test Case Derivation: The fit criterion of FR14 increases the streak of a
 user with no goal on each day they record any activity, and SRS Section 6.7
 counts such a day when the sum of the day's totals is above 0. The 50 steps
 earn no currency, since $\lfloor 50 / 100 \rfloor = 0$, so day $d$ shows that
 the streak depends on activity, not on currency earned. Day $d+1$ uses a
 different activity type to show that any supported type counts, not only
-steps. Day $d+2$ has no activity, which counts as zero (FR16), so the streak
+steps. Day $d+2$ has no activity, which counts as zero (FR9), so the streak
 resets.
 
 How test will be performed: As in test-act-15.
 
 \item{\textbf{test-act-18: Rest day limit}\\}
 
-Requirements: FR23
+Requirements: FR14
 
 Control: Automatic
 
@@ -1556,7 +1557,7 @@ reads the user's rest days through the API.
 
 \item{\textbf{test-act-19: No penalty for a missed goal}\\}
 
-Requirements: FR24
+Requirements: FR15
 
 Control: Automatic
 
@@ -1575,11 +1576,11 @@ of day $d$.
 
 Test Case Derivation: The user misses their goal on day $d$ and does not take
 a rest day, so the streak ends (SRS Section 6.7), which is the case in the fit
-criterion of FR24. The streak starts at 5 so that there is a streak to end.
+criterion of FR15. The streak starts at 5 so that there is a streak to end.
 The balance and holdings start above 0 so that a reduction would show. The
 day's steps still earn $\lfloor 4000 / 100 \rfloor = 40$, as they would with
 no goal set (Hazard Analysis, SAF-2), so the balance at the end of day $d$ is
-540, and FR24 requires the same balance and holdings at the start of day
+540, and FR15 requires the same balance and holdings at the start of day
 $d+1$. Holdings are compared as numbers of shares, so a change in the stock's
 price cannot affect the result. The user has already shared their streak, so
 there is an update that could reveal the ended streak. The user shares nothing
@@ -1593,7 +1594,7 @@ streak, balance, holdings, and the friend's feed through the API.
 
 \item{\textbf{test-act-20: Streak milestones}\\}
 
-Requirements: FR25
+Requirements: FR16
 
 Control: Automatic
 
@@ -1613,7 +1614,7 @@ goal set, one day of activity reaches it (SRS Section 6.7). There is one user
 for each value, which catches a wrong value in the list. On day $d+1$, each
 streak is one past its milestone, which checks that the milestone is shown
 once and not again while the streak is above it. User 1's streak then resets
-and reaches 7 again, but the fit criterion of FR25 shows a milestone only when
+and reaches 7 again, but the fit criterion of FR16 shows a milestone only when
 the streak first reaches it, so it is not shown again. The 50 steps earn no
 currency (as in test-act-17), so no currency milestone can be reached during
 the test.
@@ -1624,7 +1625,7 @@ through the API at the end of each day.
 
 \item{\textbf{test-act-21: Currency milestones}\\}
 
-Requirements: FR25
+Requirements: FR16
 
 Control: Automatic
 
@@ -1653,7 +1654,7 @@ How test will be performed: As in test-act-20.
 
 \item{\textbf{test-act-22: Activity trends}\\}
 
-Requirements: FR27
+Requirements: FR18
 
 Control: Automatic
 
@@ -1667,11 +1668,11 @@ minutes of swimming, and $50 + i$ minutes of another workout.
 Output: The user's activity trends show each of the five totals for each of
 the 14 days, equal to the totals sent.
 
-Test Case Derivation: The 14 days come from the fit criterion of FR27. Each
+Test Case Derivation: The 14 days come from the fit criterion of FR18. Each
 activity type has its own range of totals, and each day's total is one more
 than the day before, so all 70 totals are different. A total shown under the
 wrong day or the wrong type is therefore detected. All of the totals are
-within the plausibility limits (FR17), so all of them are counted and shown.
+within the plausibility limits (FR11), so all of them are counted and shown.
 
 How test will be performed: A pytest test sends each day's totals, moving the
 backend's clock between days, then reads the user's trends through the API
@@ -1682,7 +1683,7 @@ and compares them with the totals sent.
 \subsubsection{Simulated Market and Portfolio}
 
 These tests cover the simulated market and portfolio requirements in SRS
-Section 6.3 (FR28 to FR49). Expected balances, holdings, and portfolio values
+Section 6.3 (FR19 to FR31). Expected balances, holdings, and portfolio values
 come from the definitions of trades and portfolio value in SRS Section 6.7,
 and are compared to within \texttt{VALUE\_TOLERANCE} (0.01) (NFR1). All
 prices are in \texttt{QUOTE\_CURRENCY} (US dollars).
@@ -1701,7 +1702,7 @@ release build against a test backend that uses the test provider.
 
 \item{\textbf{test-mkt-1: Number of tradable stocks}\\}
 
-Requirements: FR28
+Requirements: FR19
 
 Control: Manual
 
@@ -1714,9 +1715,9 @@ bought, leaving out exchange-traded funds (ETFs).
 Output: The count is at least \texttt{MIN\_TRADABLE\_STOCKS} (50).
 
 Test Case Derivation: \texttt{MIN\_TRADABLE\_STOCKS} is 50 (SRS Appendix C),
-from Problem Statement Goal 4. The fit criterion of FR28 counts only stocks,
+from Problem Statement Goal 4. The fit criterion of FR19 counts only stocks,
 so ETFs are left out. The asset list is set by administrators on the server
-(FR30), not in the app's code, so the test runs against the list that users
+(FR26), not in the app's code, so the test runs against the list that users
 will actually see.
 
 How test will be performed: The tester scrolls through the live market list,
@@ -1724,7 +1725,7 @@ counts each stock with an option to buy it, and records the count.
 
 \item{\textbf{test-mkt-2: Prices in one currency}\\}
 
-Requirements: FR29
+Requirements: FR19
 
 Control: Automatic
 
@@ -1741,7 +1742,7 @@ Output: The list contains only the two assets quoted in US dollars, each with
 its price in US dollars. Their purchases are accepted, and the purchase of the
 asset quoted in Canadian dollars is refused.
 
-Test Case Derivation: FR29 offers only assets quoted in US dollars, the
+Test Case Derivation: FR19 offers only assets quoted in US dollars, the
 value of \texttt{QUOTE\_CURRENCY} (SRS Appendix C). An asset listed in Canada
 is the case the Hazard Analysis gives for a price in another currency
 (SEC-27), so the third asset is one that the test expects not to be offered.
@@ -1758,7 +1759,7 @@ the API, sends each purchase, and checks which are accepted.
 
 \item{\textbf{test-mkt-3: Adding and removing an asset}\\}
 
-Requirements: FR30, FR31
+Requirements: FR26
 
 Control: Automatic
 
@@ -1777,7 +1778,7 @@ sale of 2 shares at 40.00, and the user is told what was sold and at what
 price. The purchase after the removal is refused, and the balance is still
 1,000.
 
-Test Case Derivation: The steps follow the fit criteria of FR30 and FR31: an
+Test Case Derivation: The steps follow the fit criterion of FR26: an
 added asset can be traded, and removing it sells the user's shares at its most
 recent price and stops it from being bought. By the trade rules in SRS Section
 6.7, the purchase gives $1000 - 2 \cdot 40 = 920$ and the sale gives
@@ -1792,7 +1793,7 @@ history, and list of tradable assets through the API after each step.
 
 \item{\textbf{test-mkt-4: Changing the asset list without an app update}\\}
 
-Requirements: FR30, FR31
+Requirements: FR26
 
 Control: Manual
 
@@ -1812,12 +1813,12 @@ of the sale, and \progname{} tells the tester what was sold and at what price.
 The installed version of \progname{} is the same at the end of the test as at
 the start.
 
-Test Case Derivation: The fit criterion of FR30 requires that no app update
+Test Case Derivation: The fit criterion of FR26 requires that no app update
 happen between the changes, which only a test on an installed app can show.
 test-mkt-3 checks the server's rules, and this test checks that the installed
 app follows the change. The tester may close and reopen \progname{}, but not
 update it. The test uses the real provider, so it is run while the US market
-is open. Otherwise, the purchase would be queued until the market opens (FR40).
+is open. Otherwise, the purchase would be queued until the market opens (FR25).
 
 How test will be performed: The tester notes the installed version of
 \progname{}. An administrator adds and removes the stock with the server's
@@ -1828,7 +1829,7 @@ again.
 
 \item{\textbf{test-mkt-5: Prices from the latest quote}\\}
 
-Requirements: FR32
+Requirements: FR20
 
 Control: Automatic
 
@@ -1843,7 +1844,7 @@ new price of 42.25, and the user reads the price and sells the share.
 Output: The prices read are 41.50 and 42.25. After the purchase, the balance
 is 958.50, and after the sale, it is 1,000.75, with no shares.
 
-Test Case Derivation: FR32 prices each asset at the latest price from the
+Test Case Derivation: FR20 prices each asset at the latest price from the
 provider, and its fit criterion covers both the price shown and the price used
 for trades. The price changes before each trade, so a trade or display that
 used an old or cached price would give a different result. By the trade rules
@@ -1858,7 +1859,7 @@ and holdings after each one.
 
 \item{\textbf{test-mkt-6: Price time and the delayed marker}\\}
 
-Requirements: FR33
+Requirements: FR20
 
 Control: Automatic
 
@@ -1873,12 +1874,12 @@ Output: All three reads show the price with time $p$. Only the read at 15
 minutes and 1 second after $p$ is marked as delayed.
 
 Test Case Derivation: \texttt{QUOTE\_STALENESS\_LIMIT} is 15 minutes (SRS
-Appendix C), from Problem Statement Goal 4. FR33 marks a price as delayed only
+Appendix C), from Problem Statement Goal 4. FR20 marks a price as delayed only
 when it is older than the limit, so a price exactly 15 minutes old is not
 delayed and one a second older is. The backend's clock is set by the test, so
 a difference of one second can be tested exactly. The read while the market is
 closed is far older than the limit, which checks that the marker depends on
-the market being open, as the fit criterion of FR33 requires. This is the case
+the market being open, as the fit criterion of FR20 requires. This is the case
 of a price from the last close being shown overnight or on a weekend. No new
 price is obtained during the test, so every read returns the stored price.
 Reading a stored price does not change the time it was obtained (SRS Data
@@ -1894,7 +1895,7 @@ time and shows the ``Delayed'' marker only for the delayed price.
 \item{\textbf{test-mkt-7: No trade before the simulated market notice is
 acknowledged}\\}
 
-Requirements: FR34
+Requirements: FR21
 
 Control: Automatic
 
@@ -1910,14 +1911,14 @@ Output: The first request is refused with a response saying that the notice
 must be acknowledged, and the balance is still 1,000 with no shares. The
 second request is accepted, leaving a balance of 950 and one share.
 
-Test Case Derivation: FR34 refuses a trade request that reaches the server
+Test Case Derivation: FR21 refuses a trade request that reaches the server
 before the user acknowledges the notice. The app shows the notice before it
 sends a trade (test-mkt-8), so the first request can only come from an app bug
 or a modified app, and the test checks that the server does not rely on the
 app to enforce the notice. The balance covers the share and the price is
 current, so the notice is the only reason for the first request to be
 refused, and the second request, made after the acknowledgement, is accepted.
-The user has already acknowledged the health notice (FR14), which catches a
+The user has already acknowledged the health notice (FR10), which catches a
 system that treats the two notices as one.
 
 How test will be performed: A pytest test sends the first purchase, checks the
@@ -1927,7 +1928,7 @@ purchase, and reads the balance and holdings again through the API.
 \item{\textbf{test-mkt-8: Simulated market notice shown before the first
 trade}\\}
 
-Requirements: FR34
+Requirements: FR21
 
 Control: Manual
 
@@ -1945,10 +1946,10 @@ balance and holdings do not change until the tester acknowledges the notice,
 and the purchase then completes.
 
 Test Case Derivation: The three statements are the ones listed in the fit
-criterion of FR34. test-mkt-7 checks the server's rule, and this test checks
+criterion of FR21. test-mkt-7 checks the server's rule, and this test checks
 what the user sees on a real device. The test uses the real provider, so it is
 run while the US market is open, so that the trade completes instead of being
-queued (FR40).
+queued (FR25).
 
 How test will be performed: The tester compares the notice's text with the
 three statements, and checks the balance and holdings before and after
@@ -1956,7 +1957,7 @@ acknowledging it.
 
 \item{\textbf{test-mkt-9: Buying whole shares}\\}
 
-Requirements: FR35
+Requirements: FR22
 
 Control: Automatic
 
@@ -1972,13 +1973,13 @@ is still 1,000. After the purchase of 1 share, the balance is 960 and the user
 holds 1 share. After the purchase of 3 shares, the balance is 840 and the
 user holds 4.
 
-Test Case Derivation: FR35 lets the user buy only whole shares, and SRS
+Test Case Derivation: FR22 lets the user buy only whole shares, and SRS
 Section 6.7 accepts a purchase of $n$ shares only when $n$ is a positive
 integer. The number of shares is an input, so the test uses three kinds of
 value that are not allowed, a fraction (0.5), zero, and a negative number, and
 the smallest value that is (1). A purchase of $-1$ shares that was accepted would
 work as a sale and add 40 to the balance. The purchase of 1 share is the fit
-criterion of FR35: the balance falls by the price shown, $1000 - 40 = 960$,
+criterion of FR22: the balance falls by the price shown, $1000 - 40 = 960$,
 and the holding rises by one. The purchase of 3 shares checks that the cost is
 $n \cdot p_a = 3 \cdot 40 = 120$, not the price of one share.
 
@@ -1987,7 +1988,7 @@ balance and holdings through the API after each one.
 
 \item{\textbf{test-mkt-10: Selling whole shares}\\}
 
-Requirements: FR36
+Requirements: FR22
 
 Control: Automatic
 
@@ -2006,7 +2007,7 @@ the user holds 2.
 Test Case Derivation: SRS Section 6.7 accepts a sale of $n$ shares only when
 $n$ is a positive integer, so the number of shares is tested as in
 test-mkt-9. A sale of $-1$ shares that was accepted would work as a purchase.
-The sale of 1 share is the fit criterion of FR36: the balance rises by the
+The sale of 1 share is the fit criterion of FR22: the balance rises by the
 price shown, $100 + 40 = 140$, and the holding falls by one. The sale of 2
 shares checks that the proceeds are $n \cdot p_a = 80$. The user keeps some
 shares, so the limit on selling more shares than are held is left to
@@ -2016,7 +2017,7 @@ How test will be performed: As in test-mkt-9, with sales.
 
 \item{\textbf{test-mkt-11: Trades limited by balance and holdings}\\}
 
-Requirements: FR37
+Requirements: FR23
 
 Control: Automatic
 
@@ -2034,21 +2035,21 @@ nor the holding. Their sale of 3 shares is accepted, leaving a balance of
 120.00 and no shares.
 
 Test Case Derivation: SRS Section 6.7 accepts a purchase only when
-$n \cdot p_a \leq B$ and a sale only when $n \leq h_a$, and FR37 rejects any
+$n \cdot p_a \leq B$ and a sale only when $n \leq h_a$, and FR23 rejects any
 trade outside these limits. Each limit is tested at its value and just past
 it. Three shares cost $3 \cdot 40 = 120$, which equals user 1's balance and
 is more than user 2's by 0.01, the smallest amount a cost can exceed a
 balance by. User 1 then holds 3 shares, so a sale of 3 is at the limit and a
 sale of 4 is one share over it. This catches a check that uses $<$ instead of
 $\leq$. The refused trades are checked for changes to both the balance and the
-holding, since FR37 requires that a rejected trade change neither.
+holding, since FR23 requires that a rejected trade change neither.
 
 How test will be performed: A pytest test sends each trade and reads the
 balance and holdings of each user through the API after each one.
 
 \item{\textbf{test-mkt-12: Interrupted trades}\\}
 
-Requirements: FR37
+Requirements: FR23
 
 Control: Automatic
 
@@ -2067,13 +2068,13 @@ shares. After the second purchase, the balance is 960 and the user holds 1
 share. After the sale, the balance is still 960 and the user still holds 1
 share.
 
-Test Case Derivation: FR37 records each trade completely or not at all, so a
+Test Case Derivation: FR23 records each trade completely or not at all, so a
 trade that fails partway leaves both the balance and the holding as they
 were. The failure is placed between the two updates because that is the only
 point where a trade could be left half done, with the currency spent but no
 share received, or the reverse. The order of the two updates depends on the
 backend's design, so the failure comes after whichever update is first. The
-completed purchase is the second case in the fit criterion of FR37, a trade
+completed purchase is the second case in the fit criterion of FR23, a trade
 that changes both values: $1000 - 40 = 960$ and one share. Purchases and
 sales update the values in opposite directions, so both are interrupted.
 
@@ -2084,7 +2085,7 @@ before the second purchase and replaces it again before the sale.
 
 \item{\textbf{test-mkt-13: Duplicate trade requests}\\}
 
-Requirements: FR38
+Requirements: FR23
 
 Control: Automatic
 
@@ -2102,8 +2103,8 @@ trade. After $R'$, the balance is 920, the user holds 2 shares, and the
 history has two trades.
 
 Test Case Derivation: The dropped response is the case in the fit criterion of
-FR38: the app cannot tell whether the trade happened, so it retries. A retry
-keeps the original request's identifier (SRS Data Dictionary, Trade), so FR38
+FR23: the app cannot tell whether the trade happened, so it retries. A retry
+keeps the original request's identifier (SRS Data Dictionary, Trade), so FR23
 records the trade only once. $R'$ asks for the same asset and number
 of shares as $R$, but is a new request, so it is recorded. This catches a
 system that drops a trade because it matches an earlier one, which would stop
@@ -2118,7 +2119,7 @@ $R$ at once from two threads.
 
 \item{\textbf{test-mkt-14: No trades on out-of-date prices}\\}
 
-Requirements: FR39
+Requirements: FR24
 
 Control: Automatic
 
@@ -2138,13 +2139,13 @@ saying that the price is out of date, and the balance and holding do not
 change. The last purchase is executed at 41.00, leaving a balance of 919 and
 2 shares.
 
-Test Case Derivation: FR39 uses \texttt{QUOTE\_STALENESS\_LIMIT} (15 minutes),
-the same limit that FR33 uses to mark a price as delayed (Hazard Analysis,
+Test Case Derivation: FR24 uses \texttt{QUOTE\_STALENESS\_LIMIT} (15 minutes),
+the same limit that FR20 uses to mark a price as delayed (Hazard Analysis,
 SEC-3), so the test uses the same times as test-mkt-6: a trade at the limit
-proceeds, and one a second past it is refused. FR39 applies to every trade,
+proceeds, and one a second past it is refused. FR24 applies to every trade,
 so both a purchase and a sale are refused. The new price shows that the
 refusals were due only to the price's age, and that trading resumes once a
-current price is obtained, at that price (FR32): $960 - 41 = 919$.
+current price is obtained, at that price (FR20): $960 - 41 = 919$.
 
 How test will be performed: A pytest test sets the test provider's prices,
 moves the backend's clock to each time, sends each trade, and reads the
@@ -2154,7 +2155,7 @@ is out of date.
 
 \item{\textbf{test-mkt-15: Trades queued while the market is closed}\\}
 
-Requirements: FR40
+Requirements: FR25
 
 Control: Automatic
 
@@ -2170,7 +2171,7 @@ Output: The response gives the trade the status queued, with a notice that it
 will run at the opening price. After the market opens, the trade is executed
 at 42.00, leaving a balance of 958 and 1 share.
 
-Test Case Derivation: FR40 queues a trade requested while the market is closed
+Test Case Derivation: FR25 queues a trade requested while the market is closed
 and executes it at the first price obtained after the market opens. The last
 price before the open, the first price after it, and a later price are all
 different, giving balances of 960, 958, and 957, so the balance shows which
@@ -2178,7 +2179,7 @@ price was used. The later price arrives before the balance is read, which
 catches a backend that runs queued trades at whatever price is current when
 it reaches them, not at the first price after the open. The price from the
 previous close is older than \texttt{QUOTE\_STALENESS\_LIMIT}, so the test
-also checks that FR39 does not refuse the trade while the market is closed.
+also checks that FR24 does not refuse the trade while the market is closed.
 
 How test will be performed: A pytest test sends the purchase while the market
 is closed, checks the response, opens the market, sends the two prices, and
@@ -2188,7 +2189,7 @@ queued with the notice.
 
 \item{\textbf{test-mkt-16: Queued trades that can no longer be covered}\\}
 
-Requirements: FR40
+Requirements: FR25
 
 Control: Automatic
 
@@ -2221,7 +2222,7 @@ trades also read through the API.
 
 \item{\textbf{test-mkt-17: Queued trade with real prices}\\}
 
-Requirements: FR40
+Requirements: FR25
 
 Control: Manual
 
@@ -2240,12 +2241,12 @@ shown as executed, at a time after 9:30~a.m.\ Eastern time and before the app
 was opened, and at a price different from the one noted. The balance has
 fallen by that price.
 
-Test Case Derivation: This test exists because the automated tests of FR40,
+Test Case Derivation: This test exists because the automated tests of FR25,
 test-mkt-15 and test-mkt-16, cannot show how the queue behaves with real
 prices. In those tests, the test provider sends the first price after the open
 when the test chooses. With the real provider, that price arrives whenever the
 provider publishes it, and a quote just after the open may still be the last
-price from before it. FR40 requires the first price obtained after the market
+price from before it. FR25 requires the first price obtained after the market
 opens, so a trade run at that older price is the failure this test looks for.
 It compares the two prices because a trade that executed after 9:30~a.m.\ at
 the older price would otherwise pass. A widely traded stock is used because its
@@ -2263,7 +2264,7 @@ another stock, and a second match fails the test.
 
 \item{\textbf{test-mkt-18: Holdings}\\}
 
-Requirements: FR41
+Requirements: FR27
 
 Control: Automatic
 
@@ -2275,7 +2276,7 @@ Input: The user's holdings are read and shown.
 Output: The holdings show asset A with 3 shares and asset B with 7 shares, and
 no other assets.
 
-Test Case Derivation: The fit criterion of FR41 has a user who owns shares of
+Test Case Derivation: The fit criterion of FR27 has a user who owns shares of
 two assets see both holdings, each with the number of shares held. The two
 holdings have different numbers of shares, so a number shown under the wrong
 asset is detected.
@@ -2286,7 +2287,7 @@ the assets and numbers of shares shown.
 
 \item{\textbf{test-mkt-19: Portfolio value}\\}
 
-Requirements: FR42
+Requirements: FR27
 
 Control: Automatic
 
@@ -2302,7 +2303,7 @@ Output: The portfolio value is 213.13.
 Test Case Derivation: By SRS Section 6.7, $V = \sum_a h_a \cdot p_a$ with the
 most recent price of each asset, so
 $V = 3 \cdot 42.25 + 7 \cdot 12.34 = 126.75 + 86.38 = 213.13$, a value
-calculated by hand as the fit criterion of FR42 requires. The setup is chosen
+calculated by hand as the fit criterion of FR27 requires. The setup is chosen
 so that two common mistakes each give a value more than
 \texttt{VALUE\_TOLERANCE} (0.01) away from it. Using A's old price would give
 210.88. Adding the balance, which $V$ does not include, would give 313.13.
@@ -2314,7 +2315,7 @@ are compared with 213.13 to within \texttt{VALUE\_TOLERANCE}.
 
 \item{\textbf{test-mkt-20: Simulated labels}\\}
 
-Requirements: FR43
+Requirements: FR28
 
 Control: Manual
 
@@ -2333,15 +2334,15 @@ notification received during the test.
 Output: Every return and portfolio value shown on a screen or in a
 notification has a ``Simulated'' label next to it.
 
-Test Case Derivation: The fit criterion of FR43 covers every screen that shows
+Test Case Derivation: The fit criterion of FR28 covers every screen that shows
 a return or portfolio value, so the setup makes every kind of value appear. A
 has a gain of 25\% and B a loss of 25\%, so returns of both signs are shown.
 The portfolio value has risen from $3 \cdot 40 = 120$ to
 $2 \cdot 50 + 30 = 130$, a change of 8.3\%, which is more than
 \texttt{FEEDBACK\_THRESHOLD} (5\%). This brings up the feedback on the change
-in value (FR52) and the portfolio notification (FR75), which both show
+in value (FR33) and the portfolio notification (FR46), which both show
 values. The scenario adds its own screens. Notifications are included because
-FR43 covers every displayed return and value, not only those on screens. The
+FR28 covers every displayed return and value, not only those on screens. The
 screens come from the app's navigation, so a screen added later is also added
 to the test.
 
@@ -2351,7 +2352,7 @@ no ``Simulated'' label next to it.
 
 \item{\textbf{test-mkt-21: Gains and losses without colour}\\}
 
-Requirements: FR44
+Requirements: FR28
 
 Control: Manual
 
@@ -2363,7 +2364,7 @@ Input: The tester opens the same screens and notifications as in test-mkt-20.
 Output: The tester can tell every gain from every loss, each shown with a sign
 or a text label.
 
-Test Case Derivation: The fit criterion of FR44 shows the display in
+Test Case Derivation: The fit criterion of FR28 shows the display in
 greyscale, which removes the difference between a gain shown only in green and
 a loss shown only in red. A's gain and B's loss are both 25\%, so their size
 cannot tell them apart, and only a sign or label can. The setup from
@@ -2375,31 +2376,31 @@ be told apart from the other without colour.
 
 \item{\textbf{test-mkt-22: No recommendations}\\}
 
-Requirements: FR49
+Requirements: FR31
 
 Control: Manual
 
 Initial State: As in test-mkt-20.
 
 Input: The tester opens the same screens and notifications as in test-mkt-20,
-and makes one trade to bring up the feedback after a trade (FR53). A reviewer
+and makes one trade to bring up the feedback after a trade (FR34). A reviewer
 then reads every message template in the app and backend, and every item of
 educational content.
 
 Output: No screen, notification, template, or content item tells the user to
 buy or sell a named asset, or presents an asset as a ``recommended pick''.
 
-Test Case Derivation: The fit criterion of FR49 covers every screen and
+Test Case Derivation: The fit criterion of FR31 covers every screen and
 notification. The places where \progname{} names assets in text about the
-portfolio are the feedback on the change in value (FR52), which names the
-holdings that changed most, the feedback after a trade (FR53), and the
-explanation of diversification (FR54). A holds $100 / 130 = 76.9\%$ of the
+portfolio are the feedback on the change in value (FR33), which names the
+holdings that changed most, the feedback after a trade (FR34), and the
+explanation of diversification (FR35). A holds $100 / 130 = 76.9\%$ of the
 portfolio value, which is more than \texttt{CONCENTRATION\_LIMIT} (50\%), so
 the setup brings up all three. The explanation of diversification is about
 the holding that is too large, which makes it the most likely place for a
 message such as ``sell A''. Some messages appear only in conditions that the
 walkthrough does not create, so the review of every template covers them.
-Educational content can change after release (FR58), so the review checks the
+Educational content can change after release (FR38), so the review checks the
 content at the time of the test.
 
 How test will be performed: The tester records any text that tells the user to
@@ -2408,7 +2409,7 @@ the same for each message template and content item.
 
 \item{\textbf{test-mkt-23: Trading in a market scenario}\\}
 
-Requirements: FR45
+Requirements: FR29
 
 Control: Automatic
 
@@ -2427,7 +2428,7 @@ the sale leaves a scenario balance of 9,900 and no shares. Throughout the
 scenario and after leaving it, the user's live balance is 500 and they hold 2
 shares of A.
 
-Test Case Derivation: FR45 trades in a scenario at the historical prices for
+Test Case Derivation: FR29 trades in a scenario at the historical prices for
 the replayed dates. The purchase costs $10 \cdot 100 = 1000$ of the
 \texttt{SCENARIO\_START\_BALANCE} (10,000), and the sale returns
 $10 \cdot 90 = 900$, a loss that fits a downturn as in the fit criterion. A
@@ -2445,7 +2446,7 @@ and holdings through the API after each step and after leaving.
 
 \item{\textbf{test-mkt-24: Starting balance of a scenario}\\}
 
-Requirements: FR46
+Requirements: FR29
 
 Control: Automatic
 
@@ -2459,7 +2460,7 @@ then starts $S_2$.
 Output: On starting $S_1$, and again on starting $S_2$, the scenario balance
 is 10,000 and the user holds no scenario shares.
 
-Test Case Derivation: FR46 starts every scenario with a balance of
+Test Case Derivation: FR29 starts every scenario with a balance of
 \texttt{SCENARIO\_START\_\allowbreak BALANCE} (10,000) and no holdings. The
 user's live balance of 500 and live shares differ from these, so a scenario
 that copied the live portfolio would start with 500 and 2 shares. The trade
@@ -2471,7 +2472,7 @@ balance and holdings through the API, and sends the trade in $S_1$.
 
 \item{\textbf{test-mkt-25: Advancing a scenario}\\}
 
-Requirements: FR47
+Requirements: FR29
 
 Control: Automatic
 
@@ -2487,7 +2488,7 @@ Output: On starting, the replayed date is April 9 and A's price is 102.00.
 After the first continue, the date is April 13 and the price is 98.00. After
 the second, the date is April 14 and the price is 101.00.
 
-Test Case Derivation: FR47 moves the replayed date to the next trading day
+Test Case Derivation: FR29 moves the replayed date to the next trading day
 and the prices to that day's closing prices. April 10, 2020, was Good Friday,
 when US markets were closed, and April 11 and 12 were a weekend, so the next
 trading day after April 9 is April 13. This catches a scenario that advances
@@ -2504,7 +2505,7 @@ API after each step.
 
 \item{\textbf{test-mkt-26: Scenario labels}\\}
 
-Requirements: FR48
+Requirements: FR30
 
 Control: Manual
 
@@ -2520,7 +2521,7 @@ Output: Every screen shown during the scenario carries a scenario label and
 the dates of the period being replayed. No screen of the live market carries
 a scenario label.
 
-Test Case Derivation: The fit criterion of FR48 covers every screen of a
+Test Case Derivation: The fit criterion of FR30 covers every screen of a
 scenario and every screen of the live market. The Hazard Analysis (SAF-15)
 gives the reason: a replayed crash that looks like the live market could make
 a user believe it is happening now. Some screens appear only after a trade or
@@ -2536,7 +2537,7 @@ and records any screen whose label or dates are wrong or missing.
 
 \item{\textbf{test-mkt-27: Removing an asset while its market is closed}\\}
 
-Requirements: FR31
+Requirements: FR26
 
 Control: Automatic
 
@@ -2556,12 +2557,12 @@ and their balance is still 1,000. User 3 holds no shares and has a balance of
 40, and their queued sale is rejected, and they are told. After the removal,
 the backend asks the test provider for no more prices for the asset.
 
-Test Case Derivation: FR31 sells at the most recent price whether or not the
+Test Case Derivation: FR26 sells at the most recent price whether or not the
 market is open, so user 1 receives $100 + 2 \cdot 40 = 180$. Waiting for a new
 price would mean tracking the asset after it is removed, and a delisted asset
 may never get one. The price is older than \texttt{QUOTE\_STALENESS\_LIMIT} (15
-minutes), so the run with the market open checks that FR39 does not refuse the
-sale, and the run with the market closed checks that FR40 does not queue it. A
+minutes), so the run with the market open checks that FR24 does not refuse the
+sale, and the run with the market closed checks that FR25 does not queue it. A
 queued trade would otherwise wait for an opening price that never comes, so
 user 2's purchase is rejected. User 3 has both a holding and a queued sale, so
 a balance of 80 would show the share being sold twice. Checking the test
@@ -2578,7 +2579,7 @@ test provider.
 \subsubsection{Learning and Feedback}
 
 These tests cover the learning and feedback requirements in SRS Section 6.4
-(FR50 to FR60). The core concepts are the 20 concepts in SRS Table 6.4: ten
+(FR32 to FR38). The core concepts are the 20 concepts in SRS Table 6.4: ten
 investing concepts, two Canadian account types, and eight fitness concepts,
 one for each of the five supported activity types plus active minutes, rest
 day and streak. Tests of feedback and knowledge check results use test
@@ -2591,7 +2592,7 @@ is open with a price within \texttt{QUOTE\_STALENESS\_LIMIT} (15 minutes).
 
 \item{\textbf{test-learn-1: Content for every core concept}\\}
 
-Requirements: FR50, FR55
+Requirements: FR32, FR36
 
 Control: Automatic and Manual
 
@@ -2606,7 +2607,7 @@ Output: For every one of the 20 concepts, an explanation opens and a
 knowledge check starts. A pytest test also finds a published explanation and
 a published knowledge check for every concept in the list.
 
-Test Case Derivation: The fit criteria of FR50 and FR55 require an explanation
+Test Case Derivation: The fit criteria of FR32 and FR36 require an explanation
 and a knowledge check for every core concept, so the test checks the full
 list rather than a sample. The automatic check catches a concept with no
 published content. The manual check catches content that is published but
@@ -2618,7 +2619,7 @@ on the device, ticking off each concept and recording any that fail.
 
 \item{\textbf{test-learn-2: Explanations where concepts appear}\\}
 
-Requirements: FR51
+Requirements: FR32
 
 Control: Manual
 
@@ -2634,7 +2635,7 @@ Output: Every core concept shown on a screen opens its explanation without
 leaving that screen. After the explanation is closed, the same screen is shown
 with its state unchanged; on the purchase screen, the quantity is still 3.
 
-Test Case Derivation: The fit criterion of FR51 covers every screen on which a
+Test Case Derivation: The fit criterion of FR32 covers every screen on which a
 core concept appears. The user holds shares, has a streak and has traded so
 that the portfolio, activity and trade feedback screens show their concepts,
 such as portfolio value, return and streak. The quantity on the purchase
@@ -2648,7 +2649,7 @@ explanation, and records any that cannot be opened in place.
 
 \item{\textbf{test-learn-3: Feedback on a change in portfolio value}\\}
 
-Requirements: FR52, FR60
+Requirements: FR33
 
 Control: Automatic
 
@@ -2666,14 +2667,14 @@ that names A as the holding that changed most, with A's price change from
 names B as the holding that changed most, with B's price change from 50.00 to
 43.00.
 
-Test Case Derivation: \texttt{FEEDBACK\_THRESHOLD} is 5\%, and FR52 gives
+Test Case Derivation: \texttt{FEEDBACK\_THRESHOLD} is 5\%, and FR33 gives
 feedback only when the value has changed by more than it. User 1's value is
 $10 \cdot 56 + 10 \cdot 49 = 1050$, a change of exactly 5\%, so no feedback
 is shown. User 2's is $570 + 490 = 1060$, a change of 6\%, and A changed by
 70.00 against B's 10.00. User 3's is $500 + 430 = 930$, a change of $-7\%$, so
 a fall also produces feedback, and B changed by 70.00 against A's 0. Taking
 the largest change by its size rather than its sign makes B the answer for
-user 3; a calculation that took the largest increase would name A. FR60
+user 3; a calculation that took the largest increase would name A. FR33
 (Hazard Analysis, SAF-17) bases feedback on the user's own holdings and price
 changes and shows them, so the prices in the feedback must match the test
 prices.
@@ -2684,7 +2685,7 @@ reads each user's portfolio and feedback through the API.
 
 \item{\textbf{test-learn-4: Effect of a trade on each holding's share}\\}
 
-Requirements: FR53
+Requirements: FR34
 
 Control: Automatic
 
@@ -2698,7 +2699,7 @@ Output: After the purchase, the feedback shows A going from 40\% to 50\% of
 the portfolio value and B from 60\% to 50\%. After the sale, it shows A going
 from 50\% to 0\% and B from 50\% to 100\%.
 
-Test Case Derivation: FR53 shows each holding's share of the portfolio value
+Test Case Derivation: FR34 shows each holding's share of the portfolio value
 before and after each trade. Before the purchase, A is $400 / 1000 = 40\%$ and
 B is $600 / 1000 = 60\%$. After it, A is $600 / 1200 = 50\%$ and B is
 $600 / 1200 = 50\%$. After the sale, A is worth 0 and B is the whole
@@ -2710,7 +2711,7 @@ and checks the before and after shares in each response.
 
 \item{\textbf{test-learn-5: Explaining diversification}\\}
 
-Requirements: FR54
+Requirements: FR35
 
 Control: Automatic
 
@@ -2724,7 +2725,7 @@ Output: The first view shows no explanation of diversification. The second
 view shows one, and its text contains none of the symbols or names of the
 assets on the tradable asset list.
 
-Test Case Derivation: \texttt{CONCENTRATION\_LIMIT} is 50\%, and FR54 explains
+Test Case Derivation: \texttt{CONCENTRATION\_LIMIT} is 50\%, and FR35 explains
 diversification only when one holding is more than it. Before the purchase,
 each holding is exactly $500 / 1000 = 50\%$, so no explanation is shown.
 After it, B is $600 / 1100 \approx 54.5\%$, which is above the limit. The fit
@@ -2738,7 +2739,7 @@ text for each symbol and name on the asset list.
 
 \item{\textbf{test-learn-6: Results of a knowledge check}\\}
 
-Requirements: FR56
+Requirements: FR36
 
 Control: Automatic and Manual
 
@@ -2751,7 +2752,7 @@ Input: The user answers b, c and c.
 Output: Questions 1 and 3 are marked correct. Question 2 is marked incorrect
 and shown with the explanation of its correct answer, a.
 
-Test Case Derivation: FR56 marks which answers were correct and explains the
+Test Case Derivation: FR36 marks which answers were correct and explains the
 correct answer to each question answered wrongly. The answers get the first
 and last questions right, so the test also catches results that are matched
 to the wrong question. The explanation is known, so the test can check that
@@ -2763,7 +2764,7 @@ device with the same answers and records what is shown.
 
 \item{\textbf{test-learn-7: Learning progress}\\}
 
-Requirements: FR57
+Requirements: FR37
 
 Control: Automatic
 
@@ -2778,7 +2779,7 @@ Output: The user's learning progress shows the \textit{Diversification}
 explanation as viewed and its knowledge check as passed. It does not show the
 \textit{Stock} knowledge check as passed.
 
-Test Case Derivation: The fit criterion of FR57 is that a viewed explanation
+Test Case Derivation: The fit criterion of FR37 is that a viewed explanation
 and a passed knowledge check both appear in the user's progress. A check is
 passed when at least \texttt{KNOWLEDGE\_CHECK\_\allowbreak PASS\_MARK} (70\%) of
 its answers are correct (SRS Appendix C), so 7 of 10 is exactly at the mark and
@@ -2791,7 +2792,7 @@ and reads the user's learning progress.
 
 \item{\textbf{test-learn-8: Updating content without an app update}\\}
 
-Requirements: FR58
+Requirements: FR38
 
 Control: Manual
 
@@ -2807,8 +2808,8 @@ Output: The explanation of \textit{Stock} ends with the added sentence, and
 the new knowledge check is in the list. The app's version number is the same
 as before.
 
-Test Case Derivation: The fit criterion of FR58 is that an edited explanation
-is shown on a phone whose app has not been updated. FR58 also covers adding
+Test Case Derivation: The fit criterion of FR38 is that an edited explanation
+is shown on a phone whose app has not been updated. FR38 also covers adding
 content, so the test adds a knowledge check as well. Turning off automatic
 updates and checking the version number shows that no app update was
 involved.
@@ -2820,7 +2821,7 @@ removed.
 
 \item{\textbf{test-learn-9: Sources, review dates and second reviewers}\\}
 
-Requirements: FR59
+Requirements: FR38
 
 Control: Automatic
 
@@ -2832,7 +2833,7 @@ Output: Every explanation has a source and a review date that is not after
 today. Every explanation and every knowledge check answer key has a reviewer
 recorded in the content log who is not its author.
 
-Test Case Derivation: FR59 (Hazard Analysis, SAF-16) shows each explanation
+Test Case Derivation: FR38 (Hazard Analysis, SAF-16) shows each explanation
 with its source and review date, and requires a second team member to review
 each explanation and answer key before it is published. A reviewer who is the
 author would not be a second team member, and a review date in the future
@@ -2847,8 +2848,8 @@ without a second reviewer.
 
 \subsubsection{Social Feed}
 
-These tests cover the social feed requirements in SRS Section 6.5 (FR61 to
-FR71). They use four test users, \texttt{alex\_test}, \texttt{bea\_test},
+These tests cover the social feed requirements in SRS Section 6.5 (FR39 to
+FR44). They use four test users, \texttt{alex\_test}, \texttt{bea\_test},
 \texttt{cal\_test} and \texttt{dev\_test}, referred to as A, B, C and D. Unless
 a test says otherwise, A is friends with B and C and not with D. Automatic
 tests act as each user through the API with that user's own session, so every
@@ -2859,7 +2860,7 @@ The times at which updates are shared are set by the backend's test clock.
 
 \item{\textbf{test-social-1: Sending a friend request}\\}
 
-Requirements: FR61
+Requirements: FR39
 
 Control: Automatic
 
@@ -2869,7 +2870,7 @@ Input: A sends a friend request to the username \texttt{dev\_test}.
 
 Output: D's list of received requests contains one pending request from A.
 
-Test Case Derivation: The fit criterion of FR61 is that entering another
+Test Case Derivation: The fit criterion of FR39 is that entering another
 user's username sends them a request that they can see. The check is made
 from D's side, which is where the request must appear.
 
@@ -2878,7 +2879,7 @@ D's received requests as D.
 
 \item{\textbf{test-social-2: Friends only after acceptance}\\}
 
-Requirements: FR62, FR63
+Requirements: FR39
 
 Control: Automatic
 
@@ -2894,9 +2895,9 @@ the request stays pending. After D declines, A and D are still not friends,
 and the request is no longer in D's list of received requests. After C
 accepts, A and C are in each other's friend lists.
 
-Test Case Derivation: FR62 makes two users friends only after the user who
+Test Case Derivation: FR39 makes two users friends only after the user who
 received the request accepts it, so the sender accepting their own request
-must not count. FR63 lets the recipient decline, after which the two are not
+must not count. FR39 lets the recipient decline, after which the two are not
 friends and the decliner no longer sees the request. The accepted request to
 C shows that acceptance does create the friendship, so the refusals are not
 caused by friendships never forming.
@@ -2907,7 +2908,7 @@ each step.
 
 \item{\textbf{test-social-3: Removing a friend}\\}
 
-Requirements: FR64
+Requirements: FR39
 
 Control: Automatic
 
@@ -2919,7 +2920,7 @@ Input: A removes B as a friend.
 Output: $U_1$ is no longer in B's feed, and $U_2$ is no longer in A's feed.
 Neither user is in the other's friend list.
 
-Test Case Derivation: The fit criterion of FR64 is that after the removal,
+Test Case Derivation: The fit criterion of FR39 is that after the removal,
 neither user sees the other's shared updates. Each user has shared one
 update, so the test checks both directions; removing only the remover's view
 would leave $U_1$ in B's feed.
@@ -2929,7 +2930,7 @@ the removal.
 
 \item{\textbf{test-social-4: Kinds of update that can be shared}\\}
 
-Requirements: FR65, FR68
+Requirements: FR40, FR41
 
 Control: Automatic and Manual
 
@@ -2951,9 +2952,9 @@ check. None of them contains A's age, height or weight, or any time of day.
 The four other requests are refused and add nothing to B's feed. The share
 screen offers only the four kinds of update.
 
-Test Case Derivation: The fit criterion of FR65 is that the user can share one
+Test Case Derivation: The fit criterion of FR40 is that the user can share one
 update of each kind in SRS Table 6.5 and nothing else, so the test shares
-each kind and tries four things outside the table. FR68 (Hazard Analysis,
+each kind and tries four things outside the table. FR41 (Hazard Analysis,
 SEC-35) excludes body measurements and individual activity records, which the
 weight and the 4,200-step record test. The Hazard Analysis also excludes the
 exact time of an activity (SEC-14), which is why no time of day may appear.
@@ -2964,7 +2965,7 @@ reads B's feed as B. The tester then records the options on the share screen.
 
 \item{\textbf{test-social-5: Choosing who sees an update}\\}
 
-Requirements: FR66
+Requirements: FR40
 
 Control: Automatic
 
@@ -2976,7 +2977,7 @@ then requests $U_1$ by its identifier.
 Output: B's feed contains $U_1$ and $U_2$. C's feed contains $U_2$ only. D's
 feed contains neither. C's request for $U_1$ is refused.
 
-Test Case Derivation: The fit criterion of FR66 is that an update shared with
+Test Case Derivation: The fit criterion of FR40 is that an update shared with
 selected friends appears in their feeds and no other friend's. D is a friend
 who was never selected, which checks that sharing with some friends does not
 share with all. C's direct request checks that an unselected friend cannot
@@ -2987,7 +2988,7 @@ feed as its owner, and sends C's request as C.
 
 \item{\textbf{test-social-6: Preview before sharing}\\}
 
-Requirements: FR67
+Requirements: FR40
 
 Control: Manual
 
@@ -3003,7 +3004,7 @@ Output: A preview is shown before every update is shared. Each update in B's
 feed shows the same values and text as its preview. The cancelled update does
 not appear in B's feed.
 
-Test Case Derivation: The fit criterion of FR67 is that for every update the
+Test Case Derivation: The fit criterion of FR40 is that for every update the
 preview matches what the selected friends see, so each of the four kinds is
 checked on B's own device. Cancelling at the preview checks that the preview
 comes before sharing, since an update shared before its preview would already
@@ -3014,7 +3015,7 @@ matching update on B's device and records any difference.
 
 \item{\textbf{test-social-7: Contents and order of the feed}\\}
 
-Requirements: FR69
+Requirements: FR42
 
 Control: Automatic
 
@@ -3027,7 +3028,7 @@ then reads their feed.
 
 Output: B's feed contains exactly $U_2$ followed by $U_1$.
 
-Test Case Derivation: FR69 shows every update shared with the user by a
+Test Case Derivation: FR42 shows every update shared with the user by a
 friend, and no others, newest first. $U_1$ and $U_2$ are shared with B by
 friends, so both appear, with $U_2$ first because it is newer. $U_3$ is from a
 friend but not shared with B, and $U_4$ is from a user who is not B's friend,
@@ -3039,7 +3040,7 @@ time, shares each update as its author, and reads B's feed as B.
 
 \item{\textbf{test-social-8: Deleting a shared update}\\}
 
-Requirements: FR70
+Requirements: FR43
 
 Control: Automatic
 
@@ -3050,7 +3051,7 @@ Input: A deletes $U$. B then requests $U$ by its identifier.
 Output: $U$ is no longer in B's or C's feed, and B's request for $U$ is
 refused.
 
-Test Case Derivation: The fit criterion of FR70 is that a deleted update no
+Test Case Derivation: The fit criterion of FR43 is that a deleted update no
 longer appears in any friend's feed, so both friends it was shared with are
 checked. The direct request checks that the update was removed and not only
 hidden from feeds.
@@ -3060,7 +3061,7 @@ C's feeds, and sends B's request.
 
 \item{\textbf{test-social-9: No rankings between users}\\}
 
-Requirements: FR71
+Requirements: FR44
 
 Control: Manual
 
@@ -3077,11 +3078,11 @@ performance, or shows a user's position relative to others, such as ``1st''
 or ``top''. No list of A's friends is in the order B, D, C or C, D, B. The
 feed lists D's, B's and C's updates in that order.
 
-Test Case Derivation: The fit criterion of FR71 (Hazard Analysis, SAF-11)
+Test Case Derivation: The fit criterion of FR44 (Hazard Analysis, SAF-11)
 covers every screen. The test data is chosen so that an ordering by activity
 or balance can be told apart from every order that is allowed. Sorted by
 activity, A's friends are B, D, C (or C, D, B from lowest), which differs from
-their alphabetical order, B, C, D. The feed must be newest first (FR69), which
+their alphabetical order, B, C, D. The feed must be newest first (FR42), which
 gives D, B, C, so a feed sorted by activity would also stand out. The screens
 come from the app's navigation, as in test-mkt-20.
 
@@ -3094,7 +3095,7 @@ ranking, position or ``top'' label.
 \subsubsection{Reminders and Settings}
 
 These tests cover the reminders and settings requirements in SRS Section 6.6
-(FR72 to FR77). The reminder types are Activity, Milestone, Portfolio,
+(FR45 to FR48). The reminder types are Activity, Milestone, Portfolio,
 Learning, and Social, each sent when the event in the SRS's table of reminder
 types occurs. A user who has not chosen any reminder periods receives
 reminders during \texttt{DEFAULT\_REMINDER\_PERIOD} (9:00 to 20:00 in their
@@ -3112,7 +3113,7 @@ to 12:00 and 12:00 to 15:00, do not both include 12:00.
 
 \item{\textbf{test-remind-1: Choosing reminder periods}\\}
 
-Requirements: FR72
+Requirements: FR45
 
 Control: Manual
 
@@ -3125,9 +3126,9 @@ closes \progname{} completely, and opens it again.
 Output: The reminder settings show both periods, 7:00 to 8:30 and 18:00 to
 19:00.
 
-Test Case Derivation: The fit criterion of FR72 has the user set a period
+Test Case Derivation: The fit criterion of FR45 has the user set a period
 and see it in their settings the next time they open the app, so the app is
-closed completely, not only sent to the background. FR72 allows more than one
+closed completely, not only sent to the background. FR45 allows more than one
 period, so two are set, which checks that saving the second does not replace
 the first. Both periods differ from \texttt{DEFAULT\_REMINDER\_PERIOD}, and the
 first begins before it, so settings that fell back to the default would be
@@ -3139,7 +3140,7 @@ checks the periods shown.
 
 \item{\textbf{test-remind-2: Reminders only in the chosen periods}\\}
 
-Requirements: FR73
+Requirements: FR45
 
 Control: Automatic
 
@@ -3157,7 +3158,7 @@ Output: User 1's Social reminders are delivered at 7:00, 7:00, 8:29, 18:00,
 reminders are delivered at 9:00, 9:00, 19:59, and 9:00 the next day. No
 reminder is delivered outside the user's periods.
 
-Test Case Derivation: The fit criterion of FR73 has one user with chosen
+Test Case Derivation: The fit criterion of FR45 has one user with chosen
 periods and one without, so there are two users, and user 2's reminders
 follow \texttt{DEFAULT\_REMINDER\_PERIOD} (9:00 to 20:00). User 1's first
 period, and user 2's default period, are each tested at both ends, at the
@@ -3166,7 +3167,7 @@ end, so a request at 7:00 or 8:29 is delivered at once, while one at 6:59 or
 8:30 is not. The request at 12:00 is between user 1's two periods, and the one
 at 19:00 is at the end of the second period, so it is delivered the next day.
 An event outside a period is delivered at the start of
-the next period, since FR75 requires each event to produce one reminder within
+the next period, since FR46 requires each event to produce one reminder within
 the user's periods. Social reminders are used for the boundaries because a
 friend request is still relevant whenever its reminder arrives, so the
 expected time depends only on the periods. The other four types each have an
@@ -3182,7 +3183,7 @@ test notification service.
 
 \item{\textbf{test-remind-3: Turning reminder types off}\\}
 
-Requirements: FR74
+Requirements: FR46
 
 Control: Automatic
 
@@ -3195,7 +3196,7 @@ that type is turned off, and at 12:00 the event of every reminder type occurs.
 Output: In each run, the user receives one reminder of each of the four types
 left on, and none of the type turned off.
 
-Test Case Derivation: The fit criterion of FR74 has one type turned off,
+Test Case Derivation: The fit criterion of FR46 has one type turned off,
 which then sends no reminders while the types left on still do. Each type has
 its own switch, so each is turned off in its own run. The event of every type
 occurs in every run, so a switch that turned off the wrong type, or more than
@@ -3207,7 +3208,7 @@ How test will be performed: As in test-remind-2, with one run for each type.
 
 \item{\textbf{test-remind-4: Activity reminders}\\}
 
-Requirements: FR75
+Requirements: FR46
 
 Control: Automatic
 
@@ -3237,7 +3238,7 @@ they have no goal. Each user who gets no reminder differs from one of these
 two in one way: user 2 from user 1 by meeting the goal, user 3 from user 1 by
 the rest day, user 5 from user 4 by recording activity, which keeps a streak
 with no goal (test-act-17), and user 6 from user 4 by having no streak to
-lose. FR75 sends one reminder for each event, so a reminder repeated through
+lose. FR46 sends one reminder for each event, so a reminder repeated through
 the day is also detected.
 
 How test will be performed: A Jest test gives the app each user's goal,
@@ -3246,7 +3247,7 @@ records each Activity notification sent to the test notification service.
 
 \item{\textbf{test-remind-5: Milestone and Portfolio reminders}\\}
 
-Requirements: FR75
+Requirements: FR46
 
 Control: Automatic
 
@@ -3284,7 +3285,7 @@ and records each notification sent to the test notification service.
 
 \item{\textbf{test-remind-6: Learning and Social reminders}\\}
 
-Requirements: FR75
+Requirements: FR46
 
 Control: Automatic
 
@@ -3306,7 +3307,7 @@ is published. An edit does not publish new content, so it gives no reminder,
 which catches a system that reminds every user each time content is
 corrected. A Social reminder is sent when a friend shares an update with the
 user or sends a friend request. Friend requests are tested in test-remind-2,
-so this test uses a shared update. G chooses to share only with F (FR66), so a
+so this test uses a shared update. G chooses to share only with F (FR40), so a
 reminder for G's update would tell the user about an update they cannot see.
 
 How test will be performed: As in test-remind-5.
@@ -3314,7 +3315,7 @@ How test will be performed: As in test-remind-5.
 \item{\textbf{test-remind-7: No health data read after consent is
 withdrawn}\\}
 
-Requirements: FR76
+Requirements: FR47
 
 Control: Automatic
 
@@ -3331,7 +3332,7 @@ Output: The test health platform records reads during the first sync and none
 after the withdrawal. The app sends no activity totals to the backend after
 the withdrawal.
 
-Test Case Derivation: The fit criterion of FR76 requires that no further
+Test Case Derivation: The fit criterion of FR47 requires that no further
 health data be read after the user withdraws consent in the app. Withdrawing
 consent in the app does not remove \progname{}'s permission in the phone's
 settings, and on iOS the app cannot remove it, so the health platform would
@@ -3348,7 +3349,7 @@ reads and requests each one records.
 
 \item{\textbf{test-remind-8: Health permission list}\\}
 
-Requirements: FR77
+Requirements: FR48
 
 Control: Manual
 
@@ -3373,7 +3374,7 @@ Output:
     allowed or not allowed.
 \end{itemize}
 
-Test Case Derivation: FR77's fit criterion has one case for each platform,
+Test Case Derivation: FR48's fit criterion has one case for each platform,
 since Health Connect reports which types an app may read and HealthKit does
 not (SRS Section 6.6), so there is one device for each. The tester allows
 some types and denies one, which is the case where the list can be wrong: a
@@ -3414,13 +3415,13 @@ Initial State:  An account with a static balance and stock holdings.
 Input/Condition: Follow the tests in Section 4.1:
 
 \begin{itemize}
-    \item Rewards (FR13): test-act-1.
-    \item Purchase (FR35): test-mkt-9.
-    \item Sale (FR36): test-mkt-10.
-    \item Portfolio value (FR42): test-mkt-19.
-    \item Each holding's percentage before and after a trade (FR53):
+    \item Rewards (FR9): test-act-1.
+    \item Purchase (FR22): test-mkt-9.
+    \item Sale (FR22): test-mkt-10.
+    \item Portfolio value (FR27): test-mkt-19.
+    \item Each holding's percentage before and after a trade (FR34):
     test-learn-4.
-    \item Balances involving cents when trading at updated prices (FR32):
+    \item Balances involving cents when trading at updated prices (FR20):
     test-mkt-5.
 \end{itemize}
 
@@ -3749,16 +3750,16 @@ at 200\% text size on both phones and participants in Section 6.2 Part E report 
 \hline
 Test Case & SRS Requirements \\
 \hline
-test-acct-1 & FR1, FR4 \\
+test-acct-1 & FR1, FR3 \\
 test-acct-2 & FR2 \\
-test-acct-3 & FR3 \\
-test-acct-4 & FR5 \\
-test-acct-5 & FR6 \\
-test-acct-6 & FR7 \\
-test-acct-7 & FR8 \\
-test-acct-8 & FR9 \\
-test-acct-9 & FR10 \\
-test-acct-10 & FR11 \\
+test-acct-3 & FR1 \\
+test-acct-4 & FR4 \\
+test-acct-5 & FR5 \\
+test-acct-6 & FR6 \\
+test-acct-7 & FR6 \\
+test-acct-8 & FR7 \\
+test-acct-9 & FR8 \\
+test-acct-10 & FR8 \\
 \hline
 \end{tabular}
 \end{center}
@@ -3770,28 +3771,28 @@ test-acct-10 & FR11 \\
 \hline
 Test Case & SRS Requirements \\
 \hline
-test-act-1 & FR12, FR13 \\
-test-act-2 & FR18 \\
-test-act-3 & FR18 \\
-test-act-4 & FR16 \\
-test-act-5 & FR17 \\
-test-act-6 & FR17 \\
-test-act-7 & FR17 \\
-test-act-8 & FR14 \\
-test-act-9 & FR14 \\
-test-act-10 & FR15 \\
-test-act-11 & FR26 \\
-test-act-12 & FR19 \\
-test-act-13 & FR20 \\
-test-act-14 & FR21 \\
-test-act-15 & FR22, FR23 \\
-test-act-16 & FR22 \\
-test-act-17 & FR22 \\
-test-act-18 & FR23 \\
-test-act-19 & FR24 \\
-test-act-20 & FR25 \\
-test-act-21 & FR25 \\
-test-act-22 & FR27 \\
+test-act-1 & FR9 \\
+test-act-2 & FR12 \\
+test-act-3 & FR12 \\
+test-act-4 & FR9 \\
+test-act-5 & FR11 \\
+test-act-6 & FR11 \\
+test-act-7 & FR11 \\
+test-act-8 & FR10 \\
+test-act-9 & FR10 \\
+test-act-10 & FR9 \\
+test-act-11 & FR17 \\
+test-act-12 & FR13 \\
+test-act-13 & FR13 \\
+test-act-14 & FR13 \\
+test-act-15 & FR14 \\
+test-act-16 & FR14 \\
+test-act-17 & FR14 \\
+test-act-18 & FR14 \\
+test-act-19 & FR15 \\
+test-act-20 & FR16 \\
+test-act-21 & FR16 \\
+test-act-22 & FR18 \\
 \hline
 \end{tabular}
 \end{center}
@@ -3803,33 +3804,33 @@ test-act-22 & FR27 \\
 \hline
 Test Case & SRS Requirements \\
 \hline
-test-mkt-1 & FR28 \\
-test-mkt-2 & FR29 \\
-test-mkt-3 & FR30, FR31 \\
-test-mkt-4 & FR30, FR31 \\
-test-mkt-5 & FR32 \\
-test-mkt-6 & FR33 \\
-test-mkt-7 & FR34 \\
-test-mkt-8 & FR34 \\
-test-mkt-9 & FR35 \\
-test-mkt-10 & FR36 \\
-test-mkt-11 & FR37 \\
-test-mkt-12 & FR37 \\
-test-mkt-13 & FR38 \\
-test-mkt-14 & FR39 \\
-test-mkt-15 & FR40 \\
-test-mkt-16 & FR40 \\
-test-mkt-17 & FR40 \\
-test-mkt-18 & FR41 \\
-test-mkt-19 & FR42 \\
-test-mkt-20 & FR43 \\
-test-mkt-21 & FR44 \\
-test-mkt-22 & FR49 \\
-test-mkt-23 & FR45 \\
-test-mkt-24 & FR46 \\
-test-mkt-25 & FR47 \\
-test-mkt-26 & FR48 \\
-test-mkt-27 & FR31 \\
+test-mkt-1 & FR19 \\
+test-mkt-2 & FR19 \\
+test-mkt-3 & FR26 \\
+test-mkt-4 & FR26 \\
+test-mkt-5 & FR20 \\
+test-mkt-6 & FR20 \\
+test-mkt-7 & FR21 \\
+test-mkt-8 & FR21 \\
+test-mkt-9 & FR22 \\
+test-mkt-10 & FR22 \\
+test-mkt-11 & FR23 \\
+test-mkt-12 & FR23 \\
+test-mkt-13 & FR23 \\
+test-mkt-14 & FR24 \\
+test-mkt-15 & FR25 \\
+test-mkt-16 & FR25 \\
+test-mkt-17 & FR25 \\
+test-mkt-18 & FR27 \\
+test-mkt-19 & FR27 \\
+test-mkt-20 & FR28 \\
+test-mkt-21 & FR28 \\
+test-mkt-22 & FR31 \\
+test-mkt-23 & FR29 \\
+test-mkt-24 & FR29 \\
+test-mkt-25 & FR29 \\
+test-mkt-26 & FR30 \\
+test-mkt-27 & FR26 \\
 \hline
 \end{tabular}
 \end{center}
@@ -3841,15 +3842,15 @@ test-mkt-27 & FR31 \\
 \hline
 Test Case & SRS Requirements \\
 \hline
-test-learn-1 & FR50, FR55 \\
-test-learn-2 & FR51 \\
-test-learn-3 & FR52, FR60 \\
-test-learn-4 & FR53 \\
-test-learn-5 & FR54 \\
-test-learn-6 & FR56 \\
-test-learn-7 & FR57 \\
-test-learn-8 & FR58 \\
-test-learn-9 & FR59 \\
+test-learn-1 & FR32, FR36 \\
+test-learn-2 & FR32 \\
+test-learn-3 & FR33 \\
+test-learn-4 & FR34 \\
+test-learn-5 & FR35 \\
+test-learn-6 & FR36 \\
+test-learn-7 & FR37 \\
+test-learn-8 & FR38 \\
+test-learn-9 & FR38 \\
 \hline
 \end{tabular}
 \end{center}
@@ -3861,15 +3862,15 @@ test-learn-9 & FR59 \\
 \hline
 Test Case & SRS Requirements \\
 \hline
-test-social-1 & FR61 \\
-test-social-2 & FR62, FR63 \\
-test-social-3 & FR64 \\
-test-social-4 & FR65, FR68 \\
-test-social-5 & FR66 \\
-test-social-6 & FR67 \\
-test-social-7 & FR69 \\
-test-social-8 & FR70 \\
-test-social-9 & FR71 \\
+test-social-1 & FR39 \\
+test-social-2 & FR39 \\
+test-social-3 & FR39 \\
+test-social-4 & FR40, FR41 \\
+test-social-5 & FR40 \\
+test-social-6 & FR40 \\
+test-social-7 & FR42 \\
+test-social-8 & FR43 \\
+test-social-9 & FR44 \\
 \hline
 \end{tabular}
 \end{center}
@@ -3881,14 +3882,14 @@ test-social-9 & FR71 \\
 \hline
 Test Case & SRS Requirements \\
 \hline
-test-remind-1 & FR72 \\
-test-remind-2 & FR73 \\
-test-remind-3 & FR74 \\
-test-remind-4 & FR75 \\
-test-remind-5 & FR75 \\
-test-remind-6 & FR75 \\
-test-remind-7 & FR76 \\
-test-remind-8 & FR77 \\
+test-remind-1 & FR45 \\
+test-remind-2 & FR45 \\
+test-remind-3 & FR46 \\
+test-remind-4 & FR46 \\
+test-remind-5 & FR46 \\
+test-remind-6 & FR46 \\
+test-remind-7 & FR47 \\
+test-remind-8 & FR48 \\
 \hline
 \end{tabular}
 \end{center}
