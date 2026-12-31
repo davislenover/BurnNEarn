@@ -1836,6 +1836,14 @@ A supported activity type is one listed in \texttt{SUPPORTED\_ACTIVITY\_\allowbr
   {(HA SEC-1) The system shall not count an activity record that is over the plausibility limit for its activity type. Such a record shall not add to the user's currency, activity trends, streak, or milestones, and the system shall show the user that it was not counted.}
   {A test record with more than \texttt{MAX\_DAILY\_STEPS} steps or \texttt{MAX\_DAILY\_PUSHES} wheelchair pushes in one day, or a workout longer than \texttt{MAX\_WORKOUT\_DURATION}, earns no currency, does not appear in the user's activity trends, streak, or milestones, and is shown to the user as not counted.}
   {\srref{SR_EarnFromActivity}, \ucref{UC_EarnCurrency}, G5}
+\freq{FR_LimitDailyCurrency}
+  {(HA SAF-7) The system shall award a user at most \texttt{MAX\_DAILY\_CURRENCY} of virtual currency for the activity recorded in one calendar day.}
+  {A test user whose activity in one calendar day is plausible and would earn more than \texttt{MAX\_DAILY\_CURRENCY} gets exactly \texttt{MAX\_DAILY\_CURRENCY} for that day. Each activity counts toward the calendar day in the user's time zone at the time of the activity.}
+  {\srref{SR_SafeMotivation}, \ucref{UC_EarnCurrency}, G5}
+\freq{FR_SetActivityGoal}
+  {The system shall let the user set or change a daily activity goal for a supported activity type. A change shall apply from the next day. A goal shall be optional, so the user earns currency without one. The system shall not change a goal unless the user confirms the change.}
+  {A test user who changes their goal keeps the old goal for the rest of that day and has the new goal from the next day. A test user with no goal who records activity gets currency for it. A test user who beats their goal on \texttt{GOAL\_REVIEW\_PERIOD} days in a row still has the same goal unless they confirm a change.}
+  {\srref{SR_OwnGoals}, \ucref{UC_GoalsStreaks}, G5, Hazard Analysis SAF-3 and SAF-4}
 \end{itemize}
 
 
