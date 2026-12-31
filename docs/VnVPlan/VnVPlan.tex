@@ -85,6 +85,8 @@ Nov 2, 2026 & Davis Lenover & Removed the template hints and the early unit
 Nov 2, 2026 & Preston Grewal & Added Sections 3, 3.1, 4.2, 4.3, 6.1, and 8 (Q3 \& Q4). \\
 Nov 2, 2026 & Farid Bastoros & Reflection Q1, Q3 and Q4.\\
 Nov 2, 2026 & Davis Lenover & Reflection Q1.\\
+Dec 31, 2026 & Davis Lenover & Added the minimum password length
+  boundary test (ut-acct-1) to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -176,8 +178,7 @@ An identifier is a prefix followed by a number, such as FR12 or test-act-5.
   SC & System constraint in SRS Section 2.5\\
   SEC & Security requirement in the Hazard Analysis\\
   test- & System test, as in test-act-5 (Sections 4.1 and 4.2)\\
-  % Add this row back once Section 5 is written.
-  % ut- & Unit test, as in ut-acct-3 (Section 5.2)\\
+  ut- & Unit test, as in ut-acct-1 (Section 5.2)\\
   A to F, I, L & Usability survey question (Section 6.2): A to F for the parts
     of the questionnaires, L for the experience log, and I for the debrief
     interview\\
@@ -3911,10 +3912,43 @@ test-nfr-accessibility-1 & NFR8 \\
 \end{tabular}
 \end{center}
 
+\clearpage
 \section{Unit Test Description}
 
-The unit tests will be written once the Module Interface Specification (MIS)
-is complete, since they will be organized by the modules it defines.
+\subsection{Unit Testing Scope}
+Each test identifies its module by the number in the Module Interface
+Specification (MIS). The sign-up rules for Users (M8) are planned for
+Revision~0.
+
+\subsection{Tests for Functional Requirements}
+
+% Keep each case together and use the field order from Section 4.1.
+\newcommand{\unitcase}[8]{%
+  \par\noindent\begin{minipage}{\linewidth}
+    \raggedright\small
+    \textbf{\normalsize #1}\par
+    \vspace{2pt}
+    \textbf{Requirements:} #2 \hfill\textbf{Control:} Automatic (#3)\par
+    \textbf{Initial State:} #4\par
+    \textbf{Input:} #5\par
+    \textbf{Output:} #6\par
+    \textbf{Test Case Derivation:} #7\par
+    \textbf{How test will be performed:}\par
+    #8\par
+  \end{minipage}\par\vspace{10pt}
+}
+
+\unitcase
+  {ut-acct-1 (M8) Minimum password length}
+  {SEC-38}
+  {pytest}
+  {All other sign-up fields are valid.}
+  {\texttt{Walk26!} (7 characters), \texttt{Walk26!a} (8 characters).}
+  {Rejected, accepted, respectively.}
+  {Let $m = \texttt{MIN\_PASSWORD\_LENGTH}$. Test $m-1$ and $m$.}
+  {1.~Pass each password to the password-length validation function.\par
+   2.~Assert that the 7-character password is rejected and the 8-character
+   password is accepted.}
 
 \bibliographystyle{plainnat}
 
