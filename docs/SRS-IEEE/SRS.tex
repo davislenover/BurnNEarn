@@ -1794,8 +1794,8 @@ This section lists what \progname{} shall do, grouped by feature area. Each requ
   {A test user who types the email address and password of their account is signed in. A test user who types a wrong password, or an email address that has no account, stays signed out.}
   {\srref{SR_ProtectData}, G2}
 \freq{FR_SignOut}
-  {(HA SEC-17) The system shall let a user who is signed in sign out of the device they are using, or choose ``Sign out of all devices''. Signing out of one device shall end the session on that device only. ``Sign out of all devices'' shall end every session of that account, including the one that made the request. The system shall end the sessions on the server before it reports success. An ended session shall not work again until the user signs in again. Sessions of other accounts shall not change.}
-  {A test account is signed in on two devices. After signing out on one device, requests from that device are rejected, the app on it shows the sign in screen with none of the user's data, and the other device still works. After choosing ``Sign out of all devices'', requests from both devices are rejected before success is reported, even if the second device is in use, and both show the sign in screen. In both cases an ended session cannot be renewed, signing in again with the correct email address and password works, and the sessions of another test account are not affected.}
+  {(HA SEC-17) The system shall let a user who is signed in sign out of the device they are using, or choose ``Sign out of all devices.'' Signing out of one device shall end the session on that device only. ``Sign out of all devices'' shall end every session of that account, including the one that made the request. The system shall end the sessions on the server before it reports success. An ended session shall not work again until the user signs in again. Sessions of other accounts shall not change.}
+  {A test account is signed in on two devices. After signing out on one device, requests from that device are rejected, the app on it shows the sign in screen with none of the user's data, and the other device still works. After choosing ``Sign out of all devices,'' requests from both devices are rejected before success is reported, even if the second device is in use, and both show the sign in screen. In both cases an ended session cannot be renewed, signing in again with the correct email address and password works, and the sessions of another test account are not affected.}
   {\srref{SR_ProtectData}, G3}
 \freq{FR_ResetPassword}
   {(HA SEC-40) The system shall let a user who forgot their password set a new one through a link sent to their account's email address. Setting the new password shall end every session of that account on the server before success is reported. An ended session shall not be renewed, so the user must sign in with the new password. Requesting a link alone shall end no session. Other accounts shall not be affected.}
@@ -1805,6 +1805,14 @@ This section lists what \progname{} shall do, grouped by feature area. Each requ
   {The system shall let the user view and edit their profile, where they may enter their height and weight. Height and weight are optional and are shown on the profile only. No feature shall depend on them.}
   {A test user who changes a profile detail sees the new value the next time they open their profile. A test user who enters a height and weight sees them on their profile. A test user who leaves both empty can still earn currency, trade, learn, and share.}
   {\srref{SR_ControlOwnData}, \srref{SR_AllAbilities}, \srref{SR_ProtectData}, G3, G5}
+\freq{FR_DownloadMyData}
+  {The system shall let the user download a copy of all the personal data that \progname{} holds about them.}
+  {A test user who asks for a copy gets a file with their profile, activity totals, balance, holdings, trades, and shared updates.}
+  {\srref{SR_ControlOwnData}, G3}
+\freq{FR_DeleteAccount}
+  {The system shall let the user delete their account from inside the app. Before it deletes the account, the system shall ask the user to confirm in a message that says the deletion cannot be undone.}
+  {A test user who starts to delete their account sees this message, and the account still exists if they cancel. A test user who confirms can no longer sign in, and none of their data is shown to them or to their friends.}
+  {\srref{SR_ControlOwnData}, \ucref{UC_DeleteAccount}, G3, Hazard Analysis SEC-18}
 \end{itemize}
 
 
