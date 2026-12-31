@@ -89,6 +89,8 @@ Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
   length (ut-acct-1), age confirmation (ut-acct-2), username
   uniqueness (ut-acct-3), password storage and verification (ut-acct-4),
   and password reset links (ut-acct-5) to Section 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added the portfolio value feedback
+  threshold test (ut-learn-1) to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -3919,24 +3921,25 @@ test-nfr-accessibility-1 & NFR8 \\
 
 \subsection{Unit Testing Scope}
 Each test identifies its module by the number in the Module Interface
-Specification (MIS). The sign-up rules for Users (M8) are planned for
-Revision~0.
+Specification (MIS). The sign-up rules for Users (M8) and the Learning
+module (M14) are planned for Revision~0.
 
 \subsection{Tests for Functional Requirements}
 
-% Keep each case together and use the field order from Section 4.1.
-\newcommand{\unitcase}[8]{%
+% The optional first argument explains the feature below the test title.
+\newcommand{\unitcase}[9][]{%
   \par\noindent\begin{minipage}{\linewidth}
     \raggedright\small
-    \textbf{\normalsize #1}\par
+    \textbf{\normalsize #2}\par
+    {\itshape #1\par}
     \vspace{2pt}
-    \textbf{Requirements:} #2 \hfill\textbf{Control:} Automatic (#3)\par
-    \textbf{Initial State:} #4\par
-    \textbf{Input:} #5\par
-    \textbf{Output:} #6\par
-    \textbf{Test Case Derivation:} #7\par
+    \textbf{Requirements:} #3 \hfill\textbf{Control:} Automatic (#4)\par
+    \textbf{Initial State:} #5\par
+    \textbf{Input:} #6\par
+    \textbf{Output:} #7\par
+    \textbf{Test Case Derivation:} #8\par
     \textbf{How test will be performed:}\par
-    #8\par
+    #9\par
   \end{minipage}\par\vspace{10pt}
 }
 
@@ -4026,6 +4029,45 @@ Revision~0.
    3.~Verify that all of A's sessions are terminated while B's remain
    active.\par
    4.~Reuse the consumed token and verify rejection.}
+
+\unitcase
+  [Portfolio feedback explains changes in a user's portfolio value since
+   their last visit and identifies the holdings that contributed most to
+   the change.]
+  {ut-learn-1 (M14) Portfolio value feedback threshold}
+  {FR52}
+  {pytest}
+  {Previous portfolio value $V_0$.}
+  {Current portfolio value $V$ for each trial below.}
+  {Presence or absence of value-change feedback.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrl@{}}
+     \toprule
+     \textbf{Input $V_0$} & \textbf{Input $V$} & \textbf{Change} &
+       \textbf{Expected Output} \\
+     \midrule
+     1,000.00 &   950.00 & $-5\%$     & No feedback \\
+     1,000.00 & 1,050.00 & $+5\%$     & No feedback \\
+     1,000.00 &   949.99 & $-5.001\%$ & Feedback \\
+     1,000.00 & 1,050.01 & $+5.001\%$ & Feedback \\
+         0.00 & 1,000.00 & Undefined  & No feedback \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR52 requires value-change feedback when the portfolio value
+       changes by more than \texttt{FEEDBACK\_THRESHOLD} (5\%).
+     \item Both gains and losses are tested at and immediately beyond
+       the threshold.
+     \item A previous portfolio value of zero produces no feedback,
+       preventing division by zero.
+   \end{itemize}
+   \[
+     \mathrm{Feedback} \iff V_0 > 0 \land |V - V_0| > 0.05 V_0
+   \]}
+  {1.~Set the previous and current portfolio values for each test case.\par
+   2.~Call the \texttt{portfolio\_feedback} function.\par
+   3.~Assert that value-change feedback is returned exactly when expected.}
 
 \bibliographystyle{plainnat}
 
