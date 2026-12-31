@@ -1828,6 +1828,14 @@ A supported activity type is one listed in \texttt{SUPPORTED\_ACTIVITY\_\allowbr
   {The system shall award virtual currency for the recorded activity of every type in \texttt{SUPPORTED\_ACTIVITY\_\allowbreak TYPES}. The user shall not need to do anything in \progname{} while the activity is in progress. A day with no activity data from the health platform shall count as a day with zero activity.}
   {A tester records activity of each type in \texttt{SUPPORTED\_ACTIVITY\_\allowbreak TYPES} in the health platform, and each one earns currency. For a test user whose activity in one calendar day is plausible and would earn at most \texttt{MAX\_DAILY\_CURRENCY}, the balance goes up by the daily reward $R_d$ defined in Section~\ref{SecFormal}. A test user who records a workout without opening \progname{} gets the same currency as one who opens the app during the workout. A day with no activity data shows zero activity and earns no currency.}
   {\srref{SR_AllAbilities}, \srref{SR_EarnFromActivity}, \ucref{UC_EarnCurrency}, \ucref{UC_RecordActivity}, G5, Hazard Analysis SAF-13 and SEC-21}
+\freq{FR_ShowHealthNotice}
+  {(HA SAF-12) Before the system asks for consent to read the user's health data for the first time, it shall show a notice saying that \progname{} does not give medical advice and that users should talk to a health professional before starting a new exercise program. The system shall not read health data or award currency until the user acknowledges the notice.}
+  {A new test user sees the notice before they are asked for consent to read their health data. Until they acknowledge it, no health data is read and they earn no currency, even if a daily total reaches the server for them.}
+  {\srref{SR_SafeMotivation}, \ucref{UC_EarnCurrency}, G5}
+\freq{FR_RejectImplausibleActivity}
+  {(HA SEC-1) The system shall not count an activity record that is over the plausibility limit for its activity type. Such a record shall not add to the user's currency, activity trends, streak, or milestones, and the system shall show the user that it was not counted.}
+  {A test record with more than \texttt{MAX\_DAILY\_STEPS} steps or \texttt{MAX\_DAILY\_PUSHES} wheelchair pushes in one day, or a workout longer than \texttt{MAX\_WORKOUT\_DURATION}, earns no currency, does not appear in the user's activity trends, streak, or milestones, and is shown to the user as not counted.}
+  {\srref{SR_EarnFromActivity}, \ucref{UC_EarnCurrency}, G5}
 \end{itemize}
 
 
