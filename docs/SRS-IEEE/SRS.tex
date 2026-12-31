@@ -2895,6 +2895,24 @@ session only in the operating system's secure storage.
 
   \textit{Traces to:} G2, \srref{SR_Accessible}.
 
+\item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_ColourContrast}:]
+  \textbf{Colour Contrast}
+
+  Text in \progname{} shall have a contrast ratio against its background of at least \texttt{MIN\_TEXT\_CONTRAST}, as set by WCAG~2.2~\citep{WCAG22}.
+
+  \textit{Fit criterion:} A tester measures the text on every screen used for \texttt{CORE\_TASKS} with a contrast checker. Every measurement is at least \texttt{MIN\_TEXT\_CONTRAST}.
+
+  \textit{Traces to:} G2, \srref{SR_Accessible}, \rref{FR_LabelSimulatedValuesAndGainLoss}.
+
+\item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_TouchTargetSize}:]
+  \textbf{Touch Target Size}
+
+  Every control that the user taps shall be at least \texttt{MIN\_TOUCH\_TARGET} in size.
+
+  \textit{Fit criterion:} A tester measures every control on the screens used for \texttt{CORE\_TASKS} with Accessibility Inspector on iOS and Accessibility Scanner on Android. None is smaller than \texttt{MIN\_TOUCH\_TARGET}.
+
+  \textit{Traces to:} G2, \srref{SR_Accessible}.
+
 \end{itemize}
 
 
@@ -3282,6 +3300,8 @@ document and in the Hazard Analysis (HA).
 \texttt{CORE\_TASKS} & Read the steps for the day, check the currency earned, buy one share, and view the portfolio & \nfrref{NFR_Usability}, \nfrref{NFR_TaskCompletionTime}\\
 \texttt{MAX\_TASK\_TIME} & 3 minutes & \nfrref{NFR_TaskCompletionTime}\\
 \texttt{MIN\_SUS\_SCORE} & 68 & \nfrref{NFR_UserSatisfaction}\\
+\texttt{MIN\_TEXT\_CONTRAST} & 4.5 to 1, or 3 to 1 for large text & \nfrref{NFR_ColourContrast}\\
+\texttt{MIN\_TOUCH\_TARGET} & 44 by 44 points on iOS and 48 by 48 density independent pixels on Android & \nfrref{NFR_TouchTargetSize}\\
 \texttt{MAX\_CHANGE\_EFFORT} & 25\% & \nfrref{NFR_Maintainability}\\
 \texttt{MAX\_RESPONSE\_TIME} & 3 seconds & \nfrref{NFR_Performance}\\
 \texttt{MIN\_RESPONSE\_RATE} & 95\% & \nfrref{NFR_Performance}\\
