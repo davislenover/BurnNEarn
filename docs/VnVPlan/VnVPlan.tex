@@ -85,15 +85,15 @@ Nov 2, 2026 & Davis Lenover & Removed the template hints and the early unit
 Nov 2, 2026 & Preston Grewal & Added Sections 3, 3.1, 4.2, 4.3, 6.1, and 8 (Q3 \& Q4). \\
 Nov 2, 2026 & Farid Bastoros & Reflection Q1, Q3 and Q4.\\
 Nov 2, 2026 & Davis Lenover & Reflection Q1.\\
-Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
-  length (ut-acct-1), age confirmation (ut-acct-2), username
-  uniqueness (ut-acct-3), password storage and verification (ut-acct-4),
-  and password reset links (ut-acct-5) to Section 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for sign-up and
+  password handling (ut-acct-1 through ut-acct-5) (\#358).\\
 Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for portfolio
   feedback (ut-learn-1 to 4), knowledge check grading (ut-learn-5)
   and the passing threshold (ut-learn-6) (\#358).\\
 Dec 31, 2026 & Davis Lenover & Clarified function names in 5.1. Added
   ut-social-1 through ut-social-4 in 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added the daily step reward test
+  \mbox{(ut-act-1)} to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4446,6 +4446,55 @@ outputs specified in each test.
    3.~Call \texttt{feed} for each permutation.\par
    4.~Verify that the returned sequence matches \texttt{[C, B, A]}
    without missing or duplicate updates.}
+
+\unitcase
+  [\progname{} converts recorded steps into virtual currency, subject to
+   a daily earning cap and a maximum plausible step count.]
+  {ut-act-1 (M11) Daily step reward calculation}
+  {FR13, FR17, FR18}
+  {pytest}
+  {One eligible calendar day with no other recorded activity.}
+  {Daily step counts listed below.}
+  {Daily reward in credits for each step count.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrl@{}}
+     \toprule
+     \textbf{Steps} & \textbf{Expected credits} & \textbf{Boundary tested} \\
+     \midrule
+           0 &   0 & Minimum input \\
+          99 &   0 & Below earning threshold \\
+         100 &   1 & First credit \\
+      29,999 & 299 & Below daily cap \\
+      30,000 & 300 & Daily cap reached \\
+      30,099 & 300 & Incomplete additional credit \\
+      30,100 & 300 & Daily cap enforced \\
+     150,000 & 300 & Maximum plausible steps \\
+     150,001 &   0 & Plausibility limit exceeded \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR13 awards one credit per 100 completed steps.
+     \item FR17 excludes activity exceeding \texttt{MAX\_DAILY\_STEPS}
+       (150,000).
+     \item FR18 limits daily earnings to \texttt{MAX\_DAILY\_CURRENCY}
+       (300).
+     \item Boundary values verify integer rounding, reward capping and
+       rejection of implausible activity.
+   \end{itemize}
+   Let $s$ be the daily step count and $R(s)$ be the resulting currency
+   reward.
+   \[
+     R(s) = \left\{
+     \begin{array}{ll}
+       0 & s > 150{,}000 \\[4pt]
+       \displaystyle\min\left(300,\left\lfloor\frac{s}{100}\right\rfloor\right)
+         & 0 \leq s \leq 150{,}000
+     \end{array}\right.
+   \]}
+  {1.~Pass each step count independently to \texttt{daily\_reward}.\par
+   2.~Verify that the returned reward matches the expected value.\par
+   3.~Verify that each reward is returned as a \texttt{Decimal}.}
 
 \bibliographystyle{plainnat}
 
