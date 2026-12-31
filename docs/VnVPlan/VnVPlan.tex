@@ -85,15 +85,13 @@ Nov 2, 2026 & Davis Lenover & Removed the template hints and the early unit
 Nov 2, 2026 & Preston Grewal & Added Sections 3, 3.1, 4.2, 4.3, 6.1, and 8 (Q3 \& Q4). \\
 Nov 2, 2026 & Farid Bastoros & Reflection Q1, Q3 and Q4.\\
 Nov 2, 2026 & Davis Lenover & Reflection Q1.\\
-Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
-  length (ut-acct-1), age confirmation (ut-acct-2), username
-  uniqueness (ut-acct-3), password storage and verification (ut-acct-4),
-  and password reset links (ut-acct-5) to Section 5.2 (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for portfolio
-  feedback (ut-learn-1 to 4), knowledge check grading (ut-learn-5)
-  and the passing threshold (ut-learn-6) (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added the shared update visibility test
-  (ut-social-1) to Section 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Clarified function references in 5.1.
+  Added Section 5.2 tests for accounts (ut-acct-1 to 5), learning
+  (ut-learn-1 to 6), social updates and friend requests (ut-social-1 to 4),
+  activity rewards and sync dates (ut-act-1 to 3), market prices and
+  share quantities (ut-mkt-1 to 3), reminders (ut-remind-1) and step
+  sync responses (ut-api-1). Added the currency precision and serialization
+  test (ut-money-1) in 5.3 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -197,7 +195,8 @@ An identifier is a prefix followed by a number, such as FR12 or test-act-5.
 \noindent The middle part of a test identifier names its area: \texttt{acct}
 (Accounts and Profile), \texttt{act} (Activity and Rewards), \texttt{mkt}
 (Simulated Market and Portfolio), \texttt{learn} (Learning and Feedback),
-\texttt{social} (Social Feed), \texttt{remind} (Reminders and Settings), and
+\texttt{social} (Social Feed), \texttt{remind} (Reminders and Settings),
+\texttt{api} (API Service), \texttt{money} (Currency Representation), and
 \texttt{nfr} (Non-functional Requirements, Section 4.2). In an \texttt{nfr}
 identifier, the next part names the quality tested, as in test-nfr-accuracy-1.
 
@@ -3925,7 +3924,13 @@ test-nfr-accessibility-1 & NFR8 \\
 \subsection{Unit Testing Scope}
 Each test identifies its module by the number in the Module Interface
 Specification (MIS). The sign-up rules for Users (M8) and the Learning
-(M14) and Social (M15) modules are planned for Revision~0.
+(M14), Social (M15) and Reminder Service (M21) modules are planned for
+Revision~0.
+
+\medskip\noindent
+\textbf{Function names and signatures may change during implementation.}
+Use the module's current interface to verify the behaviour and expected
+outputs specified in each test.
 
 \subsection{Tests for Functional Requirements}
 
@@ -4326,6 +4331,515 @@ Specification (MIS). The sign-up rules for Users (M8) and the Learning
    2.~Share an update with either C alone or both B and C.\par
    3.~Call \texttt{feed} for B before and after removing B as a friend.\par
    4.~Verify that the update's visibility matches the expected outputs.}
+
+\unitcase
+  [Users become friends only after the recipient accepts a pending
+   friend request.]
+  {ut-social-2 (M15) Friend request handling}
+  {FR62, FR63, SEC-36}
+  {pytest}
+  {User A has sent a pending friend request to user B. Neither user
+   is friends with the other.}
+  {The user and response shown in each row.}
+  {The result, pending request status and friendship status after
+   each case.\par\smallskip
+   \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+     \toprule
+     \textbf{Input} & \textbf{Expected result} &
+       \textbf{Request pending} & \textbf{Friends} \\
+     \midrule
+     B accepts & Success & No & Yes \\
+     B declines & Success & No & No \\
+     A attempts to accept & \texttt{NoResultFound} & Yes & No \\
+     B accepts after declining & \texttt{NoResultFound} & No & No \\
+     \bottomrule
+   \end{tabularx}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR62 and SEC-36 require acceptance by the recipient before a
+       friendship is established.
+     \item FR63 requires declined requests to be removed without
+       establishing a friendship.
+     \item Attempting acceptance by the sender tests authorization.
+     \item Attempting acceptance after rejection tests whether previously
+       resolved requests can be reused.
+   \end{itemize}}
+  {1.~Initialize a pending friend request from A to B independently for
+   each case.\par
+   2.~Call \texttt{answer\_request} with the specified user and response.\par
+   3.~Verify the expected result or exception.\par
+   4.~Verify the resulting friendship status and pending request records.}
+
+\unitcase
+  [\progname{} restricts shared updates to approved activity and learning
+   achievements to protect users' personal information.]
+  {ut-social-3 (M15) Shareable update content}
+  {FR65, FR68, SEC-14, SEC-35}
+  {pytest}
+  {A test account containing activity records, fitness milestones,
+   learning achievements, profile information and portfolio data.}
+  {The account data listed below.}
+  {Only the four shareable items appear in the list of available
+   updates. Previews contain no excluded information.\par\smallskip
+   \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl@{}}
+     \toprule
+     \textbf{Input} & \textbf{Expected Output} \\
+     \midrule
+     Daily total of 8,000 steps & Shareable \\
+     Current 12-day streak & Shareable \\
+     Achieved 7-day streak milestone & Shareable \\
+     Passed diversification knowledge check & Shareable \\
+     Currency balance of 450 & Excluded \\
+     Portfolio value of 1,000 & Excluded \\
+     Individual record of 4,200 steps & Excluded \\
+     Age, height and weight & Excluded \\
+     Location, route and exact activity time & Excluded \\
+     \bottomrule
+   \end{tabularx}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR65 restricts shared updates to the four supported update types.
+     \item FR68 and SEC-35 prohibit sharing body measurements and
+       individual activity records.
+     \item SEC-14 prohibits sharing location, route and exact activity times.
+     \item Both permitted and restricted inputs verify that private
+       information is excluded.
+   \end{itemize}}
+  {1.~Initialize the test account with the specified data.\par
+   2.~Call \texttt{shareable} and verify that exactly the four permitted
+   updates are returned.\par
+   3.~Call \texttt{preview} for each permitted update.\par
+   4.~Verify that no preview contains restricted information.}
+
+\unitcase
+  [The social feed displays updates shared by friends in reverse
+   chronological order, with the most recently shared update appearing
+   first.]
+  {ut-social-4 (M15) Social feed ordering}
+  {FR69}
+  {pytest}
+  {Three updates visible to the same user, shared on the same date and
+   in the same time zone.}
+  {Updates A, B and C shared at 10:00, 10:05 and 10:10, respectively,
+   supplied in all six possible orders.}
+  {\texttt{[C, B, A]} for every input order, with each update appearing
+   exactly once.}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR69 requires updates to be displayed in descending order of
+       their sharing timestamps.
+     \item Three distinct timestamps establish an unambiguous expected
+       ordering.
+     \item Testing all $3! = 6$ permutations verifies that the result is
+       independent of the initial ordering.
+   \end{itemize}
+   Let $t_i$ represent the sharing timestamp of update $i$.
+   \[
+     t_C > t_B > t_A \Longrightarrow [C, B, A]
+   \]}
+  {1.~Initialize three updates with the specified timestamps.\par
+   2.~Configure the mock data store to return each of the six possible
+   permutations.\par
+   3.~Call \texttt{feed} for each permutation.\par
+   4.~Verify that the returned sequence matches \texttt{[C, B, A]}
+   without missing or duplicate updates.}
+
+\unitcase
+  [\progname{} converts recorded steps into virtual currency, subject to
+   a daily earning cap and a maximum plausible step count.]
+  {ut-act-1 (M11) Daily step reward calculation}
+  {FR13, FR17, FR18}
+  {pytest}
+  {One eligible calendar day with no other recorded activity.}
+  {Daily step counts listed below.}
+  {Daily reward in credits for each step count.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrl@{}}
+     \toprule
+     \textbf{Steps} & \textbf{Expected credits} & \textbf{Boundary tested} \\
+     \midrule
+           0 &   0 & Minimum input \\
+          99 &   0 & Below earning threshold \\
+         100 &   1 & First credit \\
+      29,999 & 299 & Below daily cap \\
+      30,000 & 300 & Daily cap reached \\
+      30,099 & 300 & Incomplete additional credit \\
+      30,100 & 300 & Daily cap enforced \\
+     150,000 & 300 & Maximum plausible steps \\
+     150,001 &   0 & Plausibility limit exceeded \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR13 awards one credit per 100 completed steps.
+     \item FR17 excludes activity exceeding \texttt{MAX\_DAILY\_STEPS}
+       (150,000).
+     \item FR18 limits daily earnings to \texttt{MAX\_DAILY\_CURRENCY}
+       (300).
+     \item Boundary values verify integer rounding, reward capping and
+       rejection of implausible activity.
+   \end{itemize}
+   Let $s$ be the daily step count and $R(s)$ be the resulting currency
+   reward.
+   \[
+     R(s) = \left\{
+     \begin{array}{ll}
+       0 & s > 150{,}000 \\[4pt]
+       \displaystyle\min\left(300,\left\lfloor\frac{s}{100}\right\rfloor\right)
+         & 0 \leq s \leq 150{,}000
+     \end{array}\right.
+   \]}
+  {1.~Pass each step count independently to \texttt{daily\_reward}.\par
+   2.~Verify that the returned reward matches the expected value.\par
+   3.~Verify that each reward is returned as a \texttt{Decimal}.}
+
+\unitcase
+  [When activity data is synchronized multiple times throughout the day,
+   \progname{} awards only the additional currency earned since the
+   previous synchronization.]
+  {ut-act-2 (M11) Preventing duplicate activity rewards}
+  {SEC-19, SEC-20}
+  {pytest}
+  {A single user with an eligible activity record for a given calendar day.}
+  {Current reward and amount previously awarded for that day, in credits.}
+  {Additional credits owed for each scenario.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrl@{}}
+     \toprule
+     \textbf{Reward} & \textbf{Already paid} & \textbf{Expected credit} &
+       \textbf{Scenario} \\
+     \midrule
+     84 & 0    & 84  & First synchronization \\
+     85 & 84   & 1   & Additional activity \\
+     85 & 85   & 0   & Duplicate synchronization \\
+     80 & 85   & 0   & Decreased activity total \\
+     0  & 85   & 0   & Activity total reset \\
+     85 & 84.5 & 0.5 & Fractional credit \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item SEC-19 requires each activity record to be rewarded at most once.
+     \item SEC-20 requires previously unrewarded eligible activity to
+       receive credit.
+     \item A decreased activity total must not deduct previously awarded
+       currency, as specified by M11.
+     \item Fractional values verify decimal precision.
+   \end{itemize}
+   Let $R$ be the recalculated daily reward, $P$ be the currency previously
+   awarded for that day, and $C$ be the additional currency owed.
+   \[
+     C = \max(R-P,0)
+   \]}
+  {1.~Pass each reward and previously awarded amount to \texttt{top\_up}
+   as \texttt{Decimal} values.\par
+   2.~Verify that the returned amount matches the expected additional
+   credits.\par
+   3.~Assert that no returned amount is negative.}
+
+\unitcase
+  [\progname{} synchronizes activity records from the current day and the
+   preceding six calendar days to account for activity recorded or
+   synchronized late.]
+  {ut-act-3 (M11) Activity synchronization window}
+  {SEC-20}
+  {pytest}
+  {\texttt{SYNC\_LOOKBACK\_PERIOD} is set to seven days.}
+  {Current date = January 3, 2027.}
+  {December 28, 2026 through January 3, 2027, inclusive.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcl@{}}
+     \toprule
+     \textbf{Date} & \textbf{Expected inclusion} & \textbf{Boundary tested} \\
+     \midrule
+     December 27, 2026 & Excluded & Outside lookback period \\
+     December 28, 2026 & Included & Earliest eligible date \\
+     December 31, 2026 & Included & End of previous year \\
+     January 1, 2027   & Included & Start of current year \\
+     January 3, 2027   & Included & Current date \\
+     January 4, 2027   & Excluded & Future date \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item SEC-20 requires synchronization of activity records within the
+       configured lookback period.
+     \item Selecting January 3 tests date calculations across both month
+       and year boundaries.
+     \item Dates immediately outside the window verify that exactly seven
+       calendar days are included.
+   \end{itemize}
+   Let $d$ be the current date, $L$ be the lookback period in days, and
+   $D$ be the set of eligible dates.
+   \[
+     D = \{d-i \mid i \in \{0,1,\ldots,L-1\}\}
+   \]}
+  {1.~Pass January 3, 2027 to \texttt{allowed\_dates}.\par
+   2.~Compare the returned set against the seven expected calendar dates.\par
+   3.~Verify that neither December 27, 2026 nor January 4, 2027 is included.}
+
+\unitcase
+  [\progname{} marks outdated asset prices as delayed while the market is
+   open. If the provider's API rate limit forces \progname{} to request
+   prices less often, this marker warns users when the last available
+   quote becomes too old.]
+  {ut-mkt-1 (M10) Delayed market price detection}
+  {FR33, SEC-2}
+  {pytest}
+  {November 9, 2026, using New York time and regular market hours.
+   Assume each quote is received when the provider issues it.}
+  {Current time and quote time for each case below.}
+  {Expected value of the \texttt{delayed} flag.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+     \toprule
+     \textbf{Current time} & \textbf{Quote time} & \textbf{Quote age} &
+       \textbf{Market} & \textbf{Delayed} \\
+     \midrule
+     10:00:00 & 09:45:01 & 899 s & Open   & False \\
+     10:00:00 & 09:45:00 & 900 s & Open   & False \\
+     10:00:00 & 09:44:59 & 901 s & Open   & True  \\
+     16:00:00 & 15:44:59 & 901 s & Closed & False \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR33 requires prices older than \texttt{QUOTE\_STALENESS\_LIMIT}
+       (15 minutes) to be marked as delayed while the market is open.
+     \item Quote ages immediately below, at and above 900 seconds test
+       the strict inequality.
+     \item An outdated quote during closed market hours verifies that
+       market status affects the result.
+   \end{itemize}
+   \begin{tabularx}{\linewidth}{@{}lX@{}}
+     $t_c$ & Current timestamp. \\
+     $t_q$ & Quote timestamp. \\
+     $L$ & Quote staleness limit in seconds. \\
+     $M$ & True when the market is open, false otherwise. \\
+   \end{tabularx}
+   \[
+     \mathrm{Delayed} = M \land (t_c-t_q > L)
+   \]}
+  {1.~Set the current timestamp and quote timestamp for each case.\par
+   2.~Call \texttt{is\_delayed} with both timestamps.\par
+   3.~Verify that the returned Boolean matches the expected output.}
+
+\unitcase
+  [\progname{} requires users to purchase positive whole quantities of
+   shares. Invalid quantities are rejected before trade execution.]
+  {ut-mkt-2 (M12) Whole-share quantity validation}
+  {FR35, MIS M12}
+  {pytest}
+  {A valid purchase request for AAPL at 101.50 per share, with a unique
+   request identifier.}
+  {The quantity in each row below. All other request fields remain fixed.}
+  {Acceptance or rejection of the purchase request during validation.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccl@{}}
+     \toprule
+     \textbf{Quantity} & \textbf{Expected Output} & \textbf{Scenario} \\
+     \midrule
+     \texttt{1}    & Accepted & Minimum valid quantity \\
+     \texttt{0}    & Rejected & Zero quantity \\
+     \texttt{-1}   & Rejected & Negative quantity \\
+     \texttt{1.5}  & Rejected & Fractional shares \\
+     \texttt{"1"}  & Rejected & String representation \\
+     \texttt{1.0}  & Rejected & Floating-point representation \\
+     \texttt{True} & Rejected & Boolean representation \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR35 requires purchases to consist of whole shares.
+     \item SRS Section~6.7 requires the purchase quantity to be a positive
+       integer.
+     \item The trade request schema enforces strict integer validation to
+       prevent implicit type conversion.
+   \end{itemize}
+   Let $q$ represent the requested share quantity.
+   \[
+     \mathrm{Valid}(q) \iff \mathrm{type}(q) = \mathrm{int} \land q \geq 1
+   \]}
+  {1.~Initialize a valid purchase request.\par
+   2.~Substitute each quantity independently, keeping all other fields
+   unchanged.\par
+   3.~Pass each request to \texttt{TradeRequest.model\_validate}.\par
+   4.~Verify that valid quantities are accepted and invalid quantities
+   raise a \texttt{ValidationError} for the quantity field.}
+
+\unitcase
+  [\progname{} validates prices received from a market data provider
+   (e.g., Finnhub) before using them to calculate portfolio values or
+   execute simulated trades.]
+  {ut-mkt-3 (M3) Market provider price validation}
+  {FR32, MIS M3}
+  {pytest}
+  {A mock market data provider returning a successful response for AAPL
+   with a valid quote timestamp.}
+  {The price returned by the provider for each case below.}
+  {Rejection of the price or a valid quote.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rll@{}}
+     \toprule
+     \textbf{Price} & \textbf{Expected Output} & \textbf{Scenario} \\
+     \midrule
+     $-1.00$ & Rejected            & Negative price \\
+      $0.00$ & Rejected            & Zero price \\
+      $1.50$ & Valid quote of 1.50 & Positive price \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR32 requires asset prices to reflect market provider data.
+     \item Non-positive prices are invalid and must be rejected.
+     \item Negative, zero and positive prices test both sides of the
+       validity boundary.
+     \item Keeping the timestamp and response status fixed isolates
+       price validation.
+   \end{itemize}
+   Let $p$ represent the finite price returned by the market data provider.
+   \[
+     \mathrm{ValidPrice}(p) \iff p > 0
+   \]}
+  {1.~Configure the mock market data provider to return each specified
+   price.\par
+   2.~Call \texttt{get\_quote} for AAPL.\par
+   3.~Verify that non-positive prices are rejected according to the
+   provider interface specification.\par
+   4.~Verify that the positive price returns a quote containing the
+   correct symbol, price and timestamp.}
+
+\unitcase
+  [\progname{} schedules reminders within the user's preferred notification
+   periods. When no custom periods are specified, reminders are restricted
+   to the default period of 09:00 to 20:00 local time.]
+  {ut-remind-1 (M21) Default reminder scheduling window}
+  {FR73, FR75, SAF-6}
+  {Jest}
+  {Social reminders enabled, notification permission granted and no
+   custom reminder periods configured.}
+  {Local time when the app processes each new friend request.}
+  {One reminder scheduled at the expected time for each case.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cll@{}}
+     \toprule
+     \textbf{Processing time} & \textbf{Scheduled time} & \textbf{Boundary tested} \\
+     \midrule
+     08:59 & 09:00                   & Before opening \\
+     09:00 & 09:00                   & Opening boundary \\
+     19:59 & 19:59                   & Before closing \\
+     20:00 & 09:00 the following day & Closing boundary \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR73 and SAF-6 restrict reminders to permitted notification periods.
+     \item FR75 requires each eligible event to produce a reminder.
+     \item Testing both boundaries verifies that the opening time is
+       inclusive and the closing time is exclusive.
+     \item Events outside the permitted period are scheduled for the next
+       available opening.
+   \end{itemize}
+   Let $t$ represent the local event processing time and $S(t)$ represent
+   the scheduled reminder time.
+   \[
+     S(t) = \left\{
+     \begin{array}{ll}
+       09{:}00 & t < 09{:}00 \\
+       t & 09{:}00 \leq t < 20{:}00 \\
+       09{:}00\ \mathrm{next\ day} & t \geq 20{:}00
+     \end{array}\right.
+   \]}
+  {1.~Set the mock device clock to each specified time.\par
+   2.~Generate a new friend request with a unique event identifier.\par
+   3.~Call \texttt{handleEvents} with the generated event.\par
+   4.~Verify that exactly one reminder is scheduled at the expected time
+   using the mock notification service.}
+
+\unitcase
+  [The frontend validates responses received from the backend to prevent
+   incorrectly formatted currency values from being displayed to users.]
+  {ut-api-1 (M24) Step synchronization response validation}
+  {MIS M23--M24, NFR1, SEC-30}
+  {Jest}
+  {A mock backend returning an otherwise valid HTTP 200 response for
+   8,421 synchronized steps.}
+  {The \texttt{cash\_balance} field in each response below.}
+  {Acceptance or rejection of the step synchronization response.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcl@{}}
+     \toprule
+     \textbf{Cash balance} & \textbf{Expected Output} & \textbf{Scenario} \\
+     \midrule
+     \texttt{"84.0000"}  & Accepted & Valid currency format \\
+     \texttt{84}         & Rejected & Numeric representation \\
+     \texttt{"84.00"}    & Rejected & Insufficient decimal places \\
+     \texttt{"84.00000"} & Rejected & Excessive decimal places \\
+     \texttt{"-84.0000"} & Rejected & Negative balance \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item M23 specifies that currency values are transmitted as strings
+       with exactly four decimal places.
+     \item M24 requires the frontend to validate the response before
+       accepting it.
+     \item NFR1 and SEC-30 require accurate currency representation.
+     \item Varying only \texttt{cash\_balance} isolates currency format
+       validation.
+   \end{itemize}}
+  {1.~Configure the mock backend to return each specified balance.\par
+   2.~Call \texttt{sendTodaysSteps} with 8,421 steps.\par
+   3.~Verify that the correctly formatted response is returned unchanged.\par
+   4.~Verify that each invalid response raises an error indicating an
+   invalid step synchronization response.}
+
+\clearpage
+\subsection{Tests for Nonfunctional Requirements}
+
+\unitcase
+  [\progname{} uses the \texttt{Decimal} data type for currency
+   calculations and transmits currency values as strings with four
+   decimal places to maintain consistent precision.]
+  {ut-money-1 (M23) Currency precision and serialization}
+  {MIS M23, NFR1, SEC-30}
+  {pytest}
+  {A backend data model containing a single \texttt{Money} field.}
+  {Each currency amount in the table below.}
+  {The serialized JSON value for each accepted input or a validation
+   error for excessive precision.\par\smallskip
+   \begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+     \toprule
+     \textbf{Input} & \textbf{Expected JSON output} & \textbf{Scenario} \\
+     \midrule
+     \texttt{412.0000} & \texttt{"412.0000"} & Standard currency value \\
+     \texttt{84} & \texttt{"84.0000"} & Decimal padding \\
+     \texttt{-0} & \texttt{"0.0000"} & Negative zero normalization \\
+     \texttt{-12.3456} & \texttt{"-12.3456"} & Negative currency value \\
+     \texttt{1.23450} & \texttt{"1.2345"} & Redundant trailing zero \\
+     \texttt{1.23456} & \texttt{ValidationError} & Excessive precision \\
+     \bottomrule
+   \end{tabularx}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item M23 requires currency values to be represented internally as
+       \texttt{Decimal} values and serialized as strings with exactly
+       four decimal places.
+     \item NFR1 and SEC-30 require accurate currency calculations.
+     \item Values requiring rounding beyond four decimal places are
+       rejected to prevent unintended precision loss.
+     \item Negative zero and trailing zeros verify consistent formatting.
+   \end{itemize}}
+  {1.~Initialize the \texttt{Money} field with each input independently.\par
+   2.~Verify that accepted values retain their original numerical value
+   and \texttt{Decimal} type.\par
+   3.~Serialize each accepted value using \texttt{model\_dump(mode="json")}.\par
+   4.~Compare the serialized output against the expected string.\par
+   5.~Verify that excessive precision raises a \texttt{ValidationError}.}
 
 \bibliographystyle{plainnat}
 
