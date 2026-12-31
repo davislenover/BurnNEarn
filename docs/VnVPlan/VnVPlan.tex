@@ -94,8 +94,8 @@ Dec 31, 2026 & Davis Lenover & Clarified function names in 5.1. Added
   ut-social-1 through ut-social-4 in 5.2 (\#358).\\
 Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for daily rewards,
   duplicate rewards and the sync window (ut-act-1 to 3) (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added price delay and share quantity
-  tests (ut-mkt-1 to 2) (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added quote and share quantity tests
+  (ut-mkt-1 to 3) (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4671,6 +4671,48 @@ outputs specified in each test.
    3.~Pass each request to \texttt{TradeRequest.model\_validate}.\par
    4.~Verify that valid quantities are accepted and invalid quantities
    raise a \texttt{ValidationError} for the quantity field.}
+
+\unitcase
+  [\progname{} validates prices received from a market data provider
+   (e.g., Finnhub) before using them to calculate portfolio values or
+   execute simulated trades.]
+  {ut-mkt-3 (M3) Market provider price validation}
+  {FR32, MIS M3}
+  {pytest}
+  {A mock market data provider returning a successful response for AAPL
+   with a valid quote timestamp.}
+  {The price returned by the provider for each case below.}
+  {Rejection of the price or a valid quote.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rll@{}}
+     \toprule
+     \textbf{Price} & \textbf{Expected Output} & \textbf{Scenario} \\
+     \midrule
+     $-1.00$ & Rejected            & Negative price \\
+      $0.00$ & Rejected            & Zero price \\
+      $1.50$ & Valid quote of 1.50 & Positive price \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR32 requires asset prices to reflect market provider data.
+     \item Non-positive prices are invalid and must be rejected.
+     \item Negative, zero and positive prices test both sides of the
+       validity boundary.
+     \item Keeping the timestamp and response status fixed isolates
+       price validation.
+   \end{itemize}
+   Let $p$ represent the finite price returned by the market data provider.
+   \[
+     \mathrm{ValidPrice}(p) \iff p > 0
+   \]}
+  {1.~Configure the mock market data provider to return each specified
+   price.\par
+   2.~Call \texttt{get\_quote} for AAPL.\par
+   3.~Verify that non-positive prices are rejected according to the
+   provider interface specification.\par
+   4.~Verify that the positive price returns a quote containing the
+   correct symbol, price and timestamp.}
 
 \bibliographystyle{plainnat}
 
