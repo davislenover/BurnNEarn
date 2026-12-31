@@ -93,7 +93,7 @@ Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for portfolio
   feedback (ut-learn-1 to 4), knowledge check grading (ut-learn-5)
   and the passing threshold (ut-learn-6) (\#358).\\
 Dec 31, 2026 & Davis Lenover & Clarified function names in 5.1. Added
-  ut-social-1 and ut-social-2 to 5.2 (\#358).\\
+  ut-social-1 through ut-social-3 in 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4370,6 +4370,48 @@ outputs specified in each test.
    2.~Call \texttt{answer\_request} with the specified user and response.\par
    3.~Verify the expected result or exception.\par
    4.~Verify the resulting friendship status and pending request records.}
+
+\unitcase
+  [\progname{} restricts shared updates to approved activity and learning
+   achievements to protect users' personal information.]
+  {ut-social-3 (M15) Shareable update content}
+  {FR65, FR68, SEC-14, SEC-35}
+  {pytest}
+  {A test account containing activity records, fitness milestones,
+   learning achievements, profile information and portfolio data.}
+  {The account data listed below.}
+  {Only the four shareable items appear in the list of available
+   updates. Previews contain no excluded information.\par\smallskip
+   \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl@{}}
+     \toprule
+     \textbf{Input} & \textbf{Expected Output} \\
+     \midrule
+     Daily total of 8,000 steps & Shareable \\
+     Current 12-day streak & Shareable \\
+     Achieved 7-day streak milestone & Shareable \\
+     Passed diversification knowledge check & Shareable \\
+     Currency balance of 450 & Excluded \\
+     Portfolio value of 1,000 & Excluded \\
+     Individual record of 4,200 steps & Excluded \\
+     Age, height and weight & Excluded \\
+     Location, route and exact activity time & Excluded \\
+     \bottomrule
+   \end{tabularx}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR65 restricts shared updates to the four supported update types.
+     \item FR68 and SEC-35 prohibit sharing body measurements and
+       individual activity records.
+     \item SEC-14 prohibits sharing location, route and exact activity times.
+     \item Both permitted and restricted inputs verify that private
+       information is excluded.
+   \end{itemize}}
+  {1.~Initialize the test account with the specified data.\par
+   2.~Call \texttt{shareable} and verify that exactly the four permitted
+   updates are returned.\par
+   3.~Call \texttt{preview} for each permitted update.\par
+   4.~Verify that no preview contains restricted information.}
 
 \bibliographystyle{plainnat}
 
