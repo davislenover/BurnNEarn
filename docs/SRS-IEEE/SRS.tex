@@ -1911,6 +1911,18 @@ The live market is the simulated market that follows current real prices. A mark
   {The system shall label every return and portfolio value it shows as simulated. It shall show every gain or loss with a sign or a text label, and not by colour alone.}
   {Every screen that shows a return or a portfolio value shows a ``Simulated'' label next to it. With the display in greyscale, a tester can tell every gain from every loss on every screen.}
   {\srref{SR_NotAdvice}, \srref{SR_Accessible}, \ucref{UC_InvestmentFeedback}, G2, G4, Hazard Analysis SAF-10 and SAF-18}
+\freq{FR_PracticeMarketScenario}
+  {The system shall let the user trade in a market scenario that replays the prices of a past period, such as a market downturn, without changing their own currency balance or holdings. Each scenario shall start with \texttt{SCENARIO\_START\_BALANCE} of virtual currency and no holdings, and shall move forward by one past trading day each time the user chooses to continue.}
+  {A test user starts a scenario that replays a past market downturn with a scenario balance of \texttt{SCENARIO\_START\_BALANCE} and no scenario holdings. Their trades in it use the past prices for the replayed dates. Each time they continue, the replayed date moves to the next trading day and prices change to the closing prices of that day. After the scenario, their currency balance and holdings outside it are the same as before it started.}
+  {\srref{SR_PastMarkets}, \srref{SR_RiskFree}, \ucref{UC_MarketScenario}, G4}
+\freq{FR_LabelScenarioScreens}
+  {(HA SAF-15) The system shall mark every screen of a market scenario as a scenario and show the past dates being replayed.}
+  {Every screen shown during a test scenario has a scenario label and the dates of the period being replayed, and no screen of the live market does.}
+  {\srref{SR_PastMarkets}, \ucref{UC_MarketScenario}, G4}
+\freq{FR_NoAssetRecommendation}
+  {(HA SAF-9) The system shall not recommend that a user buy or sell a specific asset.}
+  {No screen or notification shown to a test user tells them to buy or sell a named asset, or presents an asset as a ``recommended pick.''}
+  {\srref{SR_NotAdvice}, \ucref{UC_InvestmentFeedback}, G1, G4}
 \end{itemize}
 
 
@@ -3479,7 +3491,7 @@ session only in the operating system's secure storage.
   displayed result by no more than \texttt{VALUE\_TOLERANCE}.
 
   \textit{Traces to:} G4, G5,
-  \rref{FR_EarnCurrencyFromActivity}, \rref{FR_MktBuy},
+  \rref{FR_EarnCurrencyFromActivity}, \rref{FR_BuyAndSellShares},
   \rref{FR_LearnTradeEffect}, Hazard Analysis SEC-30.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Usability}:]
@@ -3493,7 +3505,7 @@ session only in the operating system's secure storage.
   usability test participants complete the core tasks independently.
 
   \textit{Traces to:} G1, G2,
-  \rref{FR_EarnCurrencyFromActivity}, \rref{FR_MktBuy},
+  \rref{FR_EarnCurrencyFromActivity}, \rref{FR_BuyAndSellShares},
   \rref{FR_LearnKnowledgeCheck}.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Maintainability}:]
@@ -3534,7 +3546,7 @@ session only in the operating system's secure storage.
   \texttt{MAX\_RESPONSE\_TIME} under a stable network connection.
 
   \textit{Traces to:} G2,
-  \rref{FR_ShowActivityTrends}, \rref{FR_MktPortfolioValue},
+  \rref{FR_ShowActivityTrends}, \rref{FR_ShowPortfolio},
   \rref{FR_SocialFeed}.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Reliability}:]
@@ -3547,7 +3559,7 @@ session only in the operating system's secure storage.
   retry tests, no duplicate or incomplete trades are recorded.
 
   \textit{Traces to:} G4,
-  \rref{FR_MktAtomicTrade}, \rref{FR_MktNoDuplicate},
+  \rref{FR_RecordTradeFullyAndOnce}, \rref{FR_RecordTradeFullyAndOnce},
   Hazard Analysis SEC-5 and SEC-6.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Security}:]
@@ -3575,7 +3587,7 @@ session only in the operating system's secure storage.
   controls.
 
   \textit{Traces to:} G2,
-  \rref{FR_CreateAccount}, \rref{FR_MktBuy},
+  \rref{FR_CreateAccount}, \rref{FR_BuyAndSellShares},
   \rref{FR_LearnKnowledgeCheck},
   \rref{FR_SocialShare}.
 
@@ -3607,10 +3619,10 @@ metrics or known model limitations to specify.
 Stakeholder Req & Use Case & Functional Req \\
 \midrule
 
-\srref{SR_PastMarkets}, \srref{SR_RiskFree} & \ucref{UC_MarketScenario} & \rref{FR_MktScenario} \\
-\srref{SR_PastMarkets} & \ucref{UC_MarketScenario} & \rref{FR_MktScenarioStart} \\
-\srref{SR_PastMarkets} & \ucref{UC_MarketScenario} & \rref{FR_MktScenarioAdvance} \\
-\srref{SR_PastMarkets} & \ucref{UC_MarketScenario} & \rref{FR_MktScenarioLabel} \\
+\srref{SR_PastMarkets}, \srref{SR_RiskFree} & \ucref{UC_MarketScenario} & \rref{FR_PracticeMarketScenario} \\
+\srref{SR_PastMarkets} & \ucref{UC_MarketScenario} & \rref{FR_PracticeMarketScenario} \\
+\srref{SR_PastMarkets} & \ucref{UC_MarketScenario} & \rref{FR_PracticeMarketScenario} \\
+\srref{SR_PastMarkets} & \ucref{UC_MarketScenario} & \rref{FR_LabelScenarioScreens} \\
 \srref{SR_EasyStart} & \ucref{UC_ManageAccount} & \rref{FR_CreateAccount} \\
 \srref{SR_ProtectData} & \ucref{UC_ManageAccount} & \rref{FR_ConfirmMinimumAge} \\
 \srref{SR_ShareProgress} & \ucref{UC_ManageAccount} & \rref{FR_CreateAccount} \\
@@ -3647,17 +3659,17 @@ Stakeholder Req & Use Case & Functional Req \\
 \srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_ShowRealPrices} \\
 \srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_ShowRealPrices} \\
 \srref{SR_NotAdvice} & \ucref{UC_BuyAsset} & \rref{FR_ShowSimulationNotice} \\
-\srref{SR_RiskFree}, \srref{SR_LearnByDoing} & \ucref{UC_BuyAsset} & \rref{FR_MktBuy} \\
-\srref{SR_RiskFree}, \srref{SR_LearnByDoing} & \ucref{UC_BuyAsset} & \rref{FR_MktSell} \\
-\srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_MktAtomicTrade} \\
-\srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_MktNoDuplicate} \\
-\srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_MktNoStaleTrade} \\
-\srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_MktQueueClosed} \\
-\srref{SR_SeeProgress} & \ucref{UC_InvestmentFeedback} & \rref{FR_MktHoldings} \\
-\srref{SR_SeeProgress} & \ucref{UC_InvestmentFeedback} & \rref{FR_MktPortfolioValue} \\
-\srref{SR_NotAdvice} & \ucref{UC_InvestmentFeedback} & \rref{FR_MktLabelReturns} \\
-\srref{SR_Accessible} & \ucref{UC_InvestmentFeedback} & \rref{FR_MktGainLossLabel} \\
-\srref{SR_NotAdvice} & \ucref{UC_InvestmentFeedback} & \rref{FR_MktNoRecommend} \\
+\srref{SR_RiskFree}, \srref{SR_LearnByDoing} & \ucref{UC_BuyAsset} & \rref{FR_BuyAndSellShares} \\
+\srref{SR_RiskFree}, \srref{SR_LearnByDoing} & \ucref{UC_BuyAsset} & \rref{FR_BuyAndSellShares} \\
+\srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_RecordTradeFullyAndOnce} \\
+\srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_RecordTradeFullyAndOnce} \\
+\srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_NoTradeOnOldPrice} \\
+\srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_QueueTradeWhenMarketClosed} \\
+\srref{SR_SeeProgress} & \ucref{UC_InvestmentFeedback} & \rref{FR_ShowPortfolio} \\
+\srref{SR_SeeProgress} & \ucref{UC_InvestmentFeedback} & \rref{FR_ShowPortfolio} \\
+\srref{SR_NotAdvice} & \ucref{UC_InvestmentFeedback} & \rref{FR_LabelSimulatedValuesAndGainLoss} \\
+\srref{SR_Accessible} & \ucref{UC_InvestmentFeedback} & \rref{FR_LabelSimulatedValuesAndGainLoss} \\
+\srref{SR_NotAdvice} & \ucref{UC_InvestmentFeedback} & \rref{FR_NoAssetRecommendation} \\
 
 \srref{SR_LearnInContext}, \srref{SR_CanadianContext} & \ucref{UC_LearnConcepts} & \rref{FR_LearnExplainConcept} \\
 \srref{SR_LearnInContext} & \ucref{UC_LearnConcepts} & \rref{FR_LearnInPlace} \\
@@ -3738,21 +3750,21 @@ Functional Req & Nonfunctional Req \\
 \rref{FR_ShowRealPrices} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
 \rref{FR_ShowRealPrices} & \nfrref{NFR_Usability} \\
 \rref{FR_ShowSimulationNotice} & \nfrref{NFR_Usability} \\
-\rref{FR_MktBuy} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
-\rref{FR_MktSell} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
-\rref{FR_MktAtomicTrade} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
-\rref{FR_MktNoDuplicate} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
-\rref{FR_MktNoStaleTrade} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
-\rref{FR_MktQueueClosed} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
-\rref{FR_MktHoldings} & \nfrref{NFR_Usability} \\
-\rref{FR_MktPortfolioValue} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Performance} \\
-\rref{FR_MktLabelReturns} & \nfrref{NFR_Usability} \\
-\rref{FR_MktGainLossLabel} & \nfrref{NFR_Accessibility} \\
-\rref{FR_MktScenario} & \nfrref{NFR_Accuracy} \\
-\rref{FR_MktScenarioStart} & \nfrref{NFR_Accuracy} \\
-\rref{FR_MktScenarioAdvance} & \nfrref{NFR_Accuracy} \\
-\rref{FR_MktScenarioLabel} & \nfrref{NFR_Usability} \\
-\rref{FR_MktNoRecommend} & \nfrref{NFR_Usability} \\
+\rref{FR_BuyAndSellShares} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
+\rref{FR_BuyAndSellShares} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
+\rref{FR_RecordTradeFullyAndOnce} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
+\rref{FR_RecordTradeFullyAndOnce} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
+\rref{FR_NoTradeOnOldPrice} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
+\rref{FR_QueueTradeWhenMarketClosed} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
+\rref{FR_ShowPortfolio} & \nfrref{NFR_Usability} \\
+\rref{FR_ShowPortfolio} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Performance} \\
+\rref{FR_LabelSimulatedValuesAndGainLoss} & \nfrref{NFR_Usability} \\
+\rref{FR_LabelSimulatedValuesAndGainLoss} & \nfrref{NFR_Accessibility} \\
+\rref{FR_PracticeMarketScenario} & \nfrref{NFR_Accuracy} \\
+\rref{FR_PracticeMarketScenario} & \nfrref{NFR_Accuracy} \\
+\rref{FR_PracticeMarketScenario} & \nfrref{NFR_Accuracy} \\
+\rref{FR_LabelScenarioScreens} & \nfrref{NFR_Usability} \\
+\rref{FR_NoAssetRecommendation} & \nfrref{NFR_Usability} \\
 
 
 \rref{FR_LearnExplainConcept} & \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
@@ -3809,7 +3821,7 @@ beginners to experiment with different investment decisions
 without losing any real savings. The restriction on real money
 transactions also keeps the system focused on education rather
 than financial services (\scref{SC_NoRealMoney},
-\rref{FR_MktBuy}).
+\rref{FR_BuyAndSellShares}).
 
 \subsection{Activity Based Rewards}
 
@@ -3853,15 +3865,15 @@ therefore prevents trades using stale prices while the market
 is open and queues trades requested while the market is
 closed (\scref{SC_MarketData},
 \rref{FR_ShowRealPrices},
-\rref{FR_MktNoStaleTrade},
-\rref{FR_MktQueueClosed}).
+\rref{FR_NoTradeOnOldPrice},
+\rref{FR_QueueTradeWhenMarketClosed}).
 
 Trades must also be recorded correctly to make sure users
 do not lose virtual currency or receive incorrect holdings.
 The system prevents duplicate trades and ensures that both
 the user's balance and holdings are updated together
-(\rref{FR_MktAtomicTrade},
-\rref{FR_MktNoDuplicate}).
+(\rref{FR_RecordTradeFullyAndOnce},
+\rref{FR_RecordTradeFullyAndOnce}).
 
 \subsection{Privacy and Social Features}
 
@@ -3923,7 +3935,7 @@ FitFolio may be extended to support wearable devices, such as the Apple Watch an
 \item[LC\refstepcounter{lcnum}\thelcnum\label{LC_thirdChange}:]
 \textbf{Market-data access}
 
-The market-data provider, price-update frequency, and selection of supported assets may change if the chosen service's request limits or costs prevent the planned use. The Development Plan identifies switching providers, reducing the update frequency, and limiting the asset list as possible responses. These changes would affect the provider choice in SC\ref{SC_MarketData}, the prices obtained under \rref{FR_ShowRealPrices}, and the available assets represented by the Market Data entity in Table~\ref{tab:MajorDataEntities}. Changes to the update frequency would also need to account for the price-age display in \rref{FR_ShowRealPrices} and the restriction on trading with stale prices in \rref{FR_MktNoStaleTrade}. Any reduction below the price-freshness or asset-coverage targets in Section~\ref{SecProductVision} would require an agreed revision to those targets and the affected requirements.
+The market-data provider, price-update frequency, and selection of supported assets may change if the chosen service's request limits or costs prevent the planned use. The Development Plan identifies switching providers, reducing the update frequency, and limiting the asset list as possible responses. These changes would affect the provider choice in SC\ref{SC_MarketData}, the prices obtained under \rref{FR_ShowRealPrices}, and the available assets represented by the Market Data entity in Table~\ref{tab:MajorDataEntities}. Changes to the update frequency would also need to account for the price-age display in \rref{FR_ShowRealPrices} and the restriction on trading with stale prices in \rref{FR_NoTradeOnOldPrice}. Any reduction below the price-freshness or asset-coverage targets in Section~\ref{SecProductVision} would require an agreed revision to those targets and the affected requirements.
 
 \item[LC\refstepcounter{lcnum}\thelcnum\label{LC_fourthChange}:] 
 \textbf{Historical market scenarios}
@@ -4000,9 +4012,9 @@ document and in the Hazard Analysis (HA).
 \texttt{MAX\_DAILY\_CURRENCY} & 300 & \rref{FR_EarnCurrencyFromActivity}, \rref{FR_LimitDailyCurrency}, HA SAF-7\\
 \texttt{MIN\_TRADABLE\_STOCKS} & 50 (G4) & \rref{FR_OfferTradableAssets}\\
 \texttt{QUOTE\_CURRENCY} & US dollars (USD) & \rref{FR_OfferTradableAssets}, HA SEC-27\\
-\texttt{SCENARIO\_START\_BALANCE} & 10,000 & \rref{FR_MktScenarioStart}\\
+\texttt{SCENARIO\_START\_BALANCE} & 10,000 & \rref{FR_PracticeMarketScenario}\\
 \texttt{QUOTE\_STALENESS\_LIMIT} & 15 minutes (G4) & \rref{FR_ShowRealPrices},
-  \rref{FR_MktNoStaleTrade}, HA SEC-2, SEC-3\\
+  \rref{FR_NoTradeOnOldPrice}, HA SEC-2, SEC-3\\
 \texttt{FEEDBACK\_THRESHOLD} & 5\% & \rref{FR_LearnValueChange}, \rref{FR_RemindSend}\\
 \texttt{CONCENTRATION\_LIMIT} & 50\% & \rref{FR_LearnConcentration}\\
 \texttt{KNOWLEDGE\_CHECK\_\allowbreak PASS\_MARK} & 70\% & \rref{FR_LearnProgress}\\
