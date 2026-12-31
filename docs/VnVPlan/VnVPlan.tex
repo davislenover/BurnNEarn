@@ -90,8 +90,9 @@ Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
   uniqueness (ut-acct-3), password storage and verification (ut-acct-4),
   and password reset links (ut-acct-5) to Section 5.2 (\#358).\\
 Dec 31, 2026 & Davis Lenover & Added unit tests for the portfolio value
-  feedback threshold (ut-learn-1) and the largest contributor to a
-  portfolio value change (ut-learn-2) to Section 5.2 (\#358).\\
+  feedback threshold (ut-learn-1), the largest contributor to a portfolio
+  value change (ut-learn-2), and portfolio allocation before and after
+  trades (ut-learn-3) to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4118,6 +4119,50 @@ module (M14) are planned for Revision~0.
    2.~Apply the new prices and call \texttt{portfolio\_feedback}.\par
    3.~Verify that the feedback identifies the expected asset and reports
    the correct price changes.}
+
+\unitcase
+  [Portfolio allocation describes the proportion of a portfolio's total
+   investment value held in each asset.]
+  {ut-learn-3 (M14) Portfolio allocation before and after trades}
+  {FR53}
+  {pytest}
+  {One share of A worth 100.00, with 300.00 available to invest.}
+  {Execute the three purchases below in order, keeping prices fixed.}
+  {Expected allocations in (A, B, C) order. Each purchase changes the
+   allocation from the preceding row to the current row.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+     \toprule
+     \textbf{Input} & \textbf{Holding values} & \textbf{Expected allocation} \\
+     \midrule
+     Initial portfolio & $(100,0,0)$     & $(100\%,0\%,0\%)$ \\
+     Buy 2 B at 50.00  & $(100,100,0)$   & $(50\%,50\%,0\%)$ \\
+     Buy 4 C at 25.00  & $(100,100,100)$ & $(1/3,1/3,1/3)$ \\
+     Buy 1 A at 100.00 & $(200,100,100)$ & $(50\%,25\%,25\%)$ \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR53 requires feedback showing each holding's allocation
+       before and after a trade.
+     \item Equal and unequal holding values test proportional allocation.
+     \item Uninvested currency is excluded from portfolio value under
+       SRS Section~6.7.
+   \end{itemize}
+   \begin{tabularx}{\linewidth}{@{}lX@{}}
+     $i$ & An asset in the portfolio. \\
+     $V_i$ & Total value of the holding in asset $i$. \\
+     $V$ & Total value of all holdings. \\
+     $w_i$ & Proportion of portfolio value held in asset $i$. \\
+   \end{tabularx}
+   \[
+     V = \sum_i V_i \qquad w_i = \frac{V_i}{V}
+     \qquad \sum_i w_i = 1
+   \]}
+  {1.~Initialize the portfolio with the specified holdings and balance.\par
+   2.~Simulate each trade sequentially and call \texttt{trade\_feedback}.\par
+   3.~Verify the allocation of each asset before and after each trade
+   against the expected values.}
 
 \bibliographystyle{plainnat}
 
