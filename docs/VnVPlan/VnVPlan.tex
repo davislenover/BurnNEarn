@@ -87,15 +87,16 @@ Nov 2, 2026 & Farid Bastoros & Reflection Q1, Q3 and Q4.\\
 Nov 2, 2026 & Davis Lenover & Reflection Q1.\\
 Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for sign-up and
   password handling (ut-acct-1 through ut-acct-5) (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for portfolio
-  feedback (ut-learn-1 to 4), knowledge check grading (ut-learn-5)
-  and the passing threshold (ut-learn-6) (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added portfolio feedback and knowledge
+  check tests (ut-learn-1 to 6) in 5.2 (\#358).\\
 Dec 31, 2026 & Davis Lenover & Clarified function names in 5.1. Added
   ut-social-1 through ut-social-4 in 5.2 (\#358).\\
 Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for daily rewards,
   duplicate rewards and the sync window (ut-act-1 to 3) (\#358).\\
 Dec 31, 2026 & Davis Lenover & Added quote and share quantity tests
   (ut-mkt-1 to 3) (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added the default reminder window test
+  \mbox{(ut-remind-1)} in 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -3927,7 +3928,8 @@ test-nfr-accessibility-1 & NFR8 \\
 \subsection{Unit Testing Scope}
 Each test identifies its module by the number in the Module Interface
 Specification (MIS). The sign-up rules for Users (M8) and the Learning
-(M14) and Social (M15) modules are planned for Revision~0.
+(M14), Social (M15) and Reminder Service (M21) modules are planned for
+Revision~0.
 
 \medskip\noindent
 \textbf{Function names and signatures may change during implementation.}
@@ -4713,6 +4715,53 @@ outputs specified in each test.
    provider interface specification.\par
    4.~Verify that the positive price returns a quote containing the
    correct symbol, price and timestamp.}
+
+\unitcase
+  [\progname{} schedules reminders within the user's preferred notification
+   periods. When no custom periods are specified, reminders are restricted
+   to the default period of 09:00 to 20:00 local time.]
+  {ut-remind-1 (M21) Default reminder scheduling window}
+  {FR73, FR75, SAF-6}
+  {Jest}
+  {Social reminders enabled, notification permission granted and no
+   custom reminder periods configured.}
+  {Local time when the app processes each new friend request.}
+  {One reminder scheduled at the expected time for each case.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cll@{}}
+     \toprule
+     \textbf{Processing time} & \textbf{Scheduled time} & \textbf{Boundary tested} \\
+     \midrule
+     08:59 & 09:00                   & Before opening \\
+     09:00 & 09:00                   & Opening boundary \\
+     19:59 & 19:59                   & Before closing \\
+     20:00 & 09:00 the following day & Closing boundary \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR73 and SAF-6 restrict reminders to permitted notification periods.
+     \item FR75 requires each eligible event to produce a reminder.
+     \item Testing both boundaries verifies that the opening time is
+       inclusive and the closing time is exclusive.
+     \item Events outside the permitted period are scheduled for the next
+       available opening.
+   \end{itemize}
+   Let $t$ represent the local event processing time and $S(t)$ represent
+   the scheduled reminder time.
+   \[
+     S(t) = \left\{
+     \begin{array}{ll}
+       09{:}00 & t < 09{:}00 \\
+       t & 09{:}00 \leq t < 20{:}00 \\
+       09{:}00\ \mathrm{next\ day} & t \geq 20{:}00
+     \end{array}\right.
+   \]}
+  {1.~Set the mock device clock to each specified time.\par
+   2.~Generate a new friend request with a unique event identifier.\par
+   3.~Call \texttt{handleEvents} with the generated event.\par
+   4.~Verify that exactly one reminder is scheduled at the expected time
+   using the mock notification service.}
 
 \bibliographystyle{plainnat}
 
