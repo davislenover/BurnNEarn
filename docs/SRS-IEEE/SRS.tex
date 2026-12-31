@@ -1895,6 +1895,14 @@ The live market is the simulated market that follows current real prices. A mark
   {The system shall record each trade in full, changing both the currency balance and the holdings, or not at all. It shall reject a purchase that costs more than the user's balance and a sale of more shares than the user holds. When the same trade request is sent more than once, the system shall record the trade only once.}
   {A test trade that is interrupted before it completes leaves the balance and holdings unchanged, and a completed trade changes both. A purchase that costs more than the balance, or a sale of more shares than are held, is rejected and changes neither. When a test user submits a trade and the same request is sent again, such as on a retry after a dropped connection, exactly one trade is recorded.}
   {\srref{SR_RealMarket}, \ucref{UC_BuyAsset}, G4, Hazard Analysis SEC-5 and SEC-6}
+\freq{FR_NoTradeOnOldPrice}
+  {(HA SEC-3) The system shall not carry out a trade while the asset's market is open and the asset's price is older than \texttt{QUOTE\_STALENESS\_LIMIT}.}
+  {While a test asset's market is open and its price is older than \texttt{QUOTE\_STALENESS\_LIMIT}, a trade request for it is refused and the user is told the price is out of date. With a price within the limit, the trade goes ahead.}
+  {\srref{SR_RealMarket}, \ucref{UC_BuyAsset}, G4}
+\freq{FR_QueueTradeWhenMarketClosed}
+  {(HA SEC-4) The system shall queue a trade that is requested while the asset's market is closed, and carry it out at the first price it gets after the market opens again. If the user's balance or holdings cannot cover the trade at that price, the system shall reject it and tell the user.}
+  {A test trade requested while the market is closed is shown to the user as queued, with a notice that it will run at the opening price, and is carried out at the first price obtained after the market opens. A queued purchase that costs more than the user's balance at that price, or a queued sale of more shares than the user holds, is rejected, and the user is told.}
+  {\srref{SR_RealMarket}, \ucref{UC_BuyAsset}, G4}
 \end{itemize}
 
 
