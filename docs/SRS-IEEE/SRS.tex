@@ -1968,6 +1968,10 @@ Fitness & Each supported activity type, active minutes, rest day, streak\\
   {The system shall show the user their learning progress. A knowledge check is passed when at least \texttt{KNOWLEDGE\_CHECK\_\allowbreak PASS\_MARK} of its answers are correct.}
   {After a test user views a concept explanation and passes a knowledge check, both appear in their learning progress. A knowledge check with exactly \texttt{KNOWLEDGE\_CHECK\_\allowbreak PASS\_MARK} of its answers correct is passed, and one with fewer is not.}
   {\srref{SR_SeeProgress}, G1, G2}
+\freq{FR_UpdateLearningContent}
+  {The system shall let administrators add and edit concept explanations and knowledge checks without a new version of the app. It shall show each concept explanation with its source and the date it was last reviewed. Each explanation and each knowledge check answer shall be reviewed by a second team member before it is published.}
+  {A concept explanation edited by an administrator shows in its edited form on a test phone whose app has not been updated. Every concept explanation shown to a test user has a source and a review date. The content log shows a second reviewer for every explanation and answer key.}
+  {\srref{SR_UpdateContent}, \srref{SR_LearnInContext}, G1, Hazard Analysis SAF-16}
 \end{itemize}
 
 
