@@ -363,7 +363,7 @@ there ULC1 to ULC3. The rest are decisions fixed at the architecture stage.
   onto the phone would change almost every module.
 \item[\refstepcounter{ucnum} \uctheucnum \label{ucOneDatabase}:] The server is
   one process with one relational database. A buy changes the balance and the
-  shares, which two modules own, in one transaction (FR37). Splitting the
+  shares, which two modules own, in one transaction (FR23). Splitting the
   server into separate services would mean redesigning how Wallet and Trading
   work together.
 \item[\refstepcounter{ucnum} \uctheucnum \label{ucServerDecides}:] The server
@@ -509,7 +509,7 @@ Section~\ref{SecMD} gives the detail.
 
 \begin{description}
 \item[One server with one database.] A trade must update the balance and the
-  holdings together or not at all (FR37, NFR6), and two modules own that data.
+  holdings together or not at all (FR23, NFR6), and two modules own that data.
   So the server is one process with one database, split into modules, and not
   separate services. \mref{mTrading} Trading pays through \mref{mWallet} Wallet
   in the same transaction of \mref{mDB} Database, and only the route commits
@@ -519,7 +519,7 @@ Section~\ref{SecMD} gives the detail.
   holdings are calculated only on the server (SEC-24). The app sends daily
   totals for each activity type and nothing else (SEC-10), through
   \mref{mSync} Sync Service. \mref{mActivity} Activity turns the totals into
-  currency, with the plausibility limits and the daily cap (FR13, FR17, FR18).
+  currency, with the plausibility limits and the daily cap (FR9, FR11, FR12).
   No app module holds a reward or trade rule, so a changed app cannot give
   itself currency.
 
@@ -527,25 +527,25 @@ Section~\ref{SecMD} gives the detail.
   its amount, time and reason, and the balance equals the sum of its changes
   (SEC-22). So \mref{mWallet} Wallet offers one call that changes a balance and
   records the change together, and refuses a change that would take the balance
-  below zero (FR37). The caller must lock the portfolio first, so that two
+  below zero (FR23). The caller must lock the portfolio first, so that two
   requests for one user take turns. That is how a repeated sync pays each day's
-  activity once (SEC-19) and never more than the daily cap (FR18).
+  activity once (SEC-19) and never more than the daily cap (FR12).
 
 \item[Each trade request has an ID.] A trade submitted twice is recorded once
-  (FR38, NFR6). So the app makes an ID for each trade request, and
+  (FR23, NFR6). So the app makes an ID for each trade request, and
   \mref{mTrading} Trading answers a repeated ID with the first result. A retry
   over a bad connection is then safe.
 
 \item[The server fetches prices on a schedule.] Prices come from a third
-  party, within its request limits (FR32, SC4). So \mref{mMarket} Market
+  party, within its request limits (FR20, SC4). So \mref{mMarket} Market
   fetches each price once for all users, instead of each phone asking the
   provider. It keeps the time each price was obtained, marks a price that is
-  too old (FR33), and \mref{mTrading} Trading refuses to trade on one while the
-  market is open (FR39). The provider's key never leaves the server (SEC-33).
+  too old (FR20), and \mref{mTrading} Trading refuses to trade on one while the
+  market is open (FR24). The provider's key never leaves the server (SEC-33).
 
 \item[Each outside service has one interface.] The market data provider may
   change (SRS LC3), activity is read only through each phone's health platform
-  (SC2, SC3), and a password reset needs an email service (FR6). So each of
+  (SC2, SC3), and a password reset needs an email service (FR5). So each of
   these is hidden by its own module: \mref{mProviders} Market Providers,
   \mref{mHealth} Health Service and \mref{mEmail} Email Service.
   \mref{mDevice} Device Service does the same for the phone's operating system,
@@ -554,9 +554,9 @@ Section~\ref{SecMD} gives the detail.
 
 \item[Sessions are stored on the server.] Every request that reads or changes a
   user's data needs an authenticated session (SEC-15, NFR7). Users sign in with
-  an email address and a password (FR1, FR4), and the server must be able to
+  an email address and a password (FR1, FR3), and the server must be able to
   end a session on sign-out, on a password reset or after
-  \texttt{SESSION\_TIMEOUT} (FR5, FR6, SEC-17). So \mref{mUsers} Users stores
+  \texttt{SESSION\_TIMEOUT} (FR4, FR5, SEC-17). So \mref{mUsers} Users stores
   sessions on the server instead of issuing self-contained tokens, limits
   sign-in attempts (SEC-38), and gives every route the current user. The phone
   never sends a user ID. \mref{mAPI} API Service keeps the session token in the
@@ -582,7 +582,7 @@ Section~\ref{SecMD} gives the detail.
   names on the server and in the app, which keeps such a change small (NFR3).
 
 \item[Time is handed to the code.] Many rules depend on the time: whether the
-  market is open, whether a price is too old (FR33, FR39), and whether a daily
+  market is open, whether a price is too old (FR20, FR24), and whether a daily
   total is dated after today in the user's time zone, in which case it is
   refused (SEC-24). Server code is handed \mref{mClock} Clock.
   \mref{mActivity} Activity finds today in the time zone sent with the totals;
@@ -597,7 +597,7 @@ Section~\ref{SecMD} gives the detail.
   adds a module to the list and changes no existing module.
 
 \item[A scenario has its own portfolio.] A market scenario starts with its own
-  balance and no holdings, and must not affect the live portfolio (FR45, FR46,
+  balance and no holdings, and must not affect the live portfolio (FR29,
   SEC-31). So \mref{mWallet} Wallet keeps a separate portfolio for each
   scenario, and \mref{mScenarios} Scenarios trades in it through
   \mref{mTrading} Trading. The live balance is never read or changed by a
@@ -605,23 +605,23 @@ Section~\ref{SecMD} gives the detail.
 
 \item[The social feed cannot reach a balance.] Only the kinds of update the
   SRS lists can be shared, and a currency balance or a portfolio value is not
-  one of them (FR65). So \mref{mSocial} Social uses Activity, Goals and
+  one of them (FR40). So \mref{mSocial} Social uses Activity, Goals and
   Learning for what may be shared, and does not use Wallet or Trading
   (Section~\ref{SecUse}). A balance or a portfolio value cannot appear in an
   update, because Social has no way to read one. An individual activity record
   cannot appear either, since the app sends the server only daily totals
-  (SEC-10, FR68). Social also offers no ranking of users (FR71).
+  (SEC-10, FR41). Social also offers no ranking of users (FR44).
 
 \item[Privacy rules are in one module.] The user can download their data,
-  delete their account and withdraw consent to read health data (FR9 to FR11,
-  FR76, SEC-9, SEC-18). These rules change with the law and the app stores'
+  delete their account and withdraw consent to read health data (FR7, FR8,
+  FR47, SEC-9, SEC-18). These rules change with the law and the app stores'
   policies (SC6), so \mref{mPrivacy} Privacy holds them, apart from the
   features whose data they act on.
 
 \item[What the user sees is in Screens alone.] Several requirements are about
-  display: every return and portfolio value is labelled as simulated (FR43), a
+  display: every return and portfolio value is labelled as simulated (FR28), a
   gain or loss is shown by a sign or a text label and not by colour alone
-  (FR44), and the core features stay usable at \texttt{MAX\_TEXT\_SCALE} text
+  (FR28), and the core features stay usable at \texttt{MAX\_TEXT\_SCALE} text
   size (NFR8). So layout and wording are in \mref{mScreens} Screens and
   \mref{mNavigation} Navigation, and the app's services hold none. Results of
   usability testing (NFR2) can then change a screen without changing a
@@ -629,7 +629,7 @@ Section~\ref{SecMD} gives the detail.
 
 \item[Reminders are scheduled on the phone.] Reminders are sent only in the
   periods the user chose, and contain no health data, balance or portfolio
-  value by default (FR72 to FR75, SEC-34). So \mref{mReminders} Reminder
+  value by default (FR45, FR46, SEC-34). So \mref{mReminders} Reminder
   Service schedules them on the phone, through \mref{mDevice} Device Service,
   with the user's settings.
 \end{description}
@@ -658,12 +658,12 @@ design decisions trace back to it:
   others is ``only ever bad when you're really far behind''. So the user
   chooses what is shared and with whom, a balance or raw health data is never
   shared (\uref{ucSharingControl}), privacy rules are kept in \mref{mPrivacy}
-  Privacy, and \mref{mSocial} Social offers no ranking (FR71).
+  Privacy, and \mref{mSocial} Social offers no ranking (FR44).
 
 \item[Practice with simulated money.] Both users learn best by doing, so the
   market follows real prices but uses only virtual currency
   (\uref{ucNoRealMoney}), and \mref{mLearning} Learning explains the user's own
-  portfolio rather than general advice (FR60).
+  portfolio rather than general advice (FR33).
 
 \item[One screen for the core loop.] Users found the seven-screen Prototype~1
   took ``too many taps just to buy one share'' and could not tell where their
@@ -688,7 +688,7 @@ module will be implemented by the \progname{} software.
 Only the leaf modules in the hierarchy have to be implemented. If a dash
 (\emph{--}) is shown, this means that the module is not a leaf and will not have
 to be implemented. The \emph{Rationale} field says why the module is designed
-this way: the requirements it serves, by their number in the SRS (such as FR37
+this way: the requirements it serves, by their number in the SRS (such as FR23
 or SEC-15), and the design pattern it uses. Server paths under \emph{Implemented By} are relative to
 \path{src/backend/app/}, and app paths are relative to \path{src/frontend/}.
 
@@ -708,7 +708,7 @@ or SEC-15), and the design pattern it uses. Server paths under \emph{Implemented
 \begin{description}
 \item[Secrets:] The database server and the connection to it.
 \item[Services:] Opens sessions to the database, gives each request its own session, and provides the base that every module's tables are defined on. Each module still owns its own tables.
-\item[Rationale:] A buy changes the balance and the shares, which two modules own, so both must be saved in one transaction (FR37). One database, reached only through this module, makes that possible, and is why the server is one process rather than separate services. Each request gets its own session, and only the route commits it, so a refused request saves nothing (NFR6). Naming every constraint lets a later migration change it by name.
+\item[Rationale:] A buy changes the balance and the shares, which two modules own, so both must be saved in one transaction (FR23). One database, reached only through this module, makes that possible, and is why the server is one process rather than separate services. Each request gets its own session, and only the route commits it, so a refused request saves nothing (NFR6). Naming every constraint lets a later migration change it by name.
 \item[Implemented By:] \progname{} server, in \path{core/db.py}, with its settings in \path{core/settings.py}, using SQLAlchemy and PostgreSQL
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -718,7 +718,7 @@ or SEC-15), and the design pattern it uses. Server paths under \emph{Implemented
 \begin{description}
 \item[Secrets:] The source of the current time.
 \item[Services:] Gives the current time, with its time zone, to routes and background work. Tests replace it with a fixed time.
-\item[Rationale:] Many rules depend on the time: when the market is open, when a price is out of date (FR33, FR39), and which day is today in the user's time zone, so a daily total dated later is refused (SEC-24). Code is handed the clock instead of reading the system time (dependency injection), so tests can set any time and check each rule.
+\item[Rationale:] Many rules depend on the time: when the market is open, when a price is out of date (FR20, FR24), and which day is today in the user's time zone, so a daily total dated later is refused (SEC-24). Code is handed the clock instead of reading the system time (dependency injection), so tests can set any time and check each rule.
 \item[Implemented By:] \progname{} server, in \path{core/clock.py}, using the OS clock
 \item[Type of Module:] Library
 \end{description}
@@ -738,7 +738,7 @@ or SEC-15), and the design pattern it uses. Server paths under \emph{Implemented
 \begin{description}
 \item[Secrets:] The email delivery service's API.
 \item[Services:] Sends an email to a user's address, such as a password reset link. A fake records each email instead of sending it, for development and tests.
-\item[Rationale:] A user who forgets their password resets it through a link sent to their email address (FR6). The service is a third party the team may change, so, as in \mref{mProviders}, every service follows one interface (strategy), the chosen one is wrapped to fit it (adapter), and a fake lets tests run without sending email. It is sent only the email address and the link, nothing else about the user (SEC-11), and its credentials stay on the server (SEC-33).
+\item[Rationale:] A user who forgets their password resets it through a link sent to their email address (FR5). The service is a third party the team may change, so, as in \mref{mProviders}, every service follows one interface (strategy), the chosen one is wrapped to fit it (adapter), and a fake lets tests run without sending email. It is sent only the email address and the link, nothing else about the user (SEC-11), and its credentials stay on the server (SEC-33).
 \item[Implemented By:] \progname{} server, at Revision~0
 \item[Type of Module:] Abstract Data Type, with one interface, an implementation for the chosen service and a fake
 \end{description}
@@ -802,7 +802,7 @@ module yet.
 \begin{description}
 \item[Secrets:] The set of modules that make up the running server.
 \item[Services:] Builds the server from the list of module plug-ins. It adds each module's routes, and starts and stops each module's background work with the server. It also serves the health check, which reports the database and each module's own health.
-\item[Rationale:] The server is a modular monolith. It is one process with one database, so a trade stays one transaction (FR37), and it is split into modules that each own their tables. Control is the small kernel that builds it from plug-ins (the plug-in pattern), so adding a module changes only the list in \path{registry.py}, never the code that builds the server. The health check shows when background work, such as the price poller, has failed even though no request saw an error.
+\item[Rationale:] The server is a modular monolith. It is one process with one database, so a trade stays one transaction (FR23), and it is split into modules that each own their tables. Control is the small kernel that builds it from plug-ins (the plug-in pattern), so adding a module changes only the list in \path{registry.py}, never the code that builds the server. The health check shows when background work, such as the price poller, has failed even though no request saw an error.
 \item[Implemented By:] \progname{} server, in \path{main.py}, \path{registry.py} and \path{core/routes.py}
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -822,9 +822,9 @@ module yet.
 \begin{description}
 \item[Secrets:] How a user is known: their account record and how a caller proves who they are.
 \item[Services:] Gives every route that needs one the current user, so the phone never sends a user ID. In the proof of concept, a request that needs a user comes from the built-in demo user while a setting turns it on, and is refused otherwise. Also adds users and keeps each user's record, such as their time zone.
-\item[Rationale:] Every request that reads or changes a user's data must come from an authenticated user (\mbox{SEC-15}, NFR7). The account record and sign-in are kept in one module, an exception to one secret per module, because signing up makes both at once and no other module reads a password or a session. Routes get the current user from one place (dependency injection), so how users are known can change in this module alone, and the routes stay the same. At Revision~0, users sign up and sign in with an email address and a password (FR1, FR4). The server keeps only a slow, salted hash of each password, so a stolen copy of the database gives away no password and makes guessing one slow (HA~H45). After too many wrong passwords, an account refuses sign-ins for a while, even with the right password, so guessing a password by signing in is slow (\mbox{SEC-38}, HA~H35). A forgotten password is reset through a link that \mref{mEmail} sends (FR6). An email can be read later or forwarded, so the link's random token works once and expires soon, which limits who could use it to take over the account (HA~H35). The server keeps only the token's hash, so a stolen copy of the database can't be used to reset a password (HA~H45).
+\item[Rationale:] Every request that reads or changes a user's data must come from an authenticated user (\mbox{SEC-15}, NFR7). The account record and sign-in are kept in one module, an exception to one secret per module, because signing up makes both at once and no other module reads a password or a session. Routes get the current user from one place (dependency injection), so how users are known can change in this module alone, and the routes stay the same. At Revision~0, users sign up and sign in with an email address and a password (FR1, FR3). The server keeps only a slow, salted hash of each password, so a stolen copy of the database gives away no password and makes guessing one slow (HA~H45). After too many wrong passwords, an account refuses sign-ins for a while, even with the right password, so guessing a password by signing in is slow (\mbox{SEC-38}, HA~H35). A forgotten password is reset through a link that \mref{mEmail} sends (FR5). An email can be read later or forwarded, so the link's random token works once and expires soon, which limits who could use it to take over the account (HA~H35). The server keeps only the token's hash, so a stolen copy of the database can't be used to reset a password (HA~H45).
 
-Each sign-in starts a session that the server stores, and the phone keeps the session's random token in its secure storage (\mbox{SEC-39}) and sends it with every request. Sessions are stored on the server, not in self-contained tokens, because the server must be able to end one at once: on sign-out, on ``sign out of all devices'', after a password reset, or after \texttt{SESSION\_TIMEOUT} without the user opening or using the app (FR5, FR6, \mbox{SEC-17}). The server keeps only a hash of each token, so a stolen copy of the database can't be used to act as a user (HA~H45).
+Each sign-in starts a session that the server stores, and the phone keeps the session's random token in its secure storage (\mbox{SEC-39}) and sends it with every request. Sessions are stored on the server, not in self-contained tokens, because the server must be able to end one at once: on sign-out, on ``sign out of all devices'', after a password reset, or after \texttt{SESSION\_TIMEOUT} without the user opening or using the app (FR4, FR5, \mbox{SEC-17}). The server keeps only a hash of each token, so a stolen copy of the database can't be used to act as a user (HA~H45).
 
 Between the phone and the hosting, the token only travels over HTTPS (\mbox{SEC-16}, HA~H41), so no one on the network can read it unless the phone was set up to trust them. That isn't enough on its own, because whoever has a copy of the token can act as the user, and HTTPS protects it only while it travels. The phone and the server must both read the token to use it, so a copy can still be taken at either end, or by a proxy the phone trusts:
 \begin{itemize}
@@ -844,7 +844,7 @@ There is no separate encryption module. HTTPS comes with the hosting. The hostin
 \begin{description}
 \item[Secrets:] How a portfolio's currency balance changes safely.
 \item[Services:] Keeps each user's live portfolio and its balance, and records every change with its amount, reason and time. Changes a balance only through one call, which never takes it below zero and runs after the portfolio is locked, so that requests for one portfolio take turns. Gives other modules the balance and what a day's rewards have paid so far, and serves the balance to the phone.
-\item[Rationale:] The server alone decides balances (SEC-24), a purchase that costs more than the balance is refused (FR37), and every change is recorded with its reason (SEC-22). One call changes the balance and records the change in the same transaction, which keeps the balance equal to the sum of its changes, and its check never lets the balance go below zero, even if two buys run at once. Locking the portfolio first makes requests for it take turns, so what a request reads stays true until it saves. That covers whether its request ID was used (FR38) and what a day's rewards have already paid, so a repeat sync pays only the difference and a day never pays more than the daily cap (SEC-19, FR18). The call only accepts what the lock returns (a lock token), so skipping the lock is hard to do by accident. The live portfolio is kept apart from any market scenario's (SEC-31).
+\item[Rationale:] The server alone decides balances (SEC-24), a purchase that costs more than the balance is refused (FR23), and every change is recorded with its reason (SEC-22). One call changes the balance and records the change in the same transaction, which keeps the balance equal to the sum of its changes, and its check never lets the balance go below zero, even if two buys run at once. Locking the portfolio first makes requests for it take turns, so what a request reads stays true until it saves. That covers whether its request ID was used (FR23) and what a day's rewards have already paid, so a repeat sync pays only the difference and a day never pays more than the daily cap (SEC-19, FR12). The call only accepts what the lock returns (a lock token), so skipping the lock is hard to do by accident. The live portfolio is kept apart from any market scenario's (SEC-31).
 \item[Implemented By:] \progname{} server, in \path{wallet/}
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -854,7 +854,7 @@ There is no separate encryption module. HTTPS comes with the hosting. The hostin
 \begin{description}
 \item[Secrets:] The live market data: the asset list, the latest prices, how old each price is, and when the market is open.
 \item[Services:] Keeps every tradable stock's price up to date while the market is open, and marks a price as delayed when it is too old. Gives other modules the assets and their current prices, and serves the asset list to the phone, and the provider's usage to the team.
-\item[Rationale:] Users trade at real prices (FR32), all in one currency (FR29, SEC-27). Fetching them on the server, once a minute while the market is open, keeps within the provider's request limits (SC4) and gives every user the same price. That rate may change with the provider (SRS LC3). While the market is open, a price older than the staleness limit is marked delayed (FR33), so Trading can refuse it (FR39). Other modules get read-only copies, never rows, so none can change a price by accident. The market's hours are part of this secret, not a module of their own, because they decide both when prices are fetched and when a price counts as delayed. At Revision~0, when a stock splits, Market adjusts its past prices and \mref{mTrading} Trading adjusts the holdings in that stock. Both happen in one transaction, so the split changes no portfolio value (SEC-28).
+\item[Rationale:] Users trade at real prices (FR20), all in one currency (FR19, SEC-27). Fetching them on the server, once a minute while the market is open, keeps within the provider's request limits (SC4) and gives every user the same price. That rate may change with the provider (SRS LC3). While the market is open, a price older than the staleness limit is marked delayed (FR20), so Trading can refuse it (FR24). Other modules get read-only copies, never rows, so none can change a price by accident. The market's hours are part of this secret, not a module of their own, because they decide both when prices are fetched and when a price counts as delayed. At Revision~0, when a stock splits, Market adjusts its past prices and \mref{mTrading} Trading adjusts the holdings in that stock. Both happen in one transaction, so the split changes no portfolio value (SEC-28).
 \item[Implemented By:] \progname{} server, in \path{market/}
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -869,12 +869,12 @@ There is no separate encryption module. HTTPS comes with the hosting. The hostin
   \mref{mGoals} Goals and \mref{mSocial} Social read-only copies of each
   day's total.
 \item[Rationale:] Rewards are calculated on the server (SEC-24), using the
-  earning rate, plausibility limit and daily cap from Constants (FR13, FR17,
-  FR18). Activity locks the live portfolio before reading earlier payments,
+  earning rate, plausibility limit and daily cap from Constants (FR9, FR11,
+  FR12). Activity locks the live portfolio before reading earlier payments,
   pays only the difference, and commits totals and payments together
   (SEC-19, SEC-22). The reply
   includes whether a total counted, so Screens can show an excluded day
-  (FR17). 
+  (FR11). 
 \item[Implemented By:] \progname{} server, in \path{activity/}
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -883,8 +883,8 @@ There is no separate encryption module. HTTPS comes with the hosting. The hostin
 
 \begin{description}
 \item[Secrets:] The trade rules: buying, selling, holdings and portfolio value.
-\item[Services:] Buys and sells whole shares at the current price (FR35, FR36), and queues a trade asked for while the market is closed, to run at the first price after it opens (FR40). Refuses a trade that is not allowed, such as one on a price that is out of date, without enough currency, or before the user has accepted the simulation notice (FR34). Applies each trade request once, and values the user's holdings (FR41, FR42). At Revision~0, it also gives \mref{mLearning} Learning read-only copies of the user's holdings and trades.
-\item[Rationale:] A trade changes the balance and the shares together, so Trading pays through Wallet in the same transaction as it saves the shares and the trade (FR37). A trade made while the market is open runs only at the price the user confirmed (SEC-29), and never on an out-of-date one (FR39). A queued trade runs at the first price after the open, which the user is told when they queue it (FR40). Each request carries an ID from the phone (an idempotency key), so a retry over a bad connection never trades twice (FR38, NFR6). Values use exact decimals (NFR1). The proof of concept only buys, and refuses a buy while the market is closed. Selling (FR36), queuing (FR40) and the notice check (FR34) come at Revision~0. So do trading in and valuing a scenario's portfolio at the prices \mref{mScenarios} Scenarios hands Trading, which it accepts only with the lock on that portfolio (SEC-31).
+\item[Services:] Buys and sells whole shares at the current price (FR22), and queues a trade asked for while the market is closed, to run at the first price after it opens (FR25). Refuses a trade that is not allowed, such as one on a price that is out of date, without enough currency, or before the user has accepted the simulation notice (FR21). Applies each trade request once, and values the user's holdings (FR27). At Revision~0, it also gives \mref{mLearning} Learning read-only copies of the user's holdings and trades.
+\item[Rationale:] A trade changes the balance and the shares together, so Trading pays through Wallet in the same transaction as it saves the shares and the trade (FR23). A trade made while the market is open runs only at the price the user confirmed (SEC-29), and never on an out-of-date one (FR24). A queued trade runs at the first price after the open, which the user is told when they queue it (FR25). Each request carries an ID from the phone (an idempotency key), so a retry over a bad connection never trades twice (FR23, NFR6). Values use exact decimals (NFR1). The proof of concept only buys, and refuses a buy while the market is closed. Selling (FR22), queuing (FR25) and the notice check (FR21) come at Revision~0. So do trading in and valuing a scenario's portfolio at the prices \mref{mScenarios} Scenarios hands Trading, which it accepts only with the lock on that portfolio (SEC-31).
 \item[Implemented By:] \progname{} server, in \path{trading/}
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -905,7 +905,7 @@ the MIS specifies them at Revision~0.
 \begin{description}
 \item[Secrets:] The rules for goals, streaks, rest days and milestones.
 \item[Services:] Keeps each user's daily activity goals and rest days. Works out the user's streak and the milestones they have reached, and serves them to the phone. Gives Social only what the user may share.
-\item[Rationale:] A goal is the user's own choice. It is optional (FR20), changes only when the user confirms it (FR21), and takes effect the next day (FR19), so a day's goal can't move once the day has started. The streak follows the SRS's formal definition (FR22). It is worked out from \mref{mActivity} Activity's daily totals, the goals in effect and the rest days (FR23), rather than kept as a counter that each sync adds to. A total that arrives late (SEC-20), or a rest day marked after that day's totals were sent, then gives the right streak without a fix-up. Each milestone is recorded with the date it was reached, so it is shown only once, even if a later sync lowers a day's total (FR25). Milestones of currency earned count the rewards that \mref{mWallet} Wallet has recorded, which Goals reads but never changes. A missed goal or an ended streak never costs currency or holdings and is never shown to anyone else (FR24), and no goal or milestone uses body weight or calories (FR26).
+\item[Rationale:] A goal is the user's own choice. It is optional (FR13), changes only when the user confirms it (FR13), and takes effect the next day (FR13), so a day's goal can't move once the day has started. The streak follows the SRS's formal definition (FR14). It is worked out from \mref{mActivity} Activity's daily totals, the goals in effect and the rest days (FR14), rather than kept as a counter that each sync adds to. A total that arrives late (SEC-20), or a rest day marked after that day's totals were sent, then gives the right streak without a fix-up. Each milestone is recorded with the date it was reached, so it is shown only once, even if a later sync lowers a day's total (FR16). Milestones of currency earned count the rewards that \mref{mWallet} Wallet has recorded, which Goals reads but never changes. A missed goal or an ended streak never costs currency or holdings and is never shown to anyone else (FR15), and no goal or milestone uses body weight or calories (FR17).
 \item[Implemented By:] \progname{} server, in \path{goals/}, after the proof of concept
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -914,8 +914,8 @@ the MIS specifies them at Revision~0.
 
 \begin{description}
 \item[Secrets:] The learning content, the knowledge checks and the rules that decide when investment feedback is given.
-\item[Services:] Serves the concept explanations and knowledge checks, marks the user's answers and keeps their learning progress. Works out feedback on the user's portfolio: what changed its value, how a trade changed its mix, and when one holding is too large a share of it. Gives Social only the knowledge checks the user has passed, the one kind of update from Learning that may be shared (FR65).
-\item[Rationale:] Explanations and knowledge checks are kept as data on the server, not written into the app, so administrators can add and correct them without a new release (FR58). Each explanation shows its source and the date it was last reviewed, and each explanation and knowledge-check answer is published only after a second team member reviews it (FR59), since users may later act on it with real money. Feedback uses only the user's own holdings and price changes, and shows the data it is based on (FR60). Learning reads these from \mref{mTrading} Trading as read-only copies, so it can't change a holding. Feedback explains what happened and never recommends buying or selling an asset (FR49). The limits that trigger feedback and the pass mark are SRS constants (FR52, FR54, FR57), kept in \mref{mConstants} Constants. Opening an explanation where its concept appears (FR51) is up to \mref{mScreens} Screens, so Learning holds no layout.
+\item[Services:] Serves the concept explanations and knowledge checks, marks the user's answers and keeps their learning progress. Works out feedback on the user's portfolio: what changed its value, how a trade changed its mix, and when one holding is too large a share of it. Gives Social only the knowledge checks the user has passed, the one kind of update from Learning that may be shared (FR40).
+\item[Rationale:] Explanations and knowledge checks are kept as data on the server, not written into the app, so administrators can add and correct them without a new release (FR38). Each explanation shows its source and the date it was last reviewed, and each explanation and knowledge-check answer is published only after a second team member reviews it (FR38), since users may later act on it with real money. Feedback uses only the user's own holdings and price changes, and shows the data it is based on (FR33). Learning reads these from \mref{mTrading} Trading as read-only copies, so it can't change a holding. Feedback explains what happened and never recommends buying or selling an asset (FR31). The limits that trigger feedback and the pass mark are SRS constants (FR33, FR35, FR37), kept in \mref{mConstants} Constants. Opening an explanation where its concept appears (FR32) is up to \mref{mScreens} Screens, so Learning holds no layout.
 \item[Implemented By:] \progname{} server, in \path{learning/}, after the proof of concept
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -925,7 +925,7 @@ the MIS specifies them at Revision~0.
 \begin{description}
 \item[Secrets:] What a user can share and with whom.
 \item[Services:] Keeps friend requests and friendships. Shares an update with the friends the user picks, after showing the user the update as those friends will see it, and serves each user a feed of their friends' updates, newest first. Stops showing an update once the user deletes it or removes that friend.
-\item[Rationale:] Two users become friends only when the one asked accepts (FR62). A user's statistics stay private until they share them, and then reach only the friends they chose (SEC-13, FR66). An update can only be one of the kinds the SRS lists (FR65). Social builds it from what \mref{mActivity} Activity, \mref{mGoals} Goals and \mref{mLearning} Learning give it, and does not use \mref{mWallet} Wallet or \mref{mTrading} Trading. Each of those three uses Wallet or Trading, so each gives Social only the kinds of update it may share, and a balance or a portfolio value can't end up in one. A single activity record can't either, since the server only has daily totals (SEC-10). A body measurement can't, since no kind of update holds one, and Social takes only usernames from \mref{mUsers} Users, never the profile (FR65, FR68). The update saved is the one the user previewed (FR67), so friends see exactly what the user agreed to share, and a streak that ends later is never shown as ended (FR24). Each update is kept once, and who may see it is checked each time a feed is served, so deleting it or removing a friend stops it showing at once (FR64, FR70, SEC-13). Social offers no way to rank users (FR71), since leaderboards would first need a change to the SRS (SRS LC5).
+\item[Rationale:] Two users become friends only when the one asked accepts (FR39). A user's statistics stay private until they share them, and then reach only the friends they chose (SEC-13, FR40). An update can only be one of the kinds the SRS lists (FR40). Social builds it from what \mref{mActivity} Activity, \mref{mGoals} Goals and \mref{mLearning} Learning give it, and does not use \mref{mWallet} Wallet or \mref{mTrading} Trading. Each of those three uses Wallet or Trading, so each gives Social only the kinds of update it may share, and a balance or a portfolio value can't end up in one. A single activity record can't either, since the server only has daily totals (SEC-10). A body measurement can't, since no kind of update holds one, and Social takes only usernames from \mref{mUsers} Users, never the profile (FR40, FR41). The update saved is the one the user previewed (FR40), so friends see exactly what the user agreed to share, and a streak that ends later is never shown as ended (FR15). Each update is kept once, and who may see it is checked each time a feed is served, so deleting it or removing a friend stops it showing at once (FR39, FR43, SEC-13). Social offers no way to rank users (FR44), since leaderboards would first need a change to the SRS (SRS LC5).
 \item[Implemented By:] \progname{} server, in \path{social/}, after the proof of concept
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -935,7 +935,7 @@ the MIS specifies them at Revision~0.
 \begin{description}
 \item[Secrets:] The number and selection of historical market scenarios, and where their past prices come from.
 \item[Services:] Lists the scenarios the user can practise in, with the dates each one replays. Starts a scenario in a portfolio of its own, moves it on one trading day each time the user continues, and trades in it at that day's closing prices.
-\item[Rationale:] A scenario must never touch the live balance or holdings, and nothing in the live market may touch a scenario's, such as the sale when an asset is removed, which sells only live holdings (FR31, FR45, SEC-31). So a scenario starts in its own \mref{mWallet} Wallet portfolio, with \texttt{SCENARIO\_START\_BALANCE} and no holdings (FR46), and trades through \mref{mTrading} Trading at the replayed day's closing prices (FR47). One set of trade rules, such as buying only whole shares and never spending more than the balance, then serves both markets, instead of a second copy that could drift from the first. Scenarios hands Trading the replayed day's prices, to trade in and to value the scenario's portfolio, so Trading doesn't need to know how a scenario replays. Trading checks market hours and price age only on a price it reads from \mref{mMarket} Market, since those rules apply only to the live market (FR33, FR39, FR40). It takes a handed price only with the lock on a scenario's portfolio, which Wallet gives only for a scenario (a lock token), so the live portfolio always trades at the live price (SEC-29, SEC-31). The assets are ones Market keeps, so a stock is named the same way in both. Market keeps an asset after it is removed from the live market, so a removal doesn't change a scenario's assets (FR31). Past prices are stored with each scenario, and a scenario is offered only once its data has a price for every asset on every trading day (SEC-32), so a replay never stops on a missing day. How many scenarios there are, and where their prices come from, depend on the cost of historical data (SRS LC4), so both are hidden here. Every scenario screen shows that it is a scenario and the dates it replays (FR48), which \mref{mScreens} Screens displays.
+\item[Rationale:] A scenario must never touch the live balance or holdings, and nothing in the live market may touch a scenario's, such as the sale when an asset is removed, which sells only live holdings (FR26, FR29, SEC-31). So a scenario starts in its own \mref{mWallet} Wallet portfolio, with \texttt{SCENARIO\_START\_BALANCE} and no holdings (FR29), and trades through \mref{mTrading} Trading at the replayed day's closing prices (FR29). One set of trade rules, such as buying only whole shares and never spending more than the balance, then serves both markets, instead of a second copy that could drift from the first. Scenarios hands Trading the replayed day's prices, to trade in and to value the scenario's portfolio, so Trading doesn't need to know how a scenario replays. Trading checks market hours and price age only on a price it reads from \mref{mMarket} Market, since those rules apply only to the live market (FR20, FR24, FR25). It takes a handed price only with the lock on a scenario's portfolio, which Wallet gives only for a scenario (a lock token), so the live portfolio always trades at the live price (SEC-29, SEC-31). The assets are ones Market keeps, so a stock is named the same way in both. Market keeps an asset after it is removed from the live market, so a removal doesn't change a scenario's assets (FR26). Past prices are stored with each scenario, and a scenario is offered only once its data has a price for every asset on every trading day (SEC-32), so a replay never stops on a missing day. How many scenarios there are, and where their prices come from, depend on the cost of historical data (SRS LC4), so both are hidden here. Every scenario screen shows that it is a scenario and the dates it replays (FR30), which \mref{mScreens} Screens displays.
 \item[Implemented By:] \progname{} server, in \path{scenarios/}, after the proof of concept
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -945,7 +945,7 @@ the MIS specifies them at Revision~0.
 \begin{description}
 \item[Secrets:] How consent, data export and account deletion are carried out.
 \item[Services:] Records the user's consent to read their health data, and its withdrawal. Gives the user a copy of the personal data stored about them, and deletes their account and all its data once they confirm.
-\item[Rationale:] The user can download their data (FR9), delete their account from the app after confirming that it can't be undone (FR10, FR11, SEC-18), and withdraw consent to read their health data (FR76, SEC-9). These rules change with the law and the app stores' policies (SC6), so they are kept in one module, apart from the features whose data they act on. Privacy doesn't use those features. Instead, at Revision~0 each module's plug-in will also say what personal data it keeps, and how to export and delete it, through \mref{mPlugins} Plugins (the plug-in pattern). Every plug-in must say this, even when its module keeps none, so a new module can't be left out of an export or a deletion. \mref{mControl} Control hands Privacy the plug-ins when it builds the server, as it does for the health check, so Privacy never names a module or reads another module's tables. Privacy deletes the user's data on the server at once. A backup can't be changed, so the hosting keeps each one for no longer than \texttt{DATA\_DELETION\_PERIOD}, and the deletion reaches the backups in time too (SEC-18, SEC-26). On the phone, \mref{mSync} Sync Service reads no health data before consent is given, and stops as soon as it is withdrawn, without waiting for the server (SEC-9).
+\item[Rationale:] The user can download their data (FR7), delete their account from the app after confirming that it can't be undone (FR8, SEC-18), and withdraw consent to read their health data (FR47, SEC-9). These rules change with the law and the app stores' policies (SC6), so they are kept in one module, apart from the features whose data they act on. Privacy doesn't use those features. Instead, at Revision~0 each module's plug-in will also say what personal data it keeps, and how to export and delete it, through \mref{mPlugins} Plugins (the plug-in pattern). Every plug-in must say this, even when its module keeps none, so a new module can't be left out of an export or a deletion. \mref{mControl} Control hands Privacy the plug-ins when it builds the server, as it does for the health check, so Privacy never names a module or reads another module's tables. Privacy deletes the user's data on the server at once. A backup can't be changed, so the hosting keeps each one for no longer than \texttt{DATA\_DELETION\_PERIOD}, and the deletion reaches the backups in time too (SEC-18, SEC-26). On the phone, \mref{mSync} Sync Service reads no health data before consent is given, and stops as soon as it is withdrawn, without waiting for the server (SEC-9).
 \item[Implemented By:] \progname{} server, in \path{privacy/}, after the proof of concept
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -966,7 +966,7 @@ the MIS specifies them at Revision~0.
 \begin{description}
 \item[Secrets:] The layout and appearance of the app's screens.
 \item[Services:] Displays daily activity totals, earned virtual currency, available balance, stock prices, simulated purchases and portfolio holdings. Accepts user input, such as selecting a stock or entering the number of shares to purchase, and displays confirmations and error messages. The proof of concept has one demo screen, which shows today's steps and what they earned, the balance, one stock to buy and the user's holdings. At Revision~0, the seven Figma-designed screens replace it: Home Dashboard, Stock Market, Stock Details, Buy Stock, Review Purchase, Purchase Successful and My Portfolio. Further screens then cover the account, activity and goals, learning, social, market scenario, reminder settings and privacy settings.
-\item[Rationale:] The interface is expected to change based on usability testing (NFR2), so its appearance and wording are kept in one module (\acref{acScreens}). Screens gets today's steps and their result from \mref{mSync} Sync Service, and the server's other replies through \mref{mAPI} API Service. It does not calculate activity rewards, currency balances or trade results, since these decisions belong to the server (SEC-24). Every portfolio value and return is labelled as simulated (FR43), and gains and losses use signs or text rather than colour alone (FR44). Stock prices include their timestamps and indicate when they are delayed (FR33). At Revision~0, the interface shows the health notice before the first read (FR14) and the simulation notice before the first trade (FR34). The layouts must also remain usable at \texttt{MAX\_TEXT\_SCALE} (NFR8). Keeping presentation separate from the services allows the team to change the design without affecting the underlying functionality (NFR3).
+\item[Rationale:] The interface is expected to change based on usability testing (NFR2), so its appearance and wording are kept in one module (\acref{acScreens}). Screens gets today's steps and their result from \mref{mSync} Sync Service, and the server's other replies through \mref{mAPI} API Service. It does not calculate activity rewards, currency balances or trade results, since these decisions belong to the server (SEC-24). Every portfolio value and return is labelled as simulated (FR28), and gains and losses use signs or text rather than colour alone (FR28). Stock prices include their timestamps and indicate when they are delayed (FR20). At Revision~0, the interface shows the health notice before the first read (FR10) and the simulation notice before the first trade (FR21). The layouts must also remain usable at \texttt{MAX\_TEXT\_SCALE} (NFR8). Keeping presentation separate from the services allows the team to change the design without affecting the underlying functionality (NFR3).
 \item[Implemented By:] \progname{} app, in \path{app/App.tsx} and \path{app/screens/}, based on the Figma mockups in Figure~\ref{FigUIMockups}
 \item[Type of Module:] Abstract Object
 \end{description}
@@ -996,7 +996,7 @@ through the Device Service.
 
 Only enabled reminder types are sent, and only within the user's chosen periods. If no periods have been chosen, uses \texttt{DEFAULT\_REMINDER\_PERIOD}. Cancels or reschedules pending reminders when settings change and tracks handled events to avoid repeating the same reminder. Notification content excludes health data, balances and portfolio values unless the user has explicitly enabled their inclusion.
 \item[Rationale:] The user controls reminder types and delivery periods
-(FR72 to FR75). Keeping these rules in one module lets them change without changing the screens or the operating system calls. Reminders are created on the phone, with no external push notification service. When a reminder needs new data, the module evaluates it the next time the app runs, either in the background or when the user opens it. This follows the SRS without assuming the app can run continuously. Generic notification content protects the user's private information by default (SEC-34).
+(FR45 and FR46). Keeping these rules in one module lets them change without changing the screens or the operating system calls. Reminders are created on the phone, with no external push notification service. When a reminder needs new data, the module evaluates it the next time the app runs, either in the background or when the user opens it. This follows the SRS without assuming the app can run continuously. Generic notification content protects the user's private information by default (SEC-34).
 
 \item[Implemented By:] \progname{} app, after the proof of concept,
 at Revision~0. The PoC does not include reminders.
@@ -1041,7 +1041,7 @@ at Revision~0. The PoC does not include reminders.
 \begin{description}
 \item[Secrets:] How the app communicates with the server.
 \item[Services:] Provides a common interface for sending requests and receiving JSON responses from the \progname{} server. Sends daily activity totals, retrieves virtual currency balances, stock prices and portfolio information, and submits simulated trade requests. Converts successful responses and server refusals into results that other app modules can handle consistently. At Revision~0, attaches the user's session token to authenticated requests and handles expired or invalid sessions.
-\item[Rationale:] The server address, authentication and retry behaviour may change (\acref{acAPI}), so they are hidden behind one interface rather than implemented separately in each screen (NFR3). \mref{mScreens} Screens and \mref{mSync} Sync Service use API Service without needing to know how the requests are sent. A deployed server is reached only over HTTPS (SEC-16). The proof of concept talks to a server on the local network over HTTP. Amounts received from the server remain exact decimal text, as defined by \mref{mJSON} JSON Format, to avoid precision loss (NFR1, SEC-30). Server refusals are returned consistently so Screens can display an appropriate message (SEC-25). Each trade request has a unique request ID that is reused if the request is retried, allowing the server to prevent duplicate trades (FR38, NFR6). At Revision~0, API Service uses \mref{mDevice} Device Service to store and retrieve the session token securely (SEC-39). The proof of concept uses the server's built-in demo user and does not yet require authenticated sessions.
+\item[Rationale:] The server address, authentication and retry behaviour may change (\acref{acAPI}), so they are hidden behind one interface rather than implemented separately in each screen (NFR3). \mref{mScreens} Screens and \mref{mSync} Sync Service use API Service without needing to know how the requests are sent. A deployed server is reached only over HTTPS (SEC-16). The proof of concept talks to a server on the local network over HTTP. Amounts received from the server remain exact decimal text, as defined by \mref{mJSON} JSON Format, to avoid precision loss (NFR1, SEC-30). Server refusals are returned consistently so Screens can display an appropriate message (SEC-25). Each trade request has a unique request ID that is reused if the request is retried, allowing the server to prevent duplicate trades (FR23, NFR6). At Revision~0, API Service uses \mref{mDevice} Device Service to store and retrieve the session token securely (SEC-39). The proof of concept uses the server's built-in demo user and does not yet require authenticated sessions.
 \item[Implemented By:] \progname{} app, in \path{app/services/api/}
 \item[Type of Module:] Library
 \end{description}
@@ -1093,88 +1093,59 @@ operational checks described in the SRS and VnV Plan.
 \bottomrule
 \endlastfoot
 \multicolumn{2}{@{}l}{\textbf{Accounts and profile}}\\*
-FR1 -- Create an account & \mref{mUsers}, \mref{mScreens}\\ % FR_AcctCreate
-FR2 -- Confirm minimum age & \mref{mUsers}, \mref{mConstants}, \mref{mScreens}\\ % FR_AcctAgeConfirm
-FR3 -- Choose a unique username & \mref{mUsers}, \mref{mScreens}\\ % FR_AcctUsername
-FR4 -- Sign in & \mref{mUsers}, \mref{mAPI}, \mref{mScreens}\\ % FR_AcctSignIn
-FR5 -- Sign out of one or all sessions & \mref{mUsers}, \mref{mAPI}, \mref{mDevice}, \mref{mScreens}\\ % FR_AcctSignOut
-FR6 -- Reset a password & \mref{mUsers}, \mref{mEmail}, \mref{mScreens}\\ % FR_AcctResetPassword
-FR7 -- View and edit a profile & \mref{mUsers}, \mref{mScreens}\\ % FR_AcctEditProfile
-FR8 -- Keep body measurements optional & \mref{mUsers}, \mref{mScreens}\\ % FR_AcctBodyOptional
-FR9 -- Download personal data & \mref{mPrivacy}, \mref{mPlugins}, \mref{mScreens}\\ % FR_AcctDownloadData
-FR10 -- Confirm account deletion & \mref{mPrivacy}, \mref{mScreens}\\ % FR_AcctDeleteConfirm
-FR11 -- Delete an account & \mref{mPrivacy}, \mref{mPlugins}, \mref{mUsers}, \mref{mDB}, \mref{mScreens}\\ % FR_AcctDelete
+FR1 -- Create an account & \mref{mUsers}, \mref{mScreens}\\ % FR_CreateAccount
+FR2 -- Confirm minimum age & \mref{mUsers}, \mref{mConstants}, \mref{mScreens}\\ % FR_ConfirmMinimumAge
+FR3 -- Sign in & \mref{mUsers}, \mref{mAPI}, \mref{mScreens}\\ % FR_SignIn
+FR4 -- Sign out of one or all devices & \mref{mUsers}, \mref{mAPI}, \mref{mDevice}, \mref{mScreens}\\ % FR_SignOut
+FR5 -- Reset a password & \mref{mUsers}, \mref{mEmail}, \mref{mScreens}\\ % FR_ResetPassword
+FR6 -- View and edit a profile with optional height and weight & \mref{mUsers}, \mref{mScreens}\\ % FR_EditProfile
+FR7 -- Download personal data & \mref{mPrivacy}, \mref{mPlugins}, \mref{mScreens}\\ % FR_DownloadMyData
+FR8 -- Delete an account after confirming & \mref{mPrivacy}, \mref{mScreens}, \mref{mPlugins}, \mref{mUsers}, \mref{mDB}\\ % FR_DeleteAccount
 \multicolumn{2}{@{}l}{\textbf{Activity and rewards}}\\*
-FR12 -- Support the listed activity types & \mref{mActivity}, \mref{mHealth}, \mref{mConstants}, \mref{mSync}\\ % FR_ActTypes
-FR13 -- Earn currency from recorded activity & \mref{mActivity}, \mref{mWallet}, \mref{mHealth}, \mref{mSync}\\ % FR_ActEarn
-FR14 -- Acknowledge the health notice & \mref{mPrivacy}, \mref{mHealth}, \mref{mSync}, \mref{mActivity}, \mref{mScreens}\\ % FR_ActHealthNotice
-FR15 -- Earn without interacting during activity & \mref{mHealth}, \mref{mSync}, \mref{mActivity}\\ % FR_ActNoInteraction
-FR16 -- Treat absent activity as zero & \mref{mHealth}, \mref{mActivity}\\ % FR_ActNoData
-FR17 -- Exclude and identify implausible activity & \mref{mActivity}, \mref{mGoals}, \mref{mConstants}, \mref{mScreens}\\ % FR_ActPlausible
-FR18 -- Cap each day's reward & \mref{mActivity}, \mref{mWallet}, \mref{mConstants}, \mref{mClock}\\ % FR_ActDailyCap
-FR19 -- Set or change a daily goal & \mref{mGoals}, \mref{mClock}, \mref{mScreens}\\ % FR_ActGoal
-FR20 -- Make goals optional & \mref{mGoals}, \mref{mActivity}, \mref{mScreens}\\ % FR_ActGoalOptional
-FR21 -- Confirm goal changes & \mref{mGoals}, \mref{mScreens}\\ % FR_ActNoAutoGoal
-FR22 -- Show the current streak & \mref{mGoals}, \mref{mScreens}\\ % FR_ActStreak
-FR23 -- Allow rest days & \mref{mGoals}, \mref{mConstants}, \mref{mClock}, \mref{mScreens}\\ % FR_ActRestDay
-FR24 -- Do not penalize or share missed goals & \mref{mGoals}, \mref{mSocial}, \mref{mScreens}\\ % FR_ActNoPenalty
-FR25 -- Show milestones & \mref{mGoals}, \mref{mConstants}, \mref{mScreens}\\ % FR_ActMilestone
-FR26 -- Exclude weight and calories from rewards & \mref{mActivity}, \mref{mGoals}\\ % FR_ActNoWeightReward
-FR27 -- Show daily activity trends & \mref{mActivity}, \mref{mPrivacy}, \mref{mScreens}\\ % FR_ActTrends
+FR9 -- Earn currency from recorded activity & \mref{mActivity}, \mref{mHealth}, \mref{mConstants}, \mref{mSync}, \mref{mWallet}\\ % FR_EarnCurrencyFromActivity
+FR10 -- Acknowledge the health notice & \mref{mPrivacy}, \mref{mHealth}, \mref{mSync}, \mref{mActivity}, \mref{mScreens}\\ % FR_ShowHealthNotice
+FR11 -- Reject implausible activity & \mref{mActivity}, \mref{mGoals}, \mref{mConstants}, \mref{mScreens}\\ % FR_RejectImplausibleActivity
+FR12 -- Limit each day's currency & \mref{mActivity}, \mref{mWallet}, \mref{mConstants}, \mref{mClock}\\ % FR_LimitDailyCurrency
+FR13 -- Set an optional daily goal & \mref{mGoals}, \mref{mClock}, \mref{mScreens}, \mref{mActivity}\\ % FR_SetActivityGoal
+FR14 -- Show the streak with rest days & \mref{mGoals}, \mref{mScreens}, \mref{mConstants}, \mref{mClock}\\ % FR_ShowStreakWithRestDays
+FR15 -- No penalty for a missed goal & \mref{mGoals}, \mref{mSocial}, \mref{mScreens}\\ % FR_NoPenaltyForMissedGoal
+FR16 -- Show milestones & \mref{mGoals}, \mref{mConstants}, \mref{mScreens}\\ % FR_ShowMilestones
+FR17 -- No reward for weight or calories & \mref{mActivity}, \mref{mGoals}\\ % FR_NoRewardForWeightOrCalories
+FR18 -- Show daily activity trends & \mref{mActivity}, \mref{mPrivacy}, \mref{mScreens}\\ % FR_ShowActivityTrends
 \multicolumn{2}{@{}l}{\textbf{Market and portfolio}}\\*
-FR28 -- Offer the minimum number of stocks & \mref{mMarket}, \mref{mConstants}\\ % FR_MktAssetCount
-FR29 -- Use one quote currency & \mref{mMarket}, \mref{mProviders}, \mref{mConstants}\\ % FR_MktOneCurrency
-FR30 -- Administer the live asset list & \mref{mMarket}\\ % FR_MktUpdateAssets
-FR31 -- Sell holdings of a removed asset & \mref{mMarket}, \mref{mTrading}, \mref{mWallet}, \mref{mScreens}\\ % FR_MktRemovedHoldings
-FR32 -- Use the latest real market prices & \mref{mMarket}, \mref{mProviders}\\ % FR_MktRealPrices
-FR33 -- Show price times and delayed prices & \mref{mMarket}, \mref{mClock}, \mref{mConstants}, \mref{mScreens}\\ % FR_MktPriceAge
-FR34 -- Acknowledge the simulation notice & \mref{mTrading}, \mref{mUsers}, \mref{mScreens}\\ % FR_MktSimNotice
-FR35 -- Buy whole shares & \mref{mTrading}, \mref{mWallet}, \mref{mScreens}\\ % FR_MktBuy
-FR36 -- Sell whole shares & \mref{mTrading}, \mref{mWallet}, \mref{mScreens}\\ % FR_MktSell
-FR37 -- Apply a trade completely or not at all & \mref{mTrading}, \mref{mWallet}, \mref{mDB}\\ % FR_MktAtomicTrade
-FR38 -- Apply each trade request once & \mref{mTrading}, \mref{mWallet}, \mref{mAPI}\\ % FR_MktNoDuplicate
-FR39 -- Refuse trades at stale prices & \mref{mTrading}, \mref{mMarket}, \mref{mClock}, \mref{mConstants}\\ % FR_MktNoStaleTrade
-FR40 -- Queue trades while the market is closed & \mref{mTrading}, \mref{mMarket}, \mref{mClock}, \mref{mScreens}\\ % FR_MktQueueClosed
-FR41 -- Show holdings & \mref{mTrading}, \mref{mScreens}\\ % FR_MktHoldings
-FR42 -- Show portfolio value & \mref{mTrading}, \mref{mMarket}, \mref{mScreens}\\ % FR_MktPortfolioValue
-FR43 -- Label simulated values & \mref{mScreens}\\ % FR_MktLabelReturns
-FR44 -- Use signs or text for gains and losses & \mref{mScreens}\\ % FR_MktGainLossLabel
-FR45 -- Practise in an isolated market scenario & \mref{mScenarios}, \mref{mTrading}, \mref{mWallet}\\ % FR_MktScenario
-FR46 -- Initialize a scenario portfolio & \mref{mScenarios}, \mref{mWallet}, \mref{mConstants}\\ % FR_MktScenarioStart
-FR47 -- Advance a scenario one trading day & \mref{mScenarios}, \mref{mTrading}, \mref{mScreens}\\ % FR_MktScenarioAdvance
-FR48 -- Label scenario screens and dates & \mref{mScenarios}, \mref{mScreens}\\ % FR_MktScenarioLabel
-FR49 -- Avoid asset recommendations & \mref{mLearning}, \mref{mScreens}\\ % FR_MktNoRecommend
+FR19 -- Offer tradable assets in one currency & \mref{mMarket}, \mref{mConstants}, \mref{mProviders}\\ % FR_OfferTradableAssets
+FR20 -- Show real prices and their age & \mref{mMarket}, \mref{mProviders}, \mref{mClock}, \mref{mConstants}, \mref{mScreens}\\ % FR_ShowRealPrices
+FR21 -- Acknowledge the simulation notice & \mref{mTrading}, \mref{mUsers}, \mref{mScreens}\\ % FR_ShowSimulationNotice
+FR22 -- Buy and sell whole shares & \mref{mTrading}, \mref{mWallet}, \mref{mScreens}\\ % FR_BuyAndSellShares
+FR23 -- Record each trade fully and once & \mref{mTrading}, \mref{mWallet}, \mref{mDB}, \mref{mAPI}\\ % FR_RecordTradeFullyAndOnce
+FR24 -- Refuse trades at old prices & \mref{mTrading}, \mref{mMarket}, \mref{mClock}, \mref{mConstants}\\ % FR_NoTradeOnOldPrice
+FR25 -- Queue trades while the market is closed & \mref{mTrading}, \mref{mMarket}, \mref{mClock}, \mref{mScreens}\\ % FR_QueueTradeWhenMarketClosed
+FR26 -- Update the market asset list & \mref{mMarket}, \mref{mTrading}, \mref{mWallet}, \mref{mScreens}\\ % FR_UpdateMarketAssets
+FR27 -- Show holdings and portfolio value & \mref{mTrading}, \mref{mScreens}, \mref{mMarket}\\ % FR_ShowPortfolio
+FR28 -- Label simulated values and gains or losses & \mref{mScreens}\\ % FR_LabelSimulatedValuesAndGainLoss
+FR29 -- Practise in a market scenario & \mref{mScenarios}, \mref{mTrading}, \mref{mWallet}, \mref{mConstants}, \mref{mScreens}\\ % FR_PracticeMarketScenario
+FR30 -- Label scenario screens and dates & \mref{mScenarios}, \mref{mScreens}\\ % FR_LabelScenarioScreens
+FR31 -- Avoid asset recommendations & \mref{mLearning}, \mref{mScreens}\\ % FR_NoAssetRecommendation
 \multicolumn{2}{@{}l}{\textbf{Learning and feedback}}\\*
-FR50 -- Explain core concepts & \mref{mLearning}, \mref{mScreens}\\ % FR_LearnExplainConcept
-FR51 -- Open explanations where concepts appear & \mref{mLearning}, \mref{mScreens}, \mref{mNavigation}\\ % FR_LearnInPlace
-FR52 -- Explain portfolio value changes & \mref{mLearning}, \mref{mTrading}, \mref{mConstants}, \mref{mScreens}\\ % FR_LearnValueChange
-FR53 -- Explain a trade's portfolio effect & \mref{mLearning}, \mref{mTrading}, \mref{mScreens}\\ % FR_LearnTradeEffect
-FR54 -- Explain diversification when concentrated & \mref{mLearning}, \mref{mTrading}, \mref{mConstants}, \mref{mScreens}\\ % FR_LearnConcentration
-FR55 -- Provide knowledge checks & \mref{mLearning}, \mref{mScreens}\\ % FR_LearnKnowledgeCheck
-FR56 -- Explain knowledge-check answers & \mref{mLearning}, \mref{mScreens}\\ % FR_LearnCheckResult
-FR57 -- Show learning progress & \mref{mLearning}, \mref{mConstants}, \mref{mScreens}\\ % FR_LearnProgress
-FR58 -- Administer learning content & \mref{mLearning}\\ % FR_LearnUpdateContent
-FR59 -- Review and identify learning sources & \mref{mLearning}, \mref{mScreens}\\ % FR_LearnReviewed
-FR60 -- Show the basis of portfolio feedback & \mref{mLearning}, \mref{mTrading}, \mref{mScreens}\\ % FR_LearnFeedbackBasis
+FR32 -- Explain core concepts where they appear & \mref{mLearning}, \mref{mScreens}, \mref{mNavigation}\\ % FR_ExplainCoreConcepts
+FR33 -- Explain portfolio value changes & \mref{mLearning}, \mref{mTrading}, \mref{mConstants}, \mref{mScreens}\\ % FR_ExplainPortfolioChange
+FR34 -- Explain a trade's portfolio effect & \mref{mLearning}, \mref{mTrading}, \mref{mScreens}\\ % FR_ShowTradeEffect
+FR35 -- Explain diversification when concentrated & \mref{mLearning}, \mref{mTrading}, \mref{mConstants}, \mref{mScreens}\\ % FR_ExplainDiversification
+FR36 -- Provide knowledge checks with results & \mref{mLearning}, \mref{mScreens}\\ % FR_KnowledgeChecksWithResults
+FR37 -- Show learning progress & \mref{mLearning}, \mref{mConstants}, \mref{mScreens}\\ % FR_ShowLearningProgress
+FR38 -- Update learning content & \mref{mLearning}, \mref{mScreens}\\ % FR_UpdateLearningContent
 \multicolumn{2}{@{}l}{\textbf{Social feed}}\\*
-FR61 -- Send friend requests & \mref{mSocial}, \mref{mUsers}, \mref{mScreens}\\ % FR_SocialRequest
-FR62 -- Accept friendships explicitly & \mref{mSocial}, \mref{mUsers}, \mref{mScreens}\\ % FR_SocialAccept
-FR63 -- Decline friend requests & \mref{mSocial}, \mref{mScreens}\\ % FR_SocialDecline
-FR64 -- Remove a friend & \mref{mSocial}, \mref{mUsers}, \mref{mScreens}\\ % FR_SocialRemove
-FR65 -- Share only the listed update kinds & \mref{mSocial}, \mref{mActivity}, \mref{mGoals}, \mref{mLearning}, \mref{mScreens}\\ % FR_SocialShare
-FR66 -- Choose an update's viewers & \mref{mSocial}, \mref{mScreens}\\ % FR_SocialChooseFriends
-FR67 -- Preview an update before sharing & \mref{mSocial}, \mref{mScreens}\\ % FR_SocialPreview
-FR68 -- Exclude body measurements and records & \mref{mSocial}\\ % FR_SocialNoBody
-FR69 -- Show the newest friend updates first & \mref{mSocial}, \mref{mScreens}\\ % FR_SocialFeed
-FR70 -- Delete a shared update & \mref{mSocial}, \mref{mScreens}\\ % FR_SocialDeleteUpdate
-FR71 -- Do not rank users & \mref{mSocial}, \mref{mScreens}\\ % FR_SocialNoRanking
+FR39 -- Manage friends & \mref{mSocial}, \mref{mUsers}, \mref{mScreens}\\ % FR_ManageFriends
+FR40 -- Share an update with chosen friends & \mref{mSocial}, \mref{mActivity}, \mref{mGoals}, \mref{mLearning}, \mref{mScreens}\\ % FR_ShareUpdateWithChosenFriends
+FR41 -- No body data in shared updates & \mref{mSocial}\\ % FR_NoBodyDataInSharedUpdates
+FR42 -- Show the social feed & \mref{mSocial}, \mref{mScreens}\\ % FR_ShowSocialFeed
+FR43 -- Delete a shared update & \mref{mSocial}, \mref{mScreens}\\ % FR_DeleteSharedUpdate
+FR44 -- Do not rank users & \mref{mSocial}, \mref{mScreens}\\ % FR_NoUserRanking
 \multicolumn{2}{@{}l}{\textbf{Reminders and settings}}\\*
-FR72 -- Choose reminder periods & \mref{mReminders}, \mref{mDevice}, \mref{mScreens}\\ % FR_RemindPeriods
-FR73 -- Deliver only within chosen periods & \mref{mReminders}, \mref{mDevice}, \mref{mClock}, \mref{mConstants}\\ % FR_RemindInPeriods
-FR74 -- Enable or disable each reminder type & \mref{mReminders}, \mref{mDevice}, \mref{mScreens}\\ % FR_RemindTypes
-FR75 -- Deliver reminders when the app runs & \mref{mReminders}, \mref{mDevice}, \mref{mSync}\\ % FR_RemindSend
-FR76 -- Withdraw health-data consent & \mref{mPrivacy}, \mref{mHealth}, \mref{mSync}, \mref{mScreens}\\ % FR_SetWithdrawConsent
-FR77 -- Show health permissions and their limits & \mref{mHealth}, \mref{mScreens}\\ % FR_SetPermissionList
+FR45 -- Choose reminder times & \mref{mReminders}, \mref{mDevice}, \mref{mScreens}, \mref{mClock}, \mref{mConstants}\\ % FR_ChooseReminderTimes
+FR46 -- Send the chosen reminder types & \mref{mReminders}, \mref{mDevice}, \mref{mScreens}, \mref{mSync}\\ % FR_SendChosenReminderTypes
+FR47 -- Withdraw health data consent & \mref{mPrivacy}, \mref{mHealth}, \mref{mSync}, \mref{mScreens}\\ % FR_WithdrawHealthDataConsent
+FR48 -- Show health permissions & \mref{mHealth}, \mref{mScreens}\\ % FR_ShowHealthPermissions
 \addlinespace
 \multicolumn{2}{@{}l}{\textbf{Nonfunctional requirements}}\\*
 NFR1 -- Accuracy & \mref{mWallet}, \mref{mTrading}, \mref{mActivity}, \mref{mJSON}, \mref{mConstants}\\ % NFR_Accuracy
@@ -1500,7 +1471,7 @@ pays only what is still owed (SEC-19). API Service waits ten seconds for the
 reply and does not retry. A buy is
 \texttt{POST /v1/me/trades}, with a request ID that the phone makes and the
 price the user saw. The server applies each request ID once: a repeat gets the
-first reply back, with status 200 instead of 201 (FR38).
+first reply back, with status 200 instead of 201 (FR23).
 
 A refused request gets an HTTP status and a body whose \texttt{detail} holds a
 \texttt{code} and a \texttt{message}, such as 409 and
@@ -1528,7 +1499,7 @@ that asset.
 
 \progname{} keeps its data in one relational database on the server, reached
 only through \mref{mDB} Database. One database lets a trade save its payment
-and its shares in one transaction (FR37). The server's copy of a balance or a
+and its shares in one transaction (FR23). The server's copy of a balance or a
 holding is the one that counts (SEC-24). Individual activity records stay on
 the phone, in its health platform, and only daily totals reach the server
 (SEC-10).
@@ -1594,7 +1565,7 @@ a primary key and FK a foreign key.}
 
 \item[A value that can be calculated is not stored.] An asset's current price
   is its price with the latest time, and a portfolio's value is calculated from
-  its holdings and the current prices when it is asked for (FR42). Neither can
+  its holdings and the current prices when it is asked for (FR27). Neither can
   then be out of date. The balance is the one exception. It is stored, so that
   a trade can check it quickly, and it always equals the sum of the portfolio's
   balance changes (SEC-22).
@@ -1605,10 +1576,10 @@ a primary key and FK a foreign key.}
 
 \item[Every time has its time zone.] A time is stored with its time zone, so
   times from the server, the provider and users in different places compare
-  correctly (FR33).
+  correctly (FR20).
 
 \item[Identifiers are UUIDs.] The phone can then make a trade's request ID
-  without asking the server (FR38). Prices and provider requests use a counter,
+  without asking the server (FR23). Prices and provider requests use a counter,
   since there are many of them and nothing outside the server refers to one.
 
 \item[History is added to, never edited.] A balance change and a trade are
@@ -1641,22 +1612,22 @@ important ones again on every write, so that a mistake in the code cannot save
 a row that breaks one.
 
 \begin{itemize}
-\item A balance is never below zero (FR37).
+\item A balance is never below zero (FR23).
 \item A user has at most one live portfolio.
 \item A balance change is never zero. It adds currency exactly when its reason
   is an activity reward, and it has an activity date exactly when its reason is
   an activity reward (SEC-19, SEC-22).
 \item Every price is above zero and in \texttt{QUOTE\_CURRENCY}, and an asset
-  has one price for each time the provider set one (FR29, SEC-27).
+  has one price for each time the provider set one (FR19, SEC-27).
 \item A portfolio has one trade for each request ID, so a repeated request
-  cannot trade twice (FR38).
+  cannot trade twice (FR23).
 \item A trade's cost is exactly its quantity times its price (NFR1), and each
-  trade points at the one balance change that paid for it (FR37).
+  trade points at the one balance change that paid for it (FR23).
 \item A holding is never below zero, and a portfolio has one holding for each
   asset.
 \item A user has one daily total for each day and activity type (SEC-10). Its
   step count is never below zero, and it counts for a reward exactly when it
-  is within \texttt{MAX\_DAILY\_STEPS} (FR17).
+  is within \texttt{MAX\_DAILY\_STEPS} (FR11).
 \item Every foreign key points at a row that exists.
 \end{itemize}
 
