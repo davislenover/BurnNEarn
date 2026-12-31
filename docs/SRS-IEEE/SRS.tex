@@ -3313,7 +3313,7 @@ document and in the Hazard Analysis (HA).
 \texttt{QUOTE\_CURRENCY} & US dollars (USD) & \rref{FR_OfferTradableAssets}, HA SEC-27\\
 \texttt{SCENARIO\_START\_BALANCE} & 10,000 & \rref{FR_PracticeMarketScenario}\\
 \texttt{QUOTE\_STALENESS\_LIMIT} & 15 minutes (G4) & \rref{FR_ShowRealPrices},
-  \rref{FR_NoTradeOnOldPrice}, HA SEC-2, SEC-3\\
+  \rref{FR_NoTradeOnOldPrice}, \nfrref{NFR_MarketDataOutage}, HA SEC-2, SEC-3\\
 \texttt{FEEDBACK\_THRESHOLD} & 5\% & \rref{FR_ExplainPortfolioChange}, \rref{FR_SendChosenReminderTypes}\\
 \texttt{CONCENTRATION\_LIMIT} & 50\% & \rref{FR_ExplainDiversification}\\
 \texttt{KNOWLEDGE\_CHECK\_\allowbreak PASS\_MARK} & 70\% & \rref{FR_ShowLearningProgress}\\
@@ -3329,20 +3329,20 @@ document and in the Hazard Analysis (HA).
 \texttt{MAX\_WORKOUT\_DURATION} & 12 hours & \rref{FR_RejectImplausibleActivity}, HA SEC-1\\
 \texttt{SESSION\_TIMEOUT} & 14 days & HA SEC-17\\
 \texttt{DATA\_DELETION\_PERIOD} & 30 days & HA SEC-18\\
-\texttt{SYNC\_LOOKBACK\_PERIOD} & 7 days & HA SEC-20\\
+\texttt{SYNC\_LOOKBACK\_PERIOD} & 7 days & \nfrref{NFR_OfflineActivityNotLost}, HA SEC-20\\
 \texttt{BACKUP\_INTERVAL} & 24 hours & HA SEC-26\\
 \texttt{VALUE\_TOLERANCE} & 0.01 currency units & \nfrref{NFR_Accuracy}, HA SEC-30\\
-\texttt{MIN\_TASK\_SUCCESS\_RATE} & 80\% & \nfrref{NFR_Usability}\\
-\texttt{CORE\_TASKS} & Read the steps for the day, check the currency earned, buy one share, and view the portfolio & \nfrref{NFR_Usability}, \nfrref{NFR_TaskCompletionTime}\\
+\texttt{MIN\_TASK\_SUCCESS\_RATE} & 80\% & \nfrref{NFR_Usability}, \nfrref{NFR_TaskCompletionTime}\\
+\texttt{CORE\_TASKS} & Read the steps for the day, check the currency earned, buy one share, and view the portfolio & \nfrref{NFR_Usability}, \nfrref{NFR_TaskCompletionTime}, \nfrref{NFR_ScreenReaderSupport}, \nfrref{NFR_ColourContrast}, \nfrref{NFR_TouchTargetSize}\\
 \texttt{MAX\_TASK\_TIME} & 3 minutes & \nfrref{NFR_TaskCompletionTime}\\
 \texttt{MIN\_SUS\_SCORE} & 68 & \nfrref{NFR_UserSatisfaction}\\
 \texttt{MIN\_TEXT\_CONTRAST} & 4.5 to 1, or 3 to 1 for large text & \nfrref{NFR_ColourContrast}\\
 \texttt{MIN\_TOUCH\_TARGET} & 44 by 44 points on iOS and 48 by 48 density independent pixels on Android & \nfrref{NFR_TouchTargetSize}\\
 \texttt{MAX\_START\_TIME} & 5 seconds & \nfrref{NFR_AppStartTime}\\
 \texttt{MAX\_CHANGE\_EFFORT} & 25\% & \nfrref{NFR_Maintainability}\\
-\texttt{MAX\_RESPONSE\_TIME} & 3 seconds & \nfrref{NFR_Performance}\\
-\texttt{MIN\_RESPONSE\_RATE} & 95\% & \nfrref{NFR_Performance}\\
-\texttt{RESPONSE\_TRIALS} & 30 & \nfrref{NFR_Performance}\\
+\texttt{MAX\_RESPONSE\_TIME} & 3 seconds & \nfrref{NFR_Performance}, \nfrref{NFR_ServerActionTime}\\
+\texttt{MIN\_RESPONSE\_RATE} & 95\% & \nfrref{NFR_Performance}, \nfrref{NFR_AppStartTime}, \nfrref{NFR_ServerActionTime}\\
+\texttt{RESPONSE\_TRIALS} & 30 & \nfrref{NFR_Performance}, \nfrref{NFR_AppStartTime}, \nfrref{NFR_ServerActionTime}\\
 \texttt{RELIABILITY\_TRIALS} & 20 & \nfrref{NFR_Reliability}\\
 \texttt{MAX\_TEXT\_SCALE} & 200\% & \nfrref{NFR_Accessibility}\\
 \texttt{MIN\_PASSWORD\_LENGTH} & 8 & HA SEC-38\\
