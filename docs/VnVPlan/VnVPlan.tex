@@ -92,8 +92,8 @@ Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for portfolio
   and the passing threshold (ut-learn-6) (\#358).\\
 Dec 31, 2026 & Davis Lenover & Clarified function names in 5.1. Added
   ut-social-1 through ut-social-4 in 5.2 (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added tests for daily step rewards and
-  duplicate rewards (ut-act-1 and ut-act-2) to Section 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for daily rewards,
+  duplicate rewards and the sync window (ut-act-1 to 3) (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4539,6 +4539,47 @@ outputs specified in each test.
    2.~Verify that the returned amount matches the expected additional
    credits.\par
    3.~Assert that no returned amount is negative.}
+
+\unitcase
+  [\progname{} synchronizes activity records from the current day and the
+   preceding six calendar days to account for activity recorded or
+   synchronized late.]
+  {ut-act-3 (M11) Activity synchronization window}
+  {SEC-20}
+  {pytest}
+  {\texttt{SYNC\_LOOKBACK\_PERIOD} is set to seven days.}
+  {Current date = January 3, 2027.}
+  {December 28, 2026 through January 3, 2027, inclusive.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcl@{}}
+     \toprule
+     \textbf{Date} & \textbf{Expected inclusion} & \textbf{Boundary tested} \\
+     \midrule
+     December 27, 2026 & Excluded & Outside lookback period \\
+     December 28, 2026 & Included & Earliest eligible date \\
+     December 31, 2026 & Included & End of previous year \\
+     January 1, 2027   & Included & Start of current year \\
+     January 3, 2027   & Included & Current date \\
+     January 4, 2027   & Excluded & Future date \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item SEC-20 requires synchronization of activity records within the
+       configured lookback period.
+     \item Selecting January 3 tests date calculations across both month
+       and year boundaries.
+     \item Dates immediately outside the window verify that exactly seven
+       calendar days are included.
+   \end{itemize}
+   Let $d$ be the current date, $L$ be the lookback period in days, and
+   $D$ be the set of eligible dates.
+   \[
+     D = \{d-i \mid i \in \{0,1,\ldots,L-1\}\}
+   \]}
+  {1.~Pass January 3, 2027 to \texttt{allowed\_dates}.\par
+   2.~Compare the returned set against the seven expected calendar dates.\par
+   3.~Verify that neither December 27, 2026 nor January 4, 2027 is included.}
 
 \bibliographystyle{plainnat}
 
