@@ -2913,6 +2913,24 @@ session only in the operating system's secure storage.
 
   \textit{Traces to:} G2, \srref{SR_Accessible}.
 
+\item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_AppStartTime}:]
+  \textbf{App Start Time}
+
+  After the user opens \progname{}, the app shall show its first screen and be ready to use within \texttt{MAX\_START\_TIME} in at least \texttt{MIN\_RESPONSE\_RATE} of starts.
+
+  \textit{Fit criterion:} In \texttt{RESPONSE\_TRIALS} timed starts on a test phone, with the app fully closed before each one, at least \texttt{MIN\_RESPONSE\_RATE} are ready to use within \texttt{MAX\_START\_TIME}.
+
+  \textit{Traces to:} G2, \srref{SR_EasyStart}.
+
+\item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_ServerActionTime}:]
+  \textbf{Server Action Time}
+
+  When the user signs in, makes a trade, or shares an update, the system shall show the result within \texttt{MAX\_RESPONSE\_TIME} in at least \texttt{MIN\_RESPONSE\_RATE} of requests.
+
+  \textit{Fit criterion:} For each of the three actions, at least \texttt{MIN\_RESPONSE\_RATE} of \texttt{RESPONSE\_TRIALS} timed trials on a stable network connection show the result within \texttt{MAX\_RESPONSE\_TIME}.
+
+  \textit{Traces to:} G2, G4, \rref{FR_SignIn}, \rref{FR_BuyAndSellShares}, \rref{FR_ShareUpdateWithChosenFriends}.
+
 \end{itemize}
 
 
@@ -3302,6 +3320,7 @@ document and in the Hazard Analysis (HA).
 \texttt{MIN\_SUS\_SCORE} & 68 & \nfrref{NFR_UserSatisfaction}\\
 \texttt{MIN\_TEXT\_CONTRAST} & 4.5 to 1, or 3 to 1 for large text & \nfrref{NFR_ColourContrast}\\
 \texttt{MIN\_TOUCH\_TARGET} & 44 by 44 points on iOS and 48 by 48 density independent pixels on Android & \nfrref{NFR_TouchTargetSize}\\
+\texttt{MAX\_START\_TIME} & 5 seconds & \nfrref{NFR_AppStartTime}\\
 \texttt{MAX\_CHANGE\_EFFORT} & 25\% & \nfrref{NFR_Maintainability}\\
 \texttt{MAX\_RESPONSE\_TIME} & 3 seconds & \nfrref{NFR_Performance}\\
 \texttt{MIN\_RESPONSE\_RATE} & 95\% & \nfrref{NFR_Performance}\\
