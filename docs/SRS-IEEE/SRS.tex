@@ -1860,6 +1860,10 @@ A supported activity type is one listed in \texttt{SUPPORTED\_ACTIVITY\_\allowbr
   {(HA SAF-14) The system shall not base any reward, goal, or milestone on the user's body weight, a change in their weight, or calories.}
   {No reward rule, goal, or milestone in \progname{} takes body weight, weight change, or calories as an input. A test user's rewards stay the same when their weight is changed or removed.}
   {\srref{SR_SafeMotivation}, \srref{SR_AllAbilities}, \ucref{UC_EarnCurrency}, G5}
+\freq{FR_ShowActivityTrends}
+  {The system shall show the user their daily total for each supported activity type over time, starting from their first day (Section~\ref{SecFormal}).}
+  {A test user with recorded activity on 14 days sees the total for each of those days, for each supported activity type. Activity from before their first day is not shown.}
+  {\srref{SR_SeeProgress}, \ucref{UC_GoalsStreaks}, G2, G5}
 \end{itemize}
 
 
