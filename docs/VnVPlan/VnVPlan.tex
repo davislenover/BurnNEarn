@@ -94,6 +94,8 @@ Dec 31, 2026 & Davis Lenover & Clarified function names in 5.1. Added
   ut-social-1 through ut-social-4 in 5.2 (\#358).\\
 Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for daily rewards,
   duplicate rewards and the sync window (ut-act-1 to 3) (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added the delayed price test
+  \mbox{(ut-mkt-1)} to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4580,6 +4582,52 @@ outputs specified in each test.
   {1.~Pass January 3, 2027 to \texttt{allowed\_dates}.\par
    2.~Compare the returned set against the seven expected calendar dates.\par
    3.~Verify that neither December 27, 2026 nor January 4, 2027 is included.}
+
+\unitcase
+  [\progname{} marks outdated asset prices as delayed while the market is
+   open. If the provider's API rate limit forces \progname{} to request
+   prices less often, this marker warns users when the last available
+   quote becomes too old.]
+  {ut-mkt-1 (M10) Delayed market price detection}
+  {FR33, SEC-2}
+  {pytest}
+  {November 9, 2026, using New York time and regular market hours.
+   Assume each quote is received when the provider issues it.}
+  {Current time and quote time for each case below.}
+  {Expected value of the \texttt{delayed} flag.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+     \toprule
+     \textbf{Current time} & \textbf{Quote time} & \textbf{Quote age} &
+       \textbf{Market} & \textbf{Delayed} \\
+     \midrule
+     10:00:00 & 09:45:01 & 899 s & Open   & False \\
+     10:00:00 & 09:45:00 & 900 s & Open   & False \\
+     10:00:00 & 09:44:59 & 901 s & Open   & True  \\
+     16:00:00 & 15:44:59 & 901 s & Closed & False \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR33 requires prices older than \texttt{QUOTE\_STALENESS\_LIMIT}
+       (15 minutes) to be marked as delayed while the market is open.
+     \item Quote ages immediately below, at and above 900 seconds test
+       the strict inequality.
+     \item An outdated quote during closed market hours verifies that
+       market status affects the result.
+   \end{itemize}
+   \begin{tabularx}{\linewidth}{@{}lX@{}}
+     $t_c$ & Current timestamp. \\
+     $t_q$ & Quote timestamp. \\
+     $L$ & Quote staleness limit in seconds. \\
+     $M$ & True when the market is open, false otherwise. \\
+   \end{tabularx}
+   \[
+     \mathrm{Delayed} = M \land (t_c-t_q > L)
+   \]}
+  {1.~Set the current timestamp and quote timestamp for each case.\par
+   2.~Call \texttt{is\_delayed} with both timestamps.\par
+   3.~Verify that the returned Boolean matches the expected output.}
 
 \bibliographystyle{plainnat}
 
