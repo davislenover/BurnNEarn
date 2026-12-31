@@ -1852,6 +1852,14 @@ A supported activity type is one listed in \texttt{SUPPORTED\_ACTIVITY\_\allowbr
   {(HA SAF-2) The system shall not take away virtual currency or simulated holdings when a user misses an activity goal or their streak ends. It shall not show a missed goal or an ended streak to other users.}
   {For a test user who misses their goal on day \textit{d}, the currency balance and simulated holdings at the start of day \textit{d+1} are the same as at the end of day \textit{d}. No friend's social feed shows the missed goal or the ended streak.}
   {\srref{SR_SafeMotivation}, \srref{SR_NoHarmfulComparison}, \ucref{UC_GoalsStreaks}, G3, G5}
+\freq{FR_ShowMilestones}
+  {The system shall show the user each milestone in \texttt{MILESTONES} when they reach it, as defined in Section~\ref{SecFormal}.}
+  {A test user whose streak or total currency earned reaches a value in \texttt{MILESTONES} for the first time sees that milestone once. A streak that ends and later reaches the same value does not show it again.}
+  {\srref{SR_SeeProgress}, \ucref{UC_GoalsStreaks}, G5}
+\freq{FR_NoRewardForWeightOrCalories}
+  {(HA SAF-14) The system shall not base any reward, goal, or milestone on the user's body weight, a change in their weight, or calories.}
+  {No reward rule, goal, or milestone in \progname{} takes body weight, weight change, or calories as an input. A test user's rewards stay the same when their weight is changed or removed.}
+  {\srref{SR_SafeMotivation}, \srref{SR_AllAbilities}, \ucref{UC_EarnCurrency}, G5}
 \end{itemize}
 
 
