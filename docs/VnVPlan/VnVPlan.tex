@@ -93,7 +93,7 @@ Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for portfolio
   feedback (ut-learn-1 to 4), knowledge check grading (ut-learn-5)
   and the passing threshold (ut-learn-6) (\#358).\\
 Dec 31, 2026 & Davis Lenover & Clarified function names in 5.1. Added
-  ut-social-1 through ut-social-3 in 5.2 (\#358).\\
+  ut-social-1 through ut-social-4 in 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4412,6 +4412,40 @@ outputs specified in each test.
    updates are returned.\par
    3.~Call \texttt{preview} for each permitted update.\par
    4.~Verify that no preview contains restricted information.}
+
+\unitcase
+  [The social feed displays updates shared by friends in reverse
+   chronological order, with the most recently shared update appearing
+   first.]
+  {ut-social-4 (M15) Social feed ordering}
+  {FR69}
+  {pytest}
+  {Three updates visible to the same user, shared on the same date and
+   in the same time zone.}
+  {Updates A, B and C shared at 10:00, 10:05 and 10:10, respectively,
+   supplied in all six possible orders.}
+  {\texttt{[C, B, A]} for every input order, with each update appearing
+   exactly once.}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR69 requires updates to be displayed in descending order of
+       their sharing timestamps.
+     \item Three distinct timestamps establish an unambiguous expected
+       ordering.
+     \item Testing all $3! = 6$ permutations verifies that the result is
+       independent of the initial ordering.
+   \end{itemize}
+   Let $t_i$ represent the sharing timestamp of update $i$.
+   \[
+     t_C > t_B > t_A \Longrightarrow [C, B, A]
+   \]}
+  {1.~Initialize three updates with the specified timestamps.\par
+   2.~Configure the mock data store to return each of the six possible
+   permutations.\par
+   3.~Call \texttt{feed} for each permutation.\par
+   4.~Verify that the returned sequence matches \texttt{[C, B, A]}
+   without missing or duplicate updates.}
 
 \bibliographystyle{plainnat}
 
