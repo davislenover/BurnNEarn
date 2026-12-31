@@ -2020,6 +2020,41 @@ Learning milestone & A knowledge check the user has passed\\
   {\srref{SR_NoHarmfulComparison}, G3}
 \end{itemize}
 
+\subsection{Reminders and Settings}
+
+\progname{} sends reminders of the types in Table~\ref{TblReminderTypes}. These are the same reminder types as in the Hazard Analysis.
+
+\begin{table}[H]
+\caption{Reminder types} \label{TblReminderTypes}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.14\textwidth}X>{\raggedright\arraybackslash}p{0.3\textwidth}}
+\toprule
+\textbf{Type} & \textbf{Sent when} & \textbf{Feature area}\\
+\midrule
+Activity & Today is not a rest day, and either the user has not yet met today's activity goal or their streak will end if they record no activity today & Activity and Rewards\\
+Milestone & The user meets their activity goal or reaches a value in \texttt{MILESTONES} & Activity and Rewards\\
+Portfolio & Price changes have moved the user's simulated portfolio value by more than \texttt{FEEDBACK\_THRESHOLD} since the previous day & Simulated Market and Portfolio\\
+Learning & A new concept explanation or knowledge check is published & Learning and Feedback\\
+Social & A friend shares an update with the user or sends them a friend request & Social Feed\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Reminders are created on the phone, and \progname{} cannot count on running while it is closed. HealthKit may not allow reads while the phone is locked, and Health Connect allows background reads only if the user grants an extra permission~\citep{AppleHealthKit, GoogleHealthConnect}. So a reminder that depends on new data can arrive after its event, and \rref{FR_SendChosenReminderTypes} is written to allow this.
+
+The settings also cover the user's health data. The two health platforms report permissions differently. Health Connect on Android tells an app which data types it may read. Apple HealthKit does not tell an app whether the user allowed it to read a data type, and an app without permission sees no data, as if none had been recorded~\citep{AppleHealthKit, GoogleHealthConnect}. \rref{FR_ShowHealthPermissions} is written to fit both platforms.
+
+\noindent \begin{itemize}
+\freq{FR_ChooseReminderTimes}
+  {The system shall let the user choose the time periods in which they get reminders. It shall send reminders of the types in Table~\ref{TblReminderTypes} only during those periods.}
+  {A test user sets a reminder period, and it shows in their settings the next time they open the app. No reminder of any type in Table~\ref{TblReminderTypes} is delivered outside the periods they chose. For a test user who has not chosen any periods, reminders are delivered only during \texttt{DEFAULT\_REMINDER\_PERIOD}.}
+  {\srref{SR_SafeMotivation}, \ucref{UC_Reminders}, G2, Hazard Analysis SAF-6}
+\freq{FR_SendChosenReminderTypes}
+  {The system shall let the user turn each reminder type in Table~\ref{TblReminderTypes} on or off. For each type that is on, the system shall send a reminder after the event of that type in Table~\ref{TblReminderTypes} happens, the next time \progname{} runs on the phone, whether in the background or because the user opened it.}
+  {A test user who turns off one reminder type gets no reminders of that type and still gets reminders of the types left on. For each reminder type a test user has left on, causing the event in its Sent when column and then opening \progname{} produces one reminder of that type within the user's reminder periods.}
+  {\srref{SR_SafeMotivation}, \ucref{UC_Reminders}, G2, G5}
+\end{itemize}
+
 
 
 
