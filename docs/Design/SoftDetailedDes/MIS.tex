@@ -81,6 +81,7 @@ library types. The AI disclosure refers to each section by its label.\\
 Nov 18, 2026 & 1.8 & Farid Bastoros: reflection answers.\\
 Nov 18, 2026 & 1.9 & Farid Bastoros: draft MIS of the modules built after
 the proof of concept (M5, M13 to M18, M21, M25).\\
+Dec 31, 2026 & 1.10 & Zaid Alsaadi: Updating the requirement numbers in the module specifications to match the rewritten SRS, which now has 48 functional requirements.\\
 \bottomrule
 \end{tabularx}
 
@@ -191,9 +192,9 @@ boolean & $\mathbb{B}$ & a value that is either true or false\\
 string & String & a sequence of characters\\
 decimal & Decimal & an exact decimal number, such as a price, so money is never rounded by accident (NFR1)\\
 date & Date & a calendar day, without a time of day\\
-date and time & DateTime & a moment in time with its time zone, so the server, the phone and the market agree on it (FR33, SEC-24)\\
+date and time & DateTime & a moment in time with its time zone, so the server, the phone and the market agree on it (FR20, SEC-24)\\
 duration & Duration & a length of time, such as 15 minutes\\
-identifier & ID & a UUID, which the phone can make without the database, such as a trade's request ID (FR38)\\
+identifier & ID & a UUID, which the phone can make without the database, such as a trade's request ID (FR23)\\
 \bottomrule
 \end{tabular} 
 \end{center}
@@ -319,7 +320,7 @@ dropped by rollback or close.
 \noindent Base: the type every module defines its own tables on. Every
 timestamp is stored as a moment (timestamptz), not as a time without a zone,
 so a stored time and the current time compare correctly, such as for a
-price's age (FR33). It may come back in a different time zone than it was
+price's age (FR20). It may come back in a different time zone than it was
 saved in.
 
 \medskip
@@ -434,7 +435,7 @@ module or another, changes the session but never commits. A route that changes
 anything commits once, after every step has succeeded. If a step refuses the
 request or fails, the route does not commit, so nothing is saved. So everything
 one request changes, such as a buy's payment and its new shares, is saved
-together or not at all (FR37, NFR6). The poller and the seed script make their
+together or not at all (FR23, NFR6). The poller and the seed script make their
 own session with SessionLocal, since no request gives them one, and the code
 they call never commits either.
 
@@ -482,7 +483,7 @@ Clock = () $\rightarrow$ DateTime, a function that returns the current time.
 Routes and background work are handed a Clock instead of reading the system
 time (dependency injection), so a test can set the time for each rule that
 depends on it: market hours, when a price is delayed or too old to trade
-(FR33, FR39), and the date used by Activity (M11) (SEC-24).
+(FR20, FR24), and the date used by Activity (M11) (SEC-24).
 
 \subsubsection{Exported Constants}
 
@@ -815,7 +816,7 @@ network with a credential kept in the server's settings (SEC-33).
 
 \begin{itemize}
 \item Users (M8) is the only module that sends email, and it sends only a
-  password reset link (FR6).
+  password reset link (FR5).
 \item Users answers a reset request the same way whether or not the address
   belongs to an account, so a failed send never tells anyone which addresses
   are registered.
@@ -956,7 +957,7 @@ gives readAt's default and local midnight.
 \subsubsection{Assumptions}
 
 \begin{itemize}
-\item Before the first call, the user has acknowledged the health notice (FR14,
+\item Before the first call, the user has acknowledged the health notice (FR10,
   HA SAF-12) and consented to the app reading their steps (SEC-9). A call may
   show a permission dialog, so the user has also been told which feature uses
   their steps (SEC-8). Health Service checks none of these, since they are the
@@ -987,14 +988,14 @@ $s :=$ midnight(readAt):
   user's answer becomes the app's permission. It asks only then, so a user who
   already allowed it is not asked again. It asks only to read steps, never to
   write, since steps are all the PoC rewards (SEC-7). The other supported
-  activity types (FR12) each add their own read permission at Revision~0.
+  activity types (FR9) each add their own read permission at Revision~0.
 \item output: $out :=$ (platform $=$ android $\Rightarrow$ healthConnect's
   step total from $s$ to readAt, or 0 if it has none $|$
   platform $=$ ios $\Rightarrow$ the steps motion counted from $s$ to readAt,
   which is 0 if there are none). So $out \geq 0$.
   \begin{itemize}
   \item A day with no step data gives 0, not an exception, so it is shown and
-    sent as a day of zero activity (FR16). A failed read raises an exception
+    sent as a day of zero activity (FR9). A failed read raises an exception
     instead, so it is never shown as 0 steps (SEC-21).
   \item It gives one total for the day, not the records behind it, since the
     app sends the server only daily totals (SEC-10).
@@ -1035,7 +1036,7 @@ $s :=$ midnight(readAt):
 \noindent midnight: DateTime $\rightarrow$ DateTime, midnight($t$) $:=$ the
 start of $t$'s calendar day in the phone's time zone. The range is the user's
 calendar day, not the last 24 hours, so steps count on the day they were taken
-(SEC-23), and the server's daily cap applies to one day (FR18). It is still the
+(SEC-23), and the server's daily cap applies to one day (FR12). It is still the
 calendar day when a daylight saving change makes it 23 or 25 hours long.
 
 \newpage
@@ -1124,7 +1125,7 @@ scheduled notifications, so they survive the app being closed.
 \item API Service (M24) is the only module that saves or reads the session
   token, so the token is kept only in secureStore (SEC-39).
 \item The operating system may delay or skip a background task, so a caller
-  that registers one also does its work when the user opens the app (FR75).
+  that registers one also does its work when the user opens the app (FR46).
 \end{itemize}
 
 \subsubsection{Access Routine Semantics}
@@ -1421,7 +1422,7 @@ Users (M8 in the MG)
 
 Database (M1), Plugins (M22), JSON Format (M23). The MG also lists Clock (M2),
 Constants (M7) and Email Service (M25), for sign-up, sign-in, sessions and the
-password reset link (FR6) at Revision~0.
+password reset link (FR5) at Revision~0.
 
 \subsection{Syntax}
 
@@ -1451,7 +1452,7 @@ sends the phone's time zone instead.
 \medskip
 \noindent PLUGIN: Plugin $=$ (name: ``users'', router: None, lifespan: None,
 health: None). Users has no routes yet. It is a plug-in anyway, so the sign-up
-and sign-in routes of Revision~0 (FR1, FR4) are added here without changing
+and sign-in routes of Revision~0 (FR1, FR3) are added here without changing
 Control (M6).
 
 \subsubsection{Exported Access Programs}
@@ -1546,7 +1547,7 @@ Database (M1), Users (M8), Plugins (M22), JSON Format (M23)
 \noindent BalanceChangeReason $=$ \{activity\_reward, trade\_purchase\}, why a
 balance changed. Every change keeps its reason (SEC-22), and the database
 refuses any other. There is no reason for a sale yet, since the proof of
-concept only buys. Selling (FR36) comes at Revision~0. Activity (M11) uses
+concept only buys. Selling (FR22) comes at Revision~0. Activity (M11) uses
 activity\_reward for step payments. Tests also use it to give a portfolio
 currency to spend.
 
@@ -1568,7 +1569,7 @@ each trade, so each trade points at the payment for it.\par}
 \noindent InsufficientFundsError, a DomainError with code
 ``insufficient\_funds'', status 409 and the message ``You don't have enough
 currency for this.'' It refuses a purchase that costs more than the balance
-(FR37). Status 409 says the request was understood but conflicts with the
+(FR23). Status 409 says the request was understood but conflicts with the
 balance now.
 
 \subsubsection{Exported Constants}
@@ -1611,7 +1612,7 @@ NotAuthenticatedError \\
 \noindent portfolios: set of tuple of (portfolio\_id: ID, user\_id: ID,
 cash\_balance: Decimal, scenario\_id: ID or None, created\_at: DateTime). A
 portfolio is live when its scenario\_id is None, and each user has at most one
-live portfolio. Every cash\_balance is 0 or more (FR37).
+live portfolio. Every cash\_balance is 0 or more (FR23).
 
 \medskip
 \noindent changes: set of tuple of (balance\_change\_id: ID, portfolio\_id: ID,
@@ -1661,7 +1662,7 @@ of user\_id:
   then, a call for $p$ from another session waits, and it then sees what the
   first one saved. Taking turns keeps what a request reads after the lock
   true until it commits, such as whether its request ID was used
-  (FR38) or what a day's rewards have paid (SEC-19, FR18).
+  (FR23) or what a day's rewards have paid (SEC-19, FR12).
 \item output: $out :=$ LockedPortfolio($p$.portfolio\_id, user\_id)
 \item exception: $exc :=$ (user\_id has no live portfolio $\Rightarrow$
   NoResultFound)
@@ -1739,7 +1740,7 @@ locked.portfolio\_id:
   portfolio\_id, reason \mbox{activity\_reward} and activity\_date, or 0.
   A step sync in Activity (M11) uses it to pay only
   the difference, so no activity is paid twice (SEC-19) or past the daily cap
-  (FR18).
+  (FR12).
 \item exception: $exc :=$ (activity\_date is a DateTime $\Rightarrow$
   ValueError), as in change\_balance
 \end{itemize}
@@ -1750,7 +1751,7 @@ and the user $u :=$ get\_current\_user() of Users (M8).
 \item output: $out :=$ (cash\_balance: $b$), where $b$ is get\_balance(session,
   $q$) as Money, and $q$ is live\_portfolio\_id(session, $u$.user\_id). The
   phone shows it, since rewards add to it (SRS use case UC2) and a purchase can't cost more
-  (FR37). It only reads, so it doesn't lock or commit.
+  (FR23). It only reads, so it doesn't lock or commit.
 \item exception: $exc :=$ the NotAuthenticatedError of get\_current\_user, with
   status 401
 \end{itemize}
@@ -1787,7 +1788,7 @@ holdings of Trading (M12) point at it.
 \noindent CurrentPrice = tuple of (price: Decimal, quoted\_at: DateTime,
 obtained\_at: DateTime, delayed: $\mathbb{B}$), a read-only copy of an asset's
 newest price. quoted\_at is when the provider set the price, and obtained\_at
-is when the server got it, the time FR33 asks to show with the price.
+is when the server got it, the time FR20 asks to show with the price.
 
 \medskip
 \noindent UnknownAssetError, a DomainError with code ``unknown\_asset'', status
@@ -1843,10 +1844,10 @@ asset, with each symbol once.
 price\_currency: String, quoted\_at: DateTime, obtained\_at: DateTime), every
 price saved, at most one per asset and quoted\_at, so a quote the provider
 repeats while nothing trades is stored once. An asset's current price is the
-one with the latest quoted\_at (FR32). Every price\_currency, here and in
+one with the latest quoted\_at (FR20). Every price\_currency, here and in
 assets, is QUOTE\_CURRENCY from Constants (M7), and the database refuses any
 other. A Quote carries no currency, so prices stay in one currency because
-every asset is quoted in QUOTE\_CURRENCY (FR29, SEC-27).
+every asset is quoted in QUOTE\_CURRENCY (FR19, SEC-27).
 
 \medskip
 \noindent requests: seq of tuple of (requested\_at: DateTime, symbol: String,
@@ -1877,7 +1878,7 @@ poll, from calling the provider.
 
 \begin{itemize}
 \item The database migrations add the assets. Market never adds or removes one.
-  Doing that without a new release (FR30) isn't built yet.
+  Doing that without a new release (FR26) isn't built yet.
 \item At most one running server has MARKET\_POLLER\_ENABLED on, so prices are
   fetched once for all users, within the provider's request limits (SC4).
 \item Every time given to Market has a time zone.
@@ -1915,7 +1916,7 @@ poll, from calling the provider.
   limit, where limit is QUOTE\_STALENESS\_LIMIT from Constants (M7). It goes
   by quoted\_at, since an old quote lags the real market (SEC-2) even if the
   server only just got it. While the market is closed, no price is delayed
-  (FR33), since the last price then stays the same until the open.
+  (FR20), since the last price then stays the same until the open.
 \item exception: None
 \end{itemize}
 
@@ -1934,7 +1935,7 @@ poll, from calling the provider.
   the price (as Money), quoted\_at, obtained\_at and delayed from
   get\_current\_price, or None, None, None and false before its first price).
   Only tradable assets are listed, since a removed one may no longer be bought
-  (FR30). market\_open lets the phone tell the user the market is closed, so a
+  (FR26). market\_open lets the phone tell the user the market is closed, so a
   refused buy is explained (HA~H19).
 \item exception: None
 \end{itemize}
@@ -2146,7 +2147,7 @@ as the MG says.
 \noindent Wallet keeps the payment history (SEC-19, SEC-22). Activity stores
 only daily totals, so individual health records stay on the phone (SEC-10).
 The reply includes \texttt{counted}, so the app can show a day that did not
-count (FR17).
+count (FR11).
 
 
 \subsubsection{Environment Variables}
@@ -2202,7 +2203,7 @@ The phone sends the request; Database, Clock and Users supply the other inputs.
 {\raggedright\noindent \textbf{Input:} \texttt{step\_count}: $\mathbb{Z}$ (integer), nonnegative.
 \textbf{Output:} Decimal (exact decimal).
 Returns 0 above MAX\_DAILY\_STEPS. Otherwise, divide by EARNING\_RATES(STEPS),
-round down, and cap at MAX\_DAILY\_CURRENCY (FR13, FR17, FR18).\par}
+round down, and cap at MAX\_DAILY\_CURRENCY (FR9, FR11, FR12).\par}
 
 \medskip
 \noindent \textbf{\texttt{top\_up}}
@@ -2335,8 +2336,8 @@ balance\_change\_id: ID, created\_at: DateTime). A request\_id appears at most
 once among a portfolio's trades. It is unique per portfolio, so the
 portfolio's lock is enough to check it, and no user gets back another's trade.
 Every trade is a ``buy'' with status ``executed'', and the database refuses
-any other. Selling (FR36), queued trades (FR40) and refusing a trade before the user
-accepts the simulation notice (FR34) come at Revision~0. A trade
+any other. Selling (FR22), queued trades (FR25) and refusing a trade before the user
+accepts the simulation notice (FR21) come at Revision~0. A trade
 keeps cash\_balance\_after, so a repeat gets the same reply. It also keeps the
 balance\_change\_id of the one payment for it, so balances can be checked
 against trades (HA~H21).
@@ -2345,7 +2346,7 @@ against trades (HA~H21).
 \noindent holdings: set of tuple of (portfolio\_id: ID, asset\_id: ID,
 quantity: $\mathbb{Z}$), the shares each portfolio holds, at most one entry per
 portfolio and stock, with quantity never below 0, which the database checks,
-so a sale at Revision~0 can't sell more shares than are held (FR37, HA~H20).
+so a sale at Revision~0 can't sell more shares than are held (FR23, HA~H20).
 
 \medskip
 \noindent When Wallet deletes a portfolio, its trades and holdings go with it.
@@ -2374,8 +2375,8 @@ expected\_price):
   lock\_live\_portfolio(session, $u$.user\_id), runs $(t, \mathit{new}) :=$
   buy(session, locked, request, now) on the request body, and commits once. So
   the payment, the shares and the trade are saved together or not at all
-  (FR37). With the lock first, two copies of one request run one after the
-  other, and if the first made a trade, the second finds it (FR38).
+  (FR23). With the lock first, two copies of one request run one after the
+  other, and if the first made a trade, the second finds it (FR23).
 \item output: the status is 201 for a new trade, HTTP's status for something
   made, and 200 for a repeat, which makes nothing. $out :=$ ($t$.trade\_id,
   $t$.status, $t$.unit\_price, $t$.currency\_amount, $t$.created\_at in UTC,
@@ -2394,7 +2395,7 @@ expected\_price):
 \begin{itemize}
 \item output: $out :=$ portfolio\_value(session, live\_portfolio\_id(session,
   $u$.user\_id), now) with simulated $=$ true, so the phone labels the values
-  as simulated (FR43). It doesn't lock, so showing the portfolio never waits
+  as simulated (FR28). It doesn't lock, so showing the portfolio never waits
   for a buy. A buy that commits while it runs can then make one reply off by
   that buy, and the next is right.
 \item exception: $exc :=$ the NotAuthenticatedError of get\_current\_user, with
@@ -2453,13 +2454,13 @@ trade's price, so they can't differ.
   \hspace*{1em}$\mid$ get\_balance(session, $p$) $<$ cost $\Rightarrow$
     InsufficientFundsError$)$\\
   MarketClosedError refuses a buy while the market is closed, so it never
-  runs at an old price (HA~H19). Queueing it instead (FR40) comes at
-  Revision~0. PriceOutOfDateError refuses a delayed price (FR39), or no price yet, since
+  runs at an old price (HA~H19). Queueing it instead (FR25) comes at
+  Revision~0. PriceOutOfDateError refuses a delayed price (FR24), or no price yet, since
   either way there is no current price to buy at. buy doesn't check
-  is\_tradable yet, since removing a stock (FR30) isn't built.
+  is\_tradable yet, since removing a stock (FR26) isn't built.
   PriceChangedError's message gives the new price, $c$.price, so the phone can
   show it and ask the user to confirm again (SEC-29). InsufficientFundsError
-  comes from change\_balance (FR37).
+  comes from change\_balance (FR23).
 \end{itemize}
 
 \noindent portfolio\_value(session: Session, portfolio\_id: ID, now: DateTime)
@@ -2469,14 +2470,14 @@ holdings\_value: Decimal, total\_value: Decimal) only reads.
 \item output: $out := (b, H, s, b + s)$, where $b :=$ get\_balance(session,
   portfolio\_id), $H$ has one entry per holding $h$ of portfolio\_id, in order
   of symbol, so every reply lists them in the same order, and $s$, the sum
-  of their values, is the portfolio value of FR42, which leaves the cash out.
+  of their values, is the portfolio value of FR27, which leaves the cash out.
   With $c :=$
   get\_current\_price(session, $h$.asset\_id, now), $h$'s entry is (its symbol,
   $h$.quantity, $c$.price, $c$.quoted\_at, $c$.obtained\_at, $c$.delayed,
   $h$.quantity $\times$
-  $c$.price). A delayed price is still used, since FR42 asks for each stock's
-  most recent price, and delayed flags it, so the phone marks it (FR33). A holding gives
-  obtained\_at, the time FR33 asks to show with its price, and quoted\_at,
+  $c$.price). A delayed price is still used, since FR27 asks for each stock's
+  most recent price, and delayed flags it, so the phone marks it (FR20). A holding gives
+  obtained\_at, the time FR20 asks to show with its price, and quoted\_at,
   the time delayed goes by. No amount needs rounding, since none comes from a division.
 \item exception: None
 \end{itemize}
@@ -2514,12 +2515,12 @@ reached.
 \medskip
 \noindent ShareableGoalUpdate = tuple of (kind: \{streak,
 fitness\_milestone\}, value: $\mathbb{N}$), a streak or a fitness milestone,
-the only updates from Goals that Social (M15) may share (FR65). It holds no
-balance, no missed goal and no ended streak (FR24).
+the only updates from Goals that Social (M15) may share (FR40). It holds no
+balance, no missed goal and no ended streak (FR15).
 
 \medskip
 \noindent RestDayLimitError, a DomainError raised when a user marks more than
-REST\_DAYS\_PER\_PERIOD rest days in one STREAK\_PERIOD (FR23).
+REST\_DAYS\_PER\_PERIOD rest days in one STREAK\_PERIOD (FR14).
 
 \subsubsection{Exported Constants}
 
@@ -2565,7 +2566,7 @@ shareable\_updates & Session, ID & set of ShareableGoalUpdate & - \\
   effect that day.
 \item rest\_days: set of tuple of (user\_id: ID, day: Date)
 \item reached: set of tuple of (user\_id: ID, milestone: Milestone), each
-  milestone the first time it was reached, so it is shown once (FR25).
+  milestone the first time it was reached, so it is shown once (FR16).
 \end{itemize}
 
 \subsubsection{Environment Variables}
@@ -2587,9 +2588,9 @@ today in the user's time zone:
 \begin{itemize}
 \item transition: goals $:=$ goals $\cup$ \{(user\_id, (type, target, $t$))\},
   or, when target is None, the user has no goal for type from $t$. Today's goal
-  doesn't change (FR19). This is the only routine that changes a goal, and a
-  route calls it only after the user confirms (FR21). A user with no goal
-  still earns currency (FR20).
+  doesn't change (FR13). This is the only routine that changes a goal, and a
+  route calls it only after the user confirms (FR13). A user with no goal
+  still earns currency (FR13).
 \item output: $out :=$ the new Goal, or None when the goal was removed
 \item exception: $exc :=$ (target $\le 0 \Rightarrow$ ValueError)
 \end{itemize}
@@ -2613,7 +2614,7 @@ today in the user's time zone:
 \begin{itemize}
 \item output: $out :=$ the streak as defined in SRS Section~6.7, worked out
   each time from Activity's daily totals, goals\_in\_effect and rest\_days
-  (FR22, FR23), so a late total (SEC-20) or a rest day marked later gives the
+  (FR14), so a late total (SEC-20) or a rest day marked later gives the
   right streak without a fix-up.
 \item exception: None
 \end{itemize}
@@ -2624,7 +2625,7 @@ today in the user's time zone:
   GOAL\_REVIEW\_PERIOD days $\Rightarrow$ a target at most
   (1 + MAX\_GOAL\_INCREASE) times the current one $|$ otherwise $\Rightarrow$
   None). A suggestion changes nothing until the user confirms it with
-  set\_goal (FR21).
+  set\_goal (FR13).
 \item exception: None
 \end{itemize}
 
@@ -2634,7 +2635,7 @@ today in the user's time zone:
   streak or total currency earned has reached and that isn't in reached yet,
   with today's date.
 \item output: $out :=$ the user's milestones in reached, oldest first. No
-  milestone uses body weight or calories (FR26).
+  milestone uses body weight or calories (FR17).
 \item exception: None
 \end{itemize}
 
@@ -2673,7 +2674,7 @@ Format (M23)
 
 \noindent Explanation = tuple of (concept: String, text: String, source:
 String, reviewed\_on: Date), a concept explanation with its source and the
-date it was last reviewed (FR59).
+date it was last reviewed (FR38).
 
 \medskip
 \noindent KnowledgeCheck = tuple of (check\_id: ID, concept: String,
@@ -2683,18 +2684,18 @@ knowledge check without its answers, so the phone can't show them early.
 \medskip
 \noindent CheckResult = tuple of (correct: seq of $\mathbb{B}$, explanations:
 seq of String or None, passed: $\mathbb{B}$), which answers were right, the
-explanation of each one that was wrong (FR56), and whether the check was
-passed (FR57).
+explanation of each one that was wrong (FR36), and whether the check was
+passed (FR37).
 
 \medskip
 \noindent Feedback = tuple of (kind: \{value\_change, trade\_effect,
 concentration\}, text: String, based\_on: seq of tuple of (asset: String,
 change: Decimal)), feedback on the user's portfolio, with the holdings and
-price changes it is based on (FR60).
+price changes it is based on (FR33).
 
 \medskip
 \noindent UnpublishedContentError, a DomainError raised when content is
-published before a second team member has reviewed it (FR59).
+published before a second team member has reviewed it (FR38).
 
 \subsubsection{Exported Constants}
 
@@ -2741,7 +2742,7 @@ passed\_checks & Session, ID & set of String & - \\
 \item content: set of tuple of (content\_id: ID, item: Explanation or
   KnowledgeCheck with its answers, author: ID, reviewer: ID or None,
   published: $\mathbb{B}$), kept on the server so administrators can change it
-  without a new release of the app (FR58).
+  without a new release of the app (FR38).
 \item attempts: set of tuple of (user\_id: ID, check\_id: ID, result:
   CheckResult)
 \item viewed: set of tuple of (user\_id: ID, concept: String)
@@ -2767,7 +2768,7 @@ None
 \noindent explanation(session, concept):
 \begin{itemize}
 \item transition: viewed gains (the signed-in user, concept)
-\item output: $out :=$ the published Explanation of concept (FR50)
+\item output: $out :=$ the published Explanation of concept (FR32)
 \item exception: $exc :=$ (no published explanation of concept
   $\Rightarrow$ NoResultFound)
 \end{itemize}
@@ -2775,7 +2776,7 @@ None
 \noindent knowledge\_check(session, concept):
 \begin{itemize}
 \item output: $out :=$ the published knowledge check of concept, without its
-  answers (FR55)
+  answers (FR36)
 \item exception: $exc :=$ (none is published $\Rightarrow$ NoResultFound)
 \end{itemize}
 
@@ -2783,7 +2784,7 @@ None
 \begin{itemize}
 \item transition: attempts gains (user\_id, check\_id, $out$)
 \item output: $out :=$ the CheckResult, where passed is true exactly when at
-  least KNOWLEDGE\_CHECK\_PASS\_MARK of the answers are correct (FR56, FR57)
+  least KNOWLEDGE\_CHECK\_PASS\_MARK of the answers are correct (FR36, FR37)
 \item exception: $exc :=$ (no such check $\Rightarrow$ NoResultFound $|$
   $|$answers$|$ differs from the number of questions $\Rightarrow$ ValueError)
 \end{itemize}
@@ -2791,7 +2792,7 @@ None
 \noindent progress(session, user\_id):
 \begin{itemize}
 \item output: $out :=$ the concepts the user has viewed and those whose check
-  they have passed (FR57)
+  they have passed (FR37)
 \item exception: None
 \end{itemize}
 
@@ -2801,16 +2802,16 @@ value now and $v_0$ its last\_viewed\_value:
 \item transition: last\_viewed\_value of user\_id $:= v$
 \item output: $out :=$ a value\_change Feedback naming the holdings that
   changed the value most, when $v_0 > 0$ and $|v - v_0| / v_0 >$
-  FEEDBACK\_THRESHOLD (FR52), and a concentration Feedback explaining
+  FEEDBACK\_THRESHOLD (FR33), and a concentration Feedback explaining
   diversification, when one holding is more than CONCENTRATION\_LIMIT of $v$
-  (FR54). Feedback never recommends buying or selling an asset (FR49).
+  (FR35). Feedback never recommends buying or selling an asset (FR31).
 \item exception: None
 \end{itemize}
 
 \noindent trade\_feedback(session, user\_id, trade\_id):
 \begin{itemize}
 \item output: $out :=$ a trade\_effect Feedback giving each holding's share of
-  the portfolio's value before and after the trade (FR53)
+  the portfolio's value before and after the trade (FR34)
 \item exception: $exc :=$ (the user has no such trade $\Rightarrow$
   NoResultFound)
 \end{itemize}
@@ -2830,13 +2831,13 @@ value now and $v_0$ its last\_viewed\_value:
 \item transition: the content is published, with reviewer and today as its
   review date.
 \item exception: $exc :=$ (reviewer is its author $\Rightarrow$
-  UnpublishedContentError) (FR59)
+  UnpublishedContentError) (FR38)
 \end{itemize}
 
 \noindent passed\_checks(session, user\_id):
 \begin{itemize}
 \item output: $out :=$ the concepts whose knowledge check the user has
-  passed, the only updates from Learning that Social (M15) may share (FR65)
+  passed, the only updates from Learning that Social (M15) may share (FR40)
 \item exception: None
 \end{itemize}
 
@@ -2866,9 +2867,9 @@ Database (M1), Clock (M2), Users (M8), Activity (M11), Goals (M13), Learning
 \subsubsection{Exported Types}
 
 \noindent UpdateKind $=$ \{activity\_total, streak, fitness\_milestone,
-learning\_milestone\}, the kinds of shared update in the SRS (FR65). There is
+learning\_milestone\}, the kinds of shared update in the SRS (FR40). There is
 no kind that holds a balance, a portfolio value, a body measurement or a
-single activity record (FR68).
+single activity record (FR41).
 
 \medskip
 \noindent Update = tuple of (update\_id: ID, author: String, kind:
@@ -2881,7 +2882,7 @@ String, sent\_at: DateTime)
 
 \medskip
 \noindent NotFriendsError, a DomainError raised when an update is shared with
-someone who isn't the user's friend (FR66).
+someone who isn't the user's friend (FR40).
 
 \medskip
 \noindent UnknownUserError, a DomainError raised when no user has the
@@ -2926,7 +2927,7 @@ feed & Session, ID & seq of Update & - \\
 \begin{itemize}
 \item requests: set of FriendRequest, the pending friend requests.
 \item friends: set of set of ID, each pair of users who are friends. A pair
-  is added only when the user asked accepts (FR62).
+  is added only when the user asked accepts (FR39).
 \item updates: set of tuple of (update: Update, audience: set of ID), each
   shared update and the friends who may see it. Each update is kept once.
 \end{itemize}
@@ -2948,7 +2949,7 @@ None
 
 \noindent send\_request(session, user\_id, username):
 \begin{itemize}
-\item transition: requests gains a request from user\_id to username (FR61)
+\item transition: requests gains a request from user\_id to username (FR39)
 \item output: $out :=$ the new FriendRequest
 \item exception: $exc :=$ (no user has username $\Rightarrow$
   UnknownUserError $|$ username is the user's own, or they are already friends
@@ -2958,7 +2959,7 @@ None
 \noindent answer\_request(session, user\_id, request\_id, accept):
 \begin{itemize}
 \item transition: the request is removed from requests, and when accept is
-  true, friends gains \{the sender, user\_id\} (FR62, FR63).
+  true, friends gains \{the sender, user\_id\} (FR39).
 \item exception: $exc :=$ (no pending request with request\_id was sent to
   user\_id $\Rightarrow$ NoResultFound)
 \end{itemize}
@@ -2967,21 +2968,21 @@ None
 \begin{itemize}
 \item transition: the pair is removed from friends. Since the audience is
   checked each time a feed is served, neither user sees the other's updates
-  from then on (FR64, SEC-13).
+  from then on (FR39, SEC-13).
 \item exception: None
 \end{itemize}
 
 \noindent shareable(session, user\_id):
 \begin{itemize}
 \item output: $out :=$ every update the user may share now, built from what
-  Activity, Goals and Learning give Social (FR65)
+  Activity, Goals and Learning give Social (FR40)
 \item exception: None
 \end{itemize}
 
 \noindent preview(session, user\_id, kind, $i$):
 \begin{itemize}
 \item output: $out :=$ the $i$th update of that kind in shareable, exactly as
-  friends will see it (FR67)
+  friends will see it (FR40)
 \item exception: $exc :=$ (there is no such update $\Rightarrow$ ValueError)
 \end{itemize}
 
@@ -2989,7 +2990,7 @@ None
 \begin{itemize}
 \item transition: updates gains ($u$, the IDs of usernames). The update saved
   is the one the user previewed, so friends see what the user agreed to share
-  (FR66, FR67).
+  (FR40).
 \item output: $out := u$.update\_id
 \item exception: $exc :=$ (a username isn't the user's friend $\Rightarrow$
   NotFriendsError $|$ $u$ isn't an update preview gave the user, or usernames
@@ -2999,15 +3000,15 @@ None
 \noindent delete\_update(session, user\_id, update\_id):
 \begin{itemize}
 \item transition: the update, if user\_id shared it, is removed from updates,
-  so no feed shows it again (FR70, SEC-13).
+  so no feed shows it again (FR43, SEC-13).
 \item exception: None
 \end{itemize}
 
 \noindent feed(session, user\_id):
 \begin{itemize}
 \item output: $out :=$ every update whose audience holds user\_id and whose
-  author is still user\_id's friend, newest first (FR69). The feed isn't
-  ranked, and no routine orders users against each other (FR71).
+  author is still user\_id's friend, newest first (FR42). The feed isn't
+  ranked, and no routine orders users against each other (FR44).
 \item exception: None
 \end{itemize}
 
@@ -3045,7 +3046,7 @@ downturn.
 \noindent ScenarioState = tuple of (run\_id: ID, scenario: Scenario, day:
 Date, cash\_balance: Decimal, value: Decimal), where a user's run of a
 scenario is up to. Every screen that shows one also shows that it is a
-scenario and its dates (FR48).
+scenario and its dates (FR30).
 
 \medskip
 \noindent ScenarioEndedError, a DomainError raised when the user continues a
@@ -3103,7 +3104,7 @@ None
   every trading day between first\_day and last\_day (SEC-32), so a replay
   never stops on a missing day.
 \item Its assets are ones Market (M10) keeps, including assets removed from
-  the live market (FR31).
+  the live market (FR26).
 \end{itemize}
 
 \subsubsection{Access Routine Semantics}
@@ -3117,8 +3118,8 @@ None
 \noindent start(session, user\_id, scenario\_id):
 \begin{itemize}
 \item transition: Wallet makes a new scenario portfolio for user\_id with
-  SCENARIO\_START\_BALANCE and no holdings (FR46), and runs gains a run on it
-  at first\_day. The user's live balance and holdings don't change (FR45).
+  SCENARIO\_START\_BALANCE and no holdings (FR29), and runs gains a run on it
+  at first\_day. The user's live balance and holdings don't change (FR29).
 \item output: $out :=$ the run's ScenarioState
 \item exception: $exc :=$ (no such scenario $\Rightarrow$ NoResultFound)
 \end{itemize}
@@ -3134,7 +3135,7 @@ None
 \noindent continue\_run(session, user\_id, run\_id):
 \begin{itemize}
 \item transition: the run's day $:=$ the next trading day of its scenario
-  (FR47)
+  (FR29)
 \item output: $out :=$ the new ScenarioState
 \item exception: $exc :=$ (the day is last\_day $\Rightarrow$
   ScenarioEndedError $|$ no such run $\Rightarrow$ NoResultFound)
@@ -3145,8 +3146,8 @@ None
 \item transition: Trading (M12) buys shares of symbol in the run's portfolio
   at the run's day's closing price, under the lock that Wallet gives only for
   a scenario portfolio. The same trade rules as the live market apply, such as
-  whole shares, no spending past the balance (FR37) and one trade per
-  request\_id (FR38). Market hours and price age aren't checked, since they
+  whole shares, no spending past the balance and one trade per
+  request\_id (FR23). Market hours and price age aren't checked, since they
   apply only to the live market. The live portfolio is never touched
   (SEC-29, SEC-31).
 \item output: $out :=$ the run's new ScenarioState
@@ -3191,7 +3192,7 @@ so no module can be left out by mistake.
 
 \medskip
 \noindent DeletionNotConfirmedError, a DomainError raised when the user asks
-to delete their account without confirming that it can't be undone (FR10).
+to delete their account without confirming that it can't be undone (FR8).
 
 \subsubsection{Exported Constants}
 
@@ -3259,7 +3260,7 @@ changed once made.
 \noindent give\_consent(session, user\_id) and withdraw\_consent(session,
 user\_id):
 \begin{itemize}
-\item transition: consent gains (user\_id, true or false, now) (FR76,
+\item transition: consent gains (user\_id, true or false, now) (FR47,
   SEC-9). On the phone, Sync Service (M20) stops reading at once when consent
   is withdrawn, without waiting for the server.
 \item exception: None
@@ -3276,7 +3277,7 @@ user\_id):
 \begin{itemize}
 \item output: $out :=$ for each name $n$ in handlers,
   handlers($n$).export(session, user\_id): the profile, activity totals,
-  balance, holdings, trades and shared updates stored about the user (FR9)
+  balance, holdings, trades and shared updates stored about the user (FR7)
 \item exception: None
 \end{itemize}
 
@@ -3285,10 +3286,10 @@ user\_id):
 \item transition: for each handler, handler.delete(session, user\_id), with
   Users (M8) last, all in one transaction, so the account and all its data are
   deleted together or not at all. The user can no longer sign in, and
-  friends no longer see their updates (FR11). The deletion reaches backups
+  friends no longer see their updates (FR8). The deletion reaches backups
   within DATA\_DELETION\_PERIOD as old backups expire (SEC-18).
 \item exception: $exc :=$ ($\neg$ confirmed $\Rightarrow$
-  DeletionNotConfirmedError) (FR10)
+  DeletionNotConfirmedError) (FR8)
 \end{itemize}
 
 \subsubsection{Local Functions}
@@ -3421,7 +3422,7 @@ Screens (M19 in the MG)
 Sync Service (M20), and the API Service (M24) calls for the balance, prices,
 buying and the portfolio, to be added for this screen. The MG's uses of
 Constants (M7), for the app's copy of MAX\_TEXT\_SCALE (NFR8), and Reminder
-Service (M21), for the user's reminder periods (FR72), come at Revision~0.
+Service (M21), for the user's reminder periods (FR45), come at Revision~0.
 Today's steps come through Sync Service, so Screens never reads the health
 platform itself.
 
@@ -3503,7 +3504,7 @@ instead.
   (M20), and asks API Service for the balance, the asset list and the
   portfolio. It asks for the asset list and the portfolio again every
   REFRESH\_INTERVAL while it is shown, so the price and the portfolio value
-  follow the market (FR42). Each reply sets balance, asset or portfolio, and
+  follow the market (FR27). Each reply sets balance, asset or portfolio, and
   a new syncResult sets balance $:=$ its cash\_balance, so the balance shows
   what today's steps earned (Development Plan, Section~9).
   Typing sets quantityText $:=$ the text typed and message $:=$ None. Pressing
@@ -3514,7 +3515,7 @@ instead.
   MG).
   \begin{enumerate}
   \item Today's steps, from useTodaySteps: ``Loading'' while loading, else
-    steps, which is 0 for a day with no data (FR16), else error's message
+    steps, which is 0 for a day with no data (FR9), else error's message
     with a Retry that calls refresh (SEC-21). After a failed read steps is
     None, so no old count is shown as today's (HA~H47). No other area waits
     for the steps, so buying and the portfolio stay usable without them
@@ -3522,24 +3523,24 @@ instead.
   \item balance, as virtual currency (SC5), and what today's steps earned,
     from syncResult: today's reward and the rate of one unit per
     steps\_per\_coin steps, so the user sees how steps become currency
-    (FR13, Development Plan, Section~9). A day with counted false says it was
-    not counted (FR17). A syncError's message comes with the same Retry, and balance stays the
+    (FR9, Development Plan, Section~9). A day with counted false says it was
+    not counted (FR11). A syncError's message comes with the same Retry, and balance stays the
     last one the server sent (SEC-21).
   \item The asset's symbol, name and price, with its obtained\_at in the
-    phone's time zone, and ``Delayed'' when delayed is true (FR33). It says
+    phone's time zone, and ``Delayed'' when delayed is true (FR20). It says
     when the market is closed, so a refused buy is explained (HA~H19), and
     when there is no price yet. Then quantityText, orderTotal(quantityText,
-    the price) when validQuantity(quantityText), and Buy (FR35). Buy is
+    the price) when validQuantity(quantityText), and Buy (FR22). Buy is
     enabled only when validQuantity(quantityText), there is a price and
     $\neg$buying.
-  \item The shares held of each holding in portfolio (FR41), so after a buy
+  \item The shares held of each holding in portfolio (FR27), so after a buy
     the new shares show with the new balance from its reply.
   \item The portfolio value, portfolio.holdings\_value, with ``Simulated''
-    next to it (FR43, HA~SAF-10), and the price it was valued at with its
-    time and ``Delayed'' marker (FR33). Each new portfolio reply shows it at
-    the latest price the server has (FR32, FR42). The reply has no gain or
+    next to it (FR28, HA~SAF-10), and the price it was valued at with its
+    time and ``Delayed'' marker (FR20). Each new portfolio reply shows it at
+    the latest price the server has (FR20, FR27). The reply has no gain or
     loss yet. At Revision~0 one is shown with its sign or a word, never by
-    colour alone (FR44, HA~H50).
+    colour alone (FR28, HA~H50).
   \item message, so a failed request, such as a server that can't be reached
     or too little currency, is told in words and never crashes the screen
     (NFR2).
@@ -3553,8 +3554,8 @@ instead.
 \item exception: None. A failed read or request is shown, never raised.
 \end{itemize}
 
-\noindent The wording of the simulation notice before the first trade (FR34,
-HA~SAF-8) and of the health notice before the first read (FR14, HA~SAF-12)
+\noindent The wording of the simulation notice before the first trade (FR21,
+HA~SAF-8) and of the health notice before the first read (FR10, HA~SAF-12)
 belongs to Screens (MG Section~6). Both come at Revision~0, the first with
 its check in Trading (M12). Until then the screen calls useTodaySteps(true)
 at once. At Revision~0 it passes false until the user acknowledges the health
@@ -3574,7 +3575,7 @@ notice.
 
 \noindent DEMO\_SYMBOL: String, the one asset the screen shows. The demo user
 starts with no currency, so it is chosen so that a few days of steps can buy a
-whole share (FR35).\\
+whole share (FR22).\\
 REFRESH\_INTERVAL: Duration $=$ 60 seconds, the POLL\_INTERVAL of Market
 (M10), since asking more often would show no new price.
 
@@ -3582,14 +3583,14 @@ REFRESH\_INTERVAL: Duration $=$ 60 seconds, the POLL\_INTERVAL of Market
 \noindent validQuantity: String $\rightarrow \mathbb{B}$\\
 validQuantity($s$) $:=$ $s$ is digits only, and its value $n$ has $1 \leq n
 \leq 2^{53} - 1$, so JavaScript holds it exactly. Only whole shares are
-bought (FR35), and the server checks again (SEC-25).
+bought (FR22), and the server checks again (SEC-25).
 
 \smallskip
 \noindent orderTotal: String $\times$ String $\rightarrow$ String\\
 orderTotal($s$, price) $:=$ $n \times$ price, exact, worked out from price's
 decimal text, with $n$ the value of $s$ (NFR1). It is only a preview. The
 amount paid is the currency\_amount of the buy's reply, and the server checks
-it against the balance (FR37, SEC-24).
+it against the balance (FR23, SEC-24).
 
 \smallskip
 \noindent buyShares: () $\rightarrow$ Promise of None, one buy
@@ -3604,7 +3605,7 @@ it against the balance (FR37, SEC-24).
   retry (AC24 in the MG), so the user retries by pressing Buy again. If
   retryBuy has the same quantityText and price, the buy reuses its
   request\_id, so after a lost reply Trading (M12) answers the retry with
-  the first result and records the trade once (FR38, SEC-6). A refused buy
+  the first result and records the trade once (FR23, SEC-6). A refused buy
   saves no trade, so its request\_id can be sent again. Otherwise the buy gets
   a new request\_id.
   Buy is disabled while buying, so a double tap makes one buy (HA~H17). On success, balance $:=$ its cash\_balance, message $:=$
@@ -3620,7 +3621,7 @@ it against the balance (FR37, SEC-24).
 \item output: $out :=$ None, once the buy ends
 \item exception: None. The screen doesn't check the balance, since no app
   module holds a trade rule (MG Section~6). It shows the server's refusal
-  instead (FR37).
+  instead (FR23).
 \end{itemize}
 
 \newpage
@@ -3722,8 +3723,8 @@ Section~6), and a test can set the time.
 
 \begin{itemize}
 \item The screen passes enabled $=$ false until the user has acknowledged the
-  health notice (FR14) and consented to reading their health data, and again
-  as soon as consent is withdrawn (SEC-9, FR76). The proof of concept has no
+  health notice (FR10) and consented to reading their health data, and again
+  as soon as consent is withdrawn (SEC-9, FR47). The proof of concept has no
   notice or consent yet, so its screen leaves enabled true. Both come at
   Revision~0.
 \item The user stays in one time zone for the day that is read. The HA does
@@ -3744,7 +3745,7 @@ Section~6), and a test can set the time.
   background, which the health platforms may not allow reliably (SRS LC1,
   AC20). The user still needn't open the app while exercising, since the
   platform records the activity and the next read that day gets every step
-  since midnight (FR15, HA~H11).\\
+  since midnight (FR9, HA~H11).\\
   When enabled becomes false or the screen goes away, cancelled $:=$ true, the
   send in progress is cancelled through its AbortSignal, refresh does nothing
   from then on, and appState is no longer watched. A read already started
@@ -3793,7 +3794,7 @@ Section~6), and a test can set the time.
   its total must stay on the day it was asked for (SEC-23, HA~H9).
 \item total $:=$ getTodaysSteps($t$) of Health Service (M4), the steps from
   local midnight to $t$. A day with no data gives 0, which is sent as 0
-  (FR16). If the read fails with $e$, then steps $:=$ None, error $:= e$,
+  (FR9). If the read fails with $e$, then steps $:=$ None, error $:= e$,
   loading $:=$ false, and nothing is sent. No old count is left on screen as
   today's, and the currency already earned is untouched (SEC-21).
 \item steps $:=$ total, loading $:=$ false, syncing $:=$ true. The count shows
@@ -3907,7 +3908,7 @@ None. Device Service holds the phone's notifications.
 \begin{itemize}
 \item The app calls checkNow each time it opens, and registers it as a
   background task with Device Service, so a reminder can be sent after its
-  event the next time the app runs (FR75).
+  event the next time the app runs (FR46).
 \item The server gives the events since the last check through API Service.
 \end{itemize}
 
@@ -3923,7 +3924,7 @@ None. Device Service holds the phone's notifications.
 
 \noindent saveSettings($s$):
 \begin{itemize}
-\item transition: settings $:= s$ on the server and here (FR72, FR74). Each
+\item transition: settings $:= s$ on the server and here (FR45, FR46). Each
   reminder in scheduled whose type is no longer enabled, or whose time is no
   longer in a period, is cancelled or moved to the start of the next period.
 \item exception: $exc :=$ (a period's from is not before its to
@@ -3936,7 +3937,7 @@ DEFAULT\_REMINDER\_PERIOD when the user has chosen none:
 \begin{itemize}
 \item transition: for each $e$ in $es$ with $e$.type in settings.enabled and
   $e$.eventId not in handled, Device Service schedules a reminder at the
-  first time from now that is in $P$ (FR73), scheduled gains it and handled
+  first time from now that is in $P$ (FR45), scheduled gains it and handled
   gains $e$.eventId. Its text holds no health data, balance or portfolio value
   unless settings.includeDetails is true (SEC-34).
 \item output: $out :=$ the number of reminders scheduled
@@ -4197,7 +4198,7 @@ in a Money field.
 
 \noindent \_to\_text($m$) $:=$ $m$ with exactly four digits after the decimal
 point, such as ``84.0000'' for 84. A zero is always ``0.0000'', never
-``-0.0000'', since a minus sign marks a loss (FR44).
+``-0.0000'', since a minus sign marks a loss (FR28).
 
 \newpage
 
@@ -4211,7 +4212,7 @@ API Service (M24 in the MG)
 
 None. The MG also lists Device Service (M5), which keeps the session token in
 the phone's secure storage (SEC-39). That use comes at Revision~0 with sign-in
-(FR4). The proof of concept has no sign-in (Development Plan, Section~9).
+(FR3). The proof of concept has no sign-in (Development Plan, Section~9).
 Users (M8) answers every request as its demo user, so API Service sends no
 token yet.
 
@@ -4240,7 +4241,7 @@ This is the MG's decision that the server holds every rule about currency.
 \noindent DailyTotalResult = tuple of (activity\_date: String,
 activity\_type: \{steps\}, step\_count: $\mathbb{Z}$, counted: $\mathbb{B}$,
 reward: String, credited\_now: String), the server's result for one total it
-was sent. counted is false when the server found the total implausible (FR17).
+was sent. counted is false when the server found the total implausible (FR11).
 reward is what the day earns in all, and credited\_now is what this sync added
 to the balance. credited\_now is ``0.0000'' when the day was already paid
 (SEC-19).
@@ -4250,7 +4251,7 @@ to the balance. credited\_now is ``0.0000'' when the day was already paid
 cash\_balance: String, steps\_per\_coin: $\mathbb{N}$), the server's reply. It
 has the results in the order the totals were sent, the balance after the sync,
 and the earning rate, in steps per coin. The server sends the rate, so a screen
-can show how steps turn into currency (FR13) without the app holding the rule.
+can show how steps turn into currency (FR9) without the app holding the rule.
 
 \medskip
 \noindent reward, credited\_now and cash\_balance are Money of JSON Format
@@ -4392,7 +4393,7 @@ type for a value not yet checked
 \noindent isMoney($v$) $:=$ $v$ is a String of one or more digits, a point and
 exactly four digits, such as ``84.0000'', the form Money of JSON Format (M23)
 takes. A minus sign isn't allowed, since no amount in this reply can be below 0
-(FR13, FR37). A later call whose reply holds a loss (FR44) will need one.
+(FR9, FR23). A later call whose reply holds a loss (FR28) will need one.
 
 \medskip
 \noindent isDailyTotalsResponse: unknown $\rightarrow \mathbb{B}$
@@ -4474,7 +4475,7 @@ route in those sections is what the code really does, and a reviewer can check
 every line against it. Giving each module one secret also made me check where
 each rule lives. Every currency rule ended up on the server, so the app never
 works out a reward or a balance (SEC-24), and Trading alone decides whether a
-request ID was already used, so a retried buy is recorded once (FR38). The
+request ID was already used, so a retried buy is recorded once (FR23). The
 plug-in design paid off for the team too. Preston built Activity as its own
 module, and adding it to the server took two lines in \texttt{registry.py},
 with no change to the code that builds the server. \\
@@ -4557,7 +4558,7 @@ currency, and the demo screen shows each step of it. Planning the usability
 study with potential users in mind also changed the design. At 100 steps a
 coin, a user could save for days before affording one share of our starting
 stocks, so we added cheaper stocks, and the demo screen's asset is chosen so
-that a few days of steps can buy a whole share (FR35).
+that a few days of steps can buy a whole share (FR22).
 
 Most of the module decomposition did not come from the client, since the
 client sees what the app does, not how it is split. It came from the SRS, the
@@ -4585,10 +4586,10 @@ currency in a market that follows real prices, with no real money (UC1).
 
 The database decisions did not come from users, since no user sees a table.
 They came from the SRS: money as exact decimals (NFR1), every time stored with
-its time zone (FR33), UUIDs so the phone can make a trade's request ID itself
-(FR38), and history that is added to and never edited (SEC-22). The database
+its time zone (FR20), UUIDs so the phone can make a trade's request ID itself
+(FR23), and history that is added to and never edited (SEC-22). The database
 checks the most important rules again, such as a balance never going below
-zero (FR37), so that a bug in one module cannot save a row that breaks them.
+zero (FR23), so that a bug in one module cannot save a row that breaks them.
 
 \subsubsection*{4. While creating the design doc, what parts of your other
 documents (e.g.\ requirements, hazard analysis, etc), if any, needed to be
@@ -4631,7 +4632,7 @@ server only when the user opens the app. On iPhone, Core Motion misses steps
 from an Apple Watch worn without the phone. Prices come from one provider's
 free plan, polled once a minute, so prices can be up to a minute old, and the
 request limit caps how many assets we can offer (SC4). The proof of concept
-lists 15 assets, below the 50 that FR28 asks for. There is also no sign-in
+lists 15 assets, below the 50 that FR19 asks for. There is also no sign-in
 yet, so every request acts as the demo user. With unlimited resources, I would
 read HealthKit and Health Connect in the background, pay for a market data
 feed that sends prices as they change instead of polling, offer far more
@@ -4662,7 +4663,7 @@ for each feature. That would let each one be deployed and scaled on its own.
 But a buy changes both the balance and the shares, which two modules own, so a
 buy would need a transaction across services, and a failure halfway could
 charge the user without giving them the shares. We chose a modular monolith:
-one process and one database, so a trade is one transaction (FR37), split into
+one process and one database, so a trade is one transaction (FR23), split into
 modules that each own their tables and plug into Control, which keeps most of
 the separation. For sign-in, we considered self-contained tokens, which the
 server can check without a lookup. We chose sessions stored on the server,
@@ -4683,11 +4684,11 @@ faster but leaves a second copy that a bug could get out of step. Each module
 could have its own database, which would match each module owning its tables,
 but a trade changes both Wallet's balance and Trading's holdings, and that
 would need a transaction across two databases. One database, with each module
-owning its tables, keeps a trade in one transaction (FR37). A document store
+owning its tables, keeps a trade in one transaction (FR23). A document store
 could keep a portfolio as one document with lists, the way the SRS data
 dictionary describes it. That makes reading a portfolio simple, but every trade
 would rewrite the document, and the database could not check each row, such as
-one trade per request ID (FR38). Storing the reward on the daily total, as the
+one trade per request ID (FR23). Storing the reward on the daily total, as the
 SRS describes, would be simpler to query, but a repeated sync could pay a day
 twice. Keeping rewards in Wallet means a sync pays only the difference
 (SEC-19). Last, whole-number IDs are smaller and faster than UUIDs, but the
