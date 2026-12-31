@@ -1925,6 +1925,35 @@ The live market is the simulated market that follows current real prices. A mark
   {\srref{SR_NotAdvice}, \ucref{UC_InvestmentFeedback}, G1, G4}
 \end{itemize}
 
+\subsection{Learning and Feedback}
+
+The requirements in this subsection refer to the core concepts in Table~\ref{TblCoreConcepts}. These are the concepts measured by the knowledge check in goal G1. The list is educational content that administrators can extend without changing these requirements.
+
+\begin{table}[H]
+\caption{Core concepts} \label{TblCoreConcepts}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.18\textwidth}X}
+\toprule
+\textbf{Domain} & \textbf{Core concepts}\\
+\midrule
+Investing & Stock, ETF, share, market price, portfolio value, return, diversification, risk and volatility, compound growth, market downturn and recovery\\
+Canadian accounts & Tax-Free Savings Account (TFSA), Registered Retirement Savings Plan (RRSP)\\
+Fitness & Each supported activity type, active minutes, rest day, streak\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent \begin{itemize}
+\freq{FR_ExplainCoreConcepts}
+  {The system shall provide a concept explanation for each core concept in Table~\ref{TblCoreConcepts}. The user shall be able to open the explanation of a concept from every screen where that concept appears.}
+  {For every core concept in Table~\ref{TblCoreConcepts}, a tester can open its concept explanation in the app. On every screen that shows a core concept, a tester can open its explanation without leaving that screen.}
+  {\srref{SR_LearnInContext}, \srref{SR_CanadianContext}, G1, G2}
+\freq{FR_ExplainPortfolioChange}
+  {When the user's portfolio value has changed by more than \texttt{FEEDBACK\_THRESHOLD} since they last viewed their portfolio, the system shall show feedback that names the holdings that contributed most to the change. All feedback on a portfolio change shall be based on the user's own holdings and price changes, and shall show the data it is based on. No such feedback is shown when the value at the last view was 0.}
+  {For a test portfolio whose value has changed by more than the threshold, the feedback names the holding whose value changed most. It names the holdings and price changes it refers to, and these match the portfolio's records. A test portfolio whose value was 0 at the last view shows no such feedback.}
+  {\srref{SR_LearnFromDecisions}, G1, Hazard Analysis SAF-17}
+\end{itemize}
+
 
 
 
