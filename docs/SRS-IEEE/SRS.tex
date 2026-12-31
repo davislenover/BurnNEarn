@@ -2010,6 +2010,14 @@ Learning milestone & A knowledge check the user has passed\\
   {The system shall show the user a social feed of the updates their friends have shared with them, with the newest first.}
   {A test user's social feed has every update a friend shared with them and no others, ordered by the time each was shared.}
   {\srref{SR_ShareProgress}, G3}
+\freq{FR_DeleteSharedUpdate}
+  {The system shall let the user delete an update they have shared.}
+  {After a test user deletes a shared update, it no longer appears in any friend's social feed.}
+  {\srref{SR_ControlSharing}, G3, Hazard Analysis SEC-13}
+\freq{FR_NoUserRanking}
+  {(HA SAF-11) The system shall not rank users against each other by activity, currency, or portfolio performance.}
+  {No screen shown to a test user orders users by activity, currency, or portfolio performance, or shows where a user stands compared with others.}
+  {\srref{SR_NoHarmfulComparison}, G3}
 \end{itemize}
 
 
@@ -3291,7 +3299,7 @@ data \progname{} collects, which is listed in Section~\ref{SecDataDictionary},
 and keep it correct. Each one keeps its Hazard Analysis identifier and
 wording. The other Hazard Analysis requirements appear in Section~\ref{SecFR},
 except SAF-5, which applies only if goal suggestions are added, and SEC-36,
-which is split between \rref{FR_SocialAccept} and \rref{FR_SocialRemove}.
+which is split between \rref{FR_ManageFriends} and \rref{FR_ManageFriends}.
 
 \begin{description}
 
@@ -3634,7 +3642,7 @@ session only in the operating system's secure storage.
 
   \textit{Traces to:} G2,
   \rref{FR_ShowActivityTrends}, \rref{FR_ShowPortfolio},
-  \rref{FR_SocialFeed}.
+  \rref{FR_ShowSocialFeed}.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Reliability}:]
   \textbf{Reliability}
@@ -3660,7 +3668,7 @@ session only in the operating system's secure storage.
 
   \textit{Traces to:} G3,
   \rref{FR_SignIn}, \rref{FR_SignOut},
-  \rref{FR_SocialChooseFriends},
+  \rref{FR_ShareUpdateWithChosenFriends},
   Hazard Analysis SEC-15 and SEC-17.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Accessibility}:]
@@ -3676,7 +3684,7 @@ session only in the operating system's secure storage.
   \textit{Traces to:} G2,
   \rref{FR_CreateAccount}, \rref{FR_BuyAndSellShares},
   \rref{FR_KnowledgeChecksWithResults},
-  \rref{FR_SocialShare}.
+  \rref{FR_ShareUpdateWithChosenFriends}.
 
 \end{itemize}
 
@@ -3770,17 +3778,17 @@ Stakeholder Req & Use Case & Functional Req \\
 \srref{SR_UpdateContent}, \srref{SR_LearnInContext} & \ucref{UC_UpdateLearning} & \rref{FR_UpdateLearningContent} \\
 \srref{SR_LearnFromDecisions} & \ucref{UC_InvestmentFeedback} & \rref{FR_ExplainPortfolioChange} \\
 
-\srref{SR_ShareProgress} & \ucref{UC_ManageFriends} & \rref{FR_SocialRequest} \\
-\srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_SocialAccept} \\
-\srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_SocialDecline} \\
-\srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_SocialRemove} \\
-\srref{SR_ShareProgress} & \ucref{UC_ShareProgress} & \rref{FR_SocialShare} \\
-\srref{SR_ControlSharing} & \ucref{UC_ShareProgress} & \rref{FR_SocialChooseFriends} \\
-\srref{SR_ControlSharing} & \ucref{UC_ShareProgress} & \rref{FR_SocialPreview} \\
-\srref{SR_ProtectData} & \ucref{UC_ShareProgress} & \rref{FR_SocialNoBody} \\
-\srref{SR_ShareProgress} & \ucref{UC_ManageFriends} & \rref{FR_SocialFeed} \\
-\srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_SocialDeleteUpdate} \\
-\srref{SR_NoHarmfulComparison} & \ucref{UC_ManageFriends} & \rref{FR_SocialNoRanking} \\
+\srref{SR_ShareProgress} & \ucref{UC_ManageFriends} & \rref{FR_ManageFriends} \\
+\srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_ManageFriends} \\
+\srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_ManageFriends} \\
+\srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_ManageFriends} \\
+\srref{SR_ShareProgress} & \ucref{UC_ShareProgress} & \rref{FR_ShareUpdateWithChosenFriends} \\
+\srref{SR_ControlSharing} & \ucref{UC_ShareProgress} & \rref{FR_ShareUpdateWithChosenFriends} \\
+\srref{SR_ControlSharing} & \ucref{UC_ShareProgress} & \rref{FR_ShareUpdateWithChosenFriends} \\
+\srref{SR_ProtectData} & \ucref{UC_ShareProgress} & \rref{FR_NoBodyDataInSharedUpdates} \\
+\srref{SR_ShareProgress} & \ucref{UC_ManageFriends} & \rref{FR_ShowSocialFeed} \\
+\srref{SR_ControlSharing} & \ucref{UC_ManageFriends} & \rref{FR_DeleteSharedUpdate} \\
+\srref{SR_NoHarmfulComparison} & \ucref{UC_ManageFriends} & \rref{FR_NoUserRanking} \\
 
 
 \srref{SR_SafeMotivation} & \ucref{UC_Reminders} & \rref{FR_RemindPeriods} \\
@@ -3867,17 +3875,17 @@ Functional Req & Nonfunctional Req \\
 \rref{FR_ExplainPortfolioChange} & \nfrref{NFR_Accuracy} \\
 
 
-\rref{FR_SocialRequest} & \nfrref{NFR_Usability} \\
-\rref{FR_SocialAccept} & \nfrref{NFR_Security} \\
-\rref{FR_SocialDecline} & \nfrref{NFR_Security} \\
-\rref{FR_SocialRemove} & \nfrref{NFR_Security} \\
-\rref{FR_SocialShare} & \nfrref{NFR_Security}, \nfrref{NFR_Accessibility} \\
-\rref{FR_SocialChooseFriends} & \nfrref{NFR_Security} \\
-\rref{FR_SocialPreview} & \nfrref{NFR_Security} \\
-\rref{FR_SocialNoBody} & \nfrref{NFR_Security} \\
-\rref{FR_SocialFeed} & \nfrref{NFR_Usability}, \nfrref{NFR_Performance} \\
-\rref{FR_SocialDeleteUpdate} & \nfrref{NFR_Security} \\
-\rref{FR_SocialNoRanking} & \nfrref{NFR_Usability} \\
+\rref{FR_ManageFriends} & \nfrref{NFR_Usability} \\
+\rref{FR_ManageFriends} & \nfrref{NFR_Security} \\
+\rref{FR_ManageFriends} & \nfrref{NFR_Security} \\
+\rref{FR_ManageFriends} & \nfrref{NFR_Security} \\
+\rref{FR_ShareUpdateWithChosenFriends} & \nfrref{NFR_Security}, \nfrref{NFR_Accessibility} \\
+\rref{FR_ShareUpdateWithChosenFriends} & \nfrref{NFR_Security} \\
+\rref{FR_ShareUpdateWithChosenFriends} & \nfrref{NFR_Security} \\
+\rref{FR_NoBodyDataInSharedUpdates} & \nfrref{NFR_Security} \\
+\rref{FR_ShowSocialFeed} & \nfrref{NFR_Usability}, \nfrref{NFR_Performance} \\
+\rref{FR_DeleteSharedUpdate} & \nfrref{NFR_Security} \\
+\rref{FR_NoUserRanking} & \nfrref{NFR_Usability} \\
 
 
 \rref{FR_RemindPeriods} & \nfrref{NFR_Usability} \\
@@ -3970,10 +3978,10 @@ which friends can view their updates, and personal body
 measurements are excluded from shared content. Users can
 also remove friends or delete shared updates to maintain
 control over their information
-(\rref{FR_SocialChooseFriends},
-\rref{FR_SocialNoBody},
-\rref{FR_SocialRemove},
-\rref{FR_SocialDeleteUpdate},
+(\rref{FR_ShareUpdateWithChosenFriends},
+\rref{FR_NoBodyDataInSharedUpdates},
+\rref{FR_ManageFriends},
+\rref{FR_DeleteSharedUpdate},
 \nfrref{NFR_Security}).
 
 The system also limits the health information it collects
@@ -4033,7 +4041,7 @@ The number and selection of historical market scenarios may change depending on 
 \item[LC\refstepcounter{lcnum}\thelcnum\label{LC_5thChange}:] 
 \textbf{Social challenges and leaderboards}
 
-FitFolio may be extended to include fitness challenges and opt-in leaderboards. Social challenges and leaderboards are listed as a stretch goal in the Problem Statement and Goals, and the Hazard Analysis identifies opt-in leaderboards as a possible future feature. The current version prohibits ranking users by activity, currency, or portfolio performance under \rref{FR_SocialNoRanking} and Hazard Analysis SAF-11. Adding leaderboards would therefore require an agreed revision to those requirements and a review of the risk of harmful comparison identified in \srref{SR_NoHarmfulComparison}. Adding comparisons of portfolio statistics would also require revisiting the allowed updates in \rref{FR_SocialShare} and Table~\ref{TblShareable}. Users would still choose whether to participate and which information to share, consistent with \srref{SR_ControlSharing} and \rref{FR_SocialChooseFriends}.
+FitFolio may be extended to include fitness challenges and opt-in leaderboards. Social challenges and leaderboards are listed as a stretch goal in the Problem Statement and Goals, and the Hazard Analysis identifies opt-in leaderboards as a possible future feature. The current version prohibits ranking users by activity, currency, or portfolio performance under \rref{FR_NoUserRanking} and Hazard Analysis SAF-11. Adding leaderboards would therefore require an agreed revision to those requirements and a review of the risk of harmful comparison identified in \srref{SR_NoHarmfulComparison}. Adding comparisons of portfolio statistics would also require revisiting the allowed updates in \rref{FR_ShareUpdateWithChosenFriends} and Table~\ref{TblShareable}. Users would still choose whether to participate and which information to share, consistent with \srref{SR_ControlSharing} and \rref{FR_ShareUpdateWithChosenFriends}.
 
 
 \end{itemize}
@@ -4056,7 +4064,7 @@ Physical activity is expected to remain the way users earn virtual currency in F
 \item[ULC\refstepcounter{ulcnum}\theulcnum\label{ULC_thirdChange}:]
 \textbf{User control over social sharing}
 
-Users are expected to keep control over what they share and with which friends. Removing this control is unlikely because the Problem Statement and Goals includes motivating users through friends while protecting their privacy. Only the kinds of update in Table~\ref{TblShareable} can be shared, and raw health data and portfolio values are never shared (\rref{FR_SocialShare}, \rref{FR_SocialNoBody}). Any changes to the social features should preserve this.
+Users are expected to keep control over what they share and with which friends. Removing this control is unlikely because the Problem Statement and Goals includes motivating users through friends while protecting their privacy. Only the kinds of update in Table~\ref{TblShareable} can be shared, and raw health data and portfolio values are never shared (\rref{FR_ShareUpdateWithChosenFriends}, \rref{FR_NoBodyDataInSharedUpdates}). Any changes to the social features should preserve this.
 
 
 \end{itemize}
