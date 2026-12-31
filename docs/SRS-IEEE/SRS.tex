@@ -1844,6 +1844,14 @@ A supported activity type is one listed in \texttt{SUPPORTED\_ACTIVITY\_\allowbr
   {The system shall let the user set or change a daily activity goal for a supported activity type. A change shall apply from the next day. A goal shall be optional, so the user earns currency without one. The system shall not change a goal unless the user confirms the change.}
   {A test user who changes their goal keeps the old goal for the rest of that day and has the new goal from the next day. A test user with no goal who records activity gets currency for it. A test user who beats their goal on \texttt{GOAL\_REVIEW\_PERIOD} days in a row still has the same goal unless they confirm a change.}
   {\srref{SR_OwnGoals}, \ucref{UC_GoalsStreaks}, G5, Hazard Analysis SAF-3 and SAF-4}
+\freq{FR_ShowStreakWithRestDays}
+  {The system shall show the user their current streak, as defined in Section~\ref{SecFormal}. The user may mark up to \texttt{REST\_DAYS\_PER\_PERIOD} days in each \texttt{STREAK\_PERIOD} as rest days, and a rest day shall not end the streak.}
+  {A test user with a daily step goal and no streak meets the goal three days in a row and sees a streak of 3. After a following rest day with no activity, they see a streak of 4. After a following day on which they miss the goal and take no rest day, they see a streak of 0. A test user with no goal has their streak go up by one on each day they record any activity. A request to mark more than \texttt{REST\_DAYS\_PER\_PERIOD} rest days in one \texttt{STREAK\_PERIOD} is refused.}
+  {\srref{SR_SeeProgress}, \srref{SR_SafeMotivation}, \ucref{UC_GoalsStreaks}, G5, Hazard Analysis SAF-1}
+\freq{FR_NoPenaltyForMissedGoal}
+  {(HA SAF-2) The system shall not take away virtual currency or simulated holdings when a user misses an activity goal or their streak ends. It shall not show a missed goal or an ended streak to other users.}
+  {For a test user who misses their goal on day \textit{d}, the currency balance and simulated holdings at the start of day \textit{d+1} are the same as at the end of day \textit{d}. No friend's social feed shows the missed goal or the ended streak.}
+  {\srref{SR_SafeMotivation}, \srref{SR_NoHarmfulComparison}, \ucref{UC_GoalsStreaks}, G3, G5}
 \end{itemize}
 
 
