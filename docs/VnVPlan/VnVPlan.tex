@@ -92,8 +92,8 @@ Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
 Dec 31, 2026 & Davis Lenover & Added unit tests for the portfolio value
   feedback threshold (ut-learn-1), the largest contributor to a portfolio
   value change (ut-learn-2), portfolio allocation before and after trades
-  (ut-learn-3), and the portfolio concentration threshold (ut-learn-4)
-  to Section 5.2 (\#358).\\
+  (ut-learn-3), the portfolio concentration threshold (ut-learn-4), and
+  knowledge check grading (ut-learn-5) to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4205,6 +4205,49 @@ module (M14) are planned for Revision~0.
    expected.\par
    4.~Verify that the explanation contains no specific buy or sell
    recommendations.}
+
+\unitcase
+  [Knowledge checks assess a user's understanding of an investing or
+   fitness concept. Users receive feedback identifying incorrect answers
+   and explaining the correct answers.]
+  {ut-learn-5 (M14) Knowledge check grading}
+  {FR56}
+  {pytest}
+  {A three-question knowledge check with answer key $(b,a,c)$ and a
+   predefined explanation for each correct answer.}
+  {Submitted answers in question order.}
+  {Correctness of each answer and questions requiring explanations.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+     \toprule
+     \textbf{Submitted answers} & \textbf{Expected correctness} &
+       \textbf{Questions to explain} \\
+     \midrule
+     $(b,c,c)$ & (True, False, True)   & 2 \\
+     $(b,a,c)$ & (True, True, True)    & None \\
+     $(a,b,a)$ & (False, False, False) & 1, 2, 3 \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR56 requires each answer to be graded individually and each
+       incorrect answer to receive an explanation.
+     \item All-correct and all-incorrect submissions test both extremes.
+     \item A partially correct submission verifies that grading and
+       explanations correspond to the correct question.
+   \end{itemize}
+   Let $a_i$ be the submitted answer and $k_i$ be the correct answer for
+   question $i$.
+   \[
+     \mathrm{Correct}_i = (a_i = k_i)
+   \]}
+  {1.~Initialize the knowledge check with the predefined answer key and
+   explanations.\par
+   2.~Pass each answer sequence to \texttt{submit\_answers}.\par
+   3.~Compare the returned correctness values against the expected
+   outputs.\par
+   4.~Verify that each incorrect answer receives its corresponding
+   predefined explanation.}
 
 \bibliographystyle{plainnat}
 
