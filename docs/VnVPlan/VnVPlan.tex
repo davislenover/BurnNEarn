@@ -89,11 +89,9 @@ Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
   length (ut-acct-1), age confirmation (ut-acct-2), username
   uniqueness (ut-acct-3), password storage and verification (ut-acct-4),
   and password reset links (ut-acct-5) to Section 5.2 (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added unit tests for the portfolio value
-  feedback threshold (ut-learn-1), the largest contributor to a portfolio
-  value change (ut-learn-2), portfolio allocation before and after trades
-  (ut-learn-3), the portfolio concentration threshold (ut-learn-4), and
-  knowledge check grading (ut-learn-5) to Section 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for portfolio
+  feedback (ut-learn-1 to 4), knowledge check grading (ut-learn-5)
+  and the passing threshold (ut-learn-6) (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -4248,6 +4246,44 @@ module (M14) are planned for Revision~0.
    outputs.\par
    4.~Verify that each incorrect answer receives its corresponding
    predefined explanation.}
+
+\unitcase
+  [Users pass a knowledge check when the proportion of correct answers
+   meets or exceeds the required passing grade.]
+  {ut-learn-6 (M14) Knowledge check passing threshold}
+  {FR57}
+  {pytest}
+  {A ten-question knowledge check with \texttt{a} as the correct answer
+   for every question.}
+  {The three answer sequences below, submitted independently.}
+  {The pass or fail result for each submission.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+     \toprule
+     \textbf{Submitted answers} & \textbf{Score} & \textbf{Expected Output} \\
+     \midrule
+     $6 \times \mathtt{a},\ 4 \times \mathtt{b}$ & 60\% & Failed \\
+     $7 \times \mathtt{a},\ 3 \times \mathtt{b}$ & 70\% & Passed \\
+     $8 \times \mathtt{a},\ 2 \times \mathtt{b}$ & 80\% & Passed \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item FR57 requires a minimum score of
+       \texttt{KNOWLEDGE\_CHECK\_PASS\_MARK} (70\%) to pass.
+     \item Ten questions allow the passing threshold to be tested exactly.
+     \item Scores below, at and above the threshold verify the inclusive
+       inequality.
+   \end{itemize}
+   Let $c$ be the number of correct answers and $n$ be the total number
+   of questions.
+   \[
+     \mathrm{Passed} \iff \frac{c}{n} \geq 0.70
+   \]}
+  {1.~Initialize the knowledge check with the predefined answer key.\par
+   2.~Pass each answer sequence independently to \texttt{submit\_answers}.\par
+   3.~Verify that the returned \texttt{passed} attribute matches the
+   expected output.}
 
 \bibliographystyle{plainnat}
 
