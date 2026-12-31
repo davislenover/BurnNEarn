@@ -2002,6 +2002,14 @@ Learning milestone & A knowledge check the user has passed\\
   {The system shall let the user share an update of a kind listed in Table~\ref{TblShareable}, and choose which of their friends can see it. The system shall share the update only after it shows the user the update exactly as those friends will see it.}
   {A test user can share one update of each kind in Table~\ref{TblShareable} and cannot share anything else. A test update shared with one selected friend appears in that friend's social feed and in no other friend's. For every test update, the preview shown before sharing matches what the selected friends see in their social feed.}
   {\srref{SR_ShareProgress}, \srref{SR_ControlSharing}, \ucref{UC_ShareProgress}, G3, Hazard Analysis SEC-13}
+\freq{FR_NoBodyDataInSharedUpdates}
+  {(HA SEC-35) The system shall not put body measurements or individual activity records in any shared update.}
+  {No shared update shown to a test user's friends contains the user's age, height, weight, or an individual activity record.}
+  {\srref{SR_ProtectData}, G3}
+\freq{FR_ShowSocialFeed}
+  {The system shall show the user a social feed of the updates their friends have shared with them, with the newest first.}
+  {A test user's social feed has every update a friend shared with them and no others, ordered by the time each was shared.}
+  {\srref{SR_ShareProgress}, G3}
 \end{itemize}
 
 
