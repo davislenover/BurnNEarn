@@ -1793,6 +1793,14 @@ This section lists what \progname{} shall do, grouped by feature area. Each requ
   {The system shall let a registered user sign in using the email address and password of their account.}
   {A test user who types the email address and password of their account is signed in. A test user who types a wrong password, or an email address that has no account, stays signed out.}
   {\srref{SR_ProtectData}, G2}
+\freq{FR_SignOut}
+  {(HA SEC-17) The system shall let a user who is signed in sign out of the device they are using, or choose ``Sign out of all devices''. Signing out of one device shall end the session on that device only. ``Sign out of all devices'' shall end every session of that account, including the one that made the request. The system shall end the sessions on the server before it reports success. An ended session shall not work again until the user signs in again. Sessions of other accounts shall not change.}
+  {A test account is signed in on two devices. After signing out on one device, requests from that device are rejected, the app on it shows the sign in screen with none of the user's data, and the other device still works. After choosing ``Sign out of all devices'', requests from both devices are rejected before success is reported, even if the second device is in use, and both show the sign in screen. In both cases an ended session cannot be renewed, signing in again with the correct email address and password works, and the sessions of another test account are not affected.}
+  {\srref{SR_ProtectData}, G3}
+\freq{FR_ResetPassword}
+  {(HA SEC-40) The system shall let a user who forgot their password set a new one through a link sent to their account's email address. Setting the new password shall end every session of that account on the server before success is reported. An ended session shall not be renewed, so the user must sign in with the new password. Requesting a link alone shall end no session. Other accounts shall not be affected.}
+  {With a test account signed in on two devices, requesting a reset sends a link to the account's email address and both sessions keep working. Once a new password is set through the link, both sessions, including one in active use, are rejected before success is reported and cannot be renewed. The old password no longer signs in and the new one does. Another test account's sessions keep working.}
+  {\srref{SR_ControlOwnData}, G2}
 \end{itemize}
 
 
