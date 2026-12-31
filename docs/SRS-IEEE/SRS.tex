@@ -1879,6 +1879,14 @@ The live market is the simulated market that follows current real prices. A mark
   {The system shall let an administrator add an asset to the live market or remove one from it without a new version of the app. When an asset is removed, the system shall sell every user's shares of it at its most recent price, add the money to their balance, reject any queued trades for it, and tell each affected user what was sold and at what price. This sale is not a trade request, so \rref{FR_NoTradeOnOldPrice} and \rref{FR_QueueTradeWhenMarketClosed} do not apply to it.}
   {After an administrator adds a test asset, users can trade it with no app update. After the administrator removes a test asset that a test user holds, whether or not its market is open, the user can no longer buy it and holds no shares of it. Their balance has gone up by the number of shares times its most recent price, the sale is in their trade history, and they are told what was sold and at what price. A queued trade for the asset is rejected, and the user is told.}
   {\srref{SR_RiskFree}, \srref{SR_UpdateContent}, G4}
+\freq{FR_ShowRealPrices}
+  {The system shall price each asset in the live market at the most recent price it got for that asset from the market data provider. It shall show each price with the time it was obtained, and shall mark the price as delayed when the asset's market is open and the price is older than \texttt{QUOTE\_STALENESS\_LIMIT}.}
+  {For a test asset in the live market, the price \progname{} shows and uses for trades is the latest price it received from the market data provider. While the asset's market is open, a price older than \texttt{QUOTE\_STALENESS\_LIMIT} is shown with its time and a ``Delayed'' marker, and a price within the limit is shown with its time and no marker. While the market is closed, the last price is shown with its time and no marker.}
+  {\srref{SR_RealMarket}, \ucref{UC_ViewMarket}, G4, Hazard Analysis SEC-2}
+\freq{FR_ShowSimulationNotice}
+  {(HA SAF-8) Before the user's first trade, the system shall show a notice saying that the market is simulated, that virtual currency and holdings have no real value, and that nothing in \progname{} is financial advice. The system shall not complete the first trade until the user acknowledges the notice.}
+  {A new test user who tries their first trade sees the notice and cannot complete the trade until they acknowledge it. A trade request that reaches the server before then is refused. The notice has all three statements, which are that the market is simulated, that currency and holdings have no real value, and that nothing in \progname{} is financial advice.}
+  {\srref{SR_NotAdvice}, \ucref{UC_BuyAsset}, G4}
 \end{itemize}
 
 
@@ -3502,7 +3510,7 @@ session only in the operating system's secure storage.
   \texttt{MAX\_RESPONSE\_TIME} under a stable network connection.
 
   \textit{Traces to:} G2,
-  \rref{FR_ActTrends}, \rref{FR_MktPortfolioValue},
+  \rref{FR_ShowActivityTrends}, \rref{FR_MktPortfolioValue},
   \rref{FR_SocialFeed}.
 
 \item[NFR\refstepcounter{nfrnum}\thenfrnum \label{NFR_Reliability}:]
@@ -3593,28 +3601,28 @@ Stakeholder Req & Use Case & Functional Req \\
 
 \srref{SR_AllAbilities} & \ucref{UC_EarnCurrency} & \rref{FR_EarnCurrencyFromActivity} \\
 \srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency} & \rref{FR_EarnCurrencyFromActivity} \\
-\srref{SR_SafeMotivation} & \ucref{UC_EarnCurrency} & \rref{FR_ActHealthNotice} \\
+\srref{SR_SafeMotivation} & \ucref{UC_EarnCurrency} & \rref{FR_ShowHealthNotice} \\
 \srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency} & \rref{FR_EarnCurrencyFromActivity} \\
 \srref{SR_EarnFromActivity} & \ucref{UC_RecordActivity} & \rref{FR_EarnCurrencyFromActivity} \\
-\srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency} & \rref{FR_ActPlausible} \\
-\srref{SR_SafeMotivation} & \ucref{UC_EarnCurrency} & \rref{FR_ActDailyCap} \\
-\srref{SR_OwnGoals} & \ucref{UC_GoalsStreaks} & \rref{FR_ActGoal} \\
-\srref{SR_OwnGoals} & \ucref{UC_GoalsStreaks} & \rref{FR_ActGoalOptional} \\
-\srref{SR_OwnGoals} & \ucref{UC_GoalsStreaks} & \rref{FR_ActNoAutoGoal} \\
-\srref{SR_SeeProgress} & \ucref{UC_GoalsStreaks} & \rref{FR_ActStreak} \\
-\srref{SR_SafeMotivation} & \ucref{UC_GoalsStreaks} & \rref{FR_ActRestDay} \\
-\srref{SR_SafeMotivation}, \srref{SR_NoHarmfulComparison} & \ucref{UC_GoalsStreaks} & \rref{FR_ActNoPenalty} \\
-\srref{SR_SeeProgress} & \ucref{UC_GoalsStreaks} & \rref{FR_ActMilestone} \\
-\srref{SR_SafeMotivation}, \srref{SR_AllAbilities} & \ucref{UC_EarnCurrency} & \rref{FR_ActNoWeightReward} \\
-\srref{SR_SeeProgress} & \ucref{UC_GoalsStreaks} & \rref{FR_ActTrends} \\
+\srref{SR_EarnFromActivity} & \ucref{UC_EarnCurrency} & \rref{FR_RejectImplausibleActivity} \\
+\srref{SR_SafeMotivation} & \ucref{UC_EarnCurrency} & \rref{FR_LimitDailyCurrency} \\
+\srref{SR_OwnGoals} & \ucref{UC_GoalsStreaks} & \rref{FR_SetActivityGoal} \\
+\srref{SR_OwnGoals} & \ucref{UC_GoalsStreaks} & \rref{FR_SetActivityGoal} \\
+\srref{SR_OwnGoals} & \ucref{UC_GoalsStreaks} & \rref{FR_SetActivityGoal} \\
+\srref{SR_SeeProgress} & \ucref{UC_GoalsStreaks} & \rref{FR_ShowStreakWithRestDays} \\
+\srref{SR_SafeMotivation} & \ucref{UC_GoalsStreaks} & \rref{FR_ShowStreakWithRestDays} \\
+\srref{SR_SafeMotivation}, \srref{SR_NoHarmfulComparison} & \ucref{UC_GoalsStreaks} & \rref{FR_NoPenaltyForMissedGoal} \\
+\srref{SR_SeeProgress} & \ucref{UC_GoalsStreaks} & \rref{FR_ShowMilestones} \\
+\srref{SR_SafeMotivation}, \srref{SR_AllAbilities} & \ucref{UC_EarnCurrency} & \rref{FR_NoRewardForWeightOrCalories} \\
+\srref{SR_SeeProgress} & \ucref{UC_GoalsStreaks} & \rref{FR_ShowActivityTrends} \\
 
-\srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_MktAssetCount} \\
-\srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_MktOneCurrency} \\
-\srref{SR_UpdateContent} & -- & \rref{FR_MktUpdateAssets} \\
-\srref{SR_RiskFree}, \srref{SR_UpdateContent} & -- & \rref{FR_MktRemovedHoldings} \\
-\srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_MktRealPrices} \\
-\srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_MktPriceAge} \\
-\srref{SR_NotAdvice} & \ucref{UC_BuyAsset} & \rref{FR_MktSimNotice} \\
+\srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_OfferTradableAssets} \\
+\srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_OfferTradableAssets} \\
+\srref{SR_UpdateContent} & -- & \rref{FR_UpdateMarketAssets} \\
+\srref{SR_RiskFree}, \srref{SR_UpdateContent} & -- & \rref{FR_UpdateMarketAssets} \\
+\srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_ShowRealPrices} \\
+\srref{SR_RealMarket} & \ucref{UC_ViewMarket} & \rref{FR_ShowRealPrices} \\
+\srref{SR_NotAdvice} & \ucref{UC_BuyAsset} & \rref{FR_ShowSimulationNotice} \\
 \srref{SR_RiskFree}, \srref{SR_LearnByDoing} & \ucref{UC_BuyAsset} & \rref{FR_MktBuy} \\
 \srref{SR_RiskFree}, \srref{SR_LearnByDoing} & \ucref{UC_BuyAsset} & \rref{FR_MktSell} \\
 \srref{SR_RealMarket} & \ucref{UC_BuyAsset} & \rref{FR_MktAtomicTrade} \\
@@ -3685,27 +3693,27 @@ Functional Req & Nonfunctional Req \\
 
 \rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Accuracy} \\
 \rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Usability} \\
-\rref{FR_ActHealthNotice} & \nfrref{NFR_Usability} \\
+\rref{FR_ShowHealthNotice} & \nfrref{NFR_Usability} \\
 \rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Usability} \\
 \rref{FR_EarnCurrencyFromActivity} & \nfrref{NFR_Usability} \\
-\rref{FR_ActPlausible} & \nfrref{NFR_Accuracy} \\
-\rref{FR_ActDailyCap} & \nfrref{NFR_Accuracy} \\
-\rref{FR_ActGoal} & \nfrref{NFR_Usability} \\
-\rref{FR_ActGoalOptional} & \nfrref{NFR_Usability} \\
-\rref{FR_ActNoAutoGoal} & \nfrref{NFR_Usability} \\
-\rref{FR_ActStreak} & \nfrref{NFR_Accuracy} \\
-\rref{FR_ActRestDay} & \nfrref{NFR_Usability} \\
-\rref{FR_ActNoPenalty} & \nfrref{NFR_Usability} \\
-\rref{FR_ActMilestone} & \nfrref{NFR_Usability} \\
-\rref{FR_ActNoWeightReward} & \nfrref{NFR_Accuracy} \\
-\rref{FR_ActTrends} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Performance} \\
-\rref{FR_MktAssetCount} & \nfrref{NFR_Usability} \\
-\rref{FR_MktOneCurrency} & \nfrref{NFR_Accuracy} \\
-\rref{FR_MktUpdateAssets} & \nfrref{NFR_Maintainability} \\
-\rref{FR_MktRemovedHoldings} & \nfrref{NFR_Reliability} \\
-\rref{FR_MktRealPrices} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
-\rref{FR_MktPriceAge} & \nfrref{NFR_Usability} \\
-\rref{FR_MktSimNotice} & \nfrref{NFR_Usability} \\
+\rref{FR_RejectImplausibleActivity} & \nfrref{NFR_Accuracy} \\
+\rref{FR_LimitDailyCurrency} & \nfrref{NFR_Accuracy} \\
+\rref{FR_SetActivityGoal} & \nfrref{NFR_Usability} \\
+\rref{FR_SetActivityGoal} & \nfrref{NFR_Usability} \\
+\rref{FR_SetActivityGoal} & \nfrref{NFR_Usability} \\
+\rref{FR_ShowStreakWithRestDays} & \nfrref{NFR_Accuracy} \\
+\rref{FR_ShowStreakWithRestDays} & \nfrref{NFR_Usability} \\
+\rref{FR_NoPenaltyForMissedGoal} & \nfrref{NFR_Usability} \\
+\rref{FR_ShowMilestones} & \nfrref{NFR_Usability} \\
+\rref{FR_NoRewardForWeightOrCalories} & \nfrref{NFR_Accuracy} \\
+\rref{FR_ShowActivityTrends} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Performance} \\
+\rref{FR_OfferTradableAssets} & \nfrref{NFR_Usability} \\
+\rref{FR_OfferTradableAssets} & \nfrref{NFR_Accuracy} \\
+\rref{FR_UpdateMarketAssets} & \nfrref{NFR_Maintainability} \\
+\rref{FR_UpdateMarketAssets} & \nfrref{NFR_Reliability} \\
+\rref{FR_ShowRealPrices} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
+\rref{FR_ShowRealPrices} & \nfrref{NFR_Usability} \\
+\rref{FR_ShowSimulationNotice} & \nfrref{NFR_Usability} \\
 \rref{FR_MktBuy} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability}, \nfrref{NFR_Usability}, \nfrref{NFR_Accessibility} \\
 \rref{FR_MktSell} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
 \rref{FR_MktAtomicTrade} & \nfrref{NFR_Accuracy}, \nfrref{NFR_Reliability} \\
@@ -3787,7 +3795,7 @@ specific individual workouts, the app uses activity that is already recorded by
 the user's phone health platform. A daily earning limit is
 enforced to discourage excessive exercise for virtual
 rewards (\scref{SC_HealthPlatform},
-\rref{FR_EarnCurrencyFromActivity}, \rref{FR_ActDailyCap}).
+\rref{FR_EarnCurrencyFromActivity}, \rref{FR_LimitDailyCurrency}).
 
 \subsection{Goals and Streaks}
 
@@ -3797,8 +3805,8 @@ wants to follow a specific activity target. Rest days are also
 included so users do not feel pressured to exercise every day
 to maintain their streak. Missing a goal does not reduce
 the user's currency or holdings
-(\rref{FR_ActGoal}, \rref{FR_ActGoalOptional},
-\rref{FR_ActRestDay}, \rref{FR_ActNoPenalty}).
+(\rref{FR_SetActivityGoal}, \rref{FR_SetActivityGoal},
+\rref{FR_ShowStreakWithRestDays}, \rref{FR_NoPenaltyForMissedGoal}).
 
 \subsection{Financial Education}
 
@@ -3820,7 +3828,7 @@ prices could create unrealistic trading results. The system
 therefore prevents trades using stale prices while the market
 is open and queues trades requested while the market is
 closed (\scref{SC_MarketData},
-\rref{FR_MktRealPrices},
+\rref{FR_ShowRealPrices},
 \rref{FR_MktNoStaleTrade},
 \rref{FR_MktQueueClosed}).
 
@@ -3891,7 +3899,7 @@ FitFolio may be extended to support wearable devices, such as the Apple Watch an
 \item[LC\refstepcounter{lcnum}\thelcnum\label{LC_thirdChange}:]
 \textbf{Market-data access}
 
-The market-data provider, price-update frequency, and selection of supported assets may change if the chosen service's request limits or costs prevent the planned use. The Development Plan identifies switching providers, reducing the update frequency, and limiting the asset list as possible responses. These changes would affect the provider choice in SC\ref{SC_MarketData}, the prices obtained under \rref{FR_MktRealPrices}, and the available assets represented by the Market Data entity in Table~\ref{tab:MajorDataEntities}. Changes to the update frequency would also need to account for the price-age display in \rref{FR_MktPriceAge} and the restriction on trading with stale prices in \rref{FR_MktNoStaleTrade}. Any reduction below the price-freshness or asset-coverage targets in Section~\ref{SecProductVision} would require an agreed revision to those targets and the affected requirements.
+The market-data provider, price-update frequency, and selection of supported assets may change if the chosen service's request limits or costs prevent the planned use. The Development Plan identifies switching providers, reducing the update frequency, and limiting the asset list as possible responses. These changes would affect the provider choice in SC\ref{SC_MarketData}, the prices obtained under \rref{FR_ShowRealPrices}, and the available assets represented by the Market Data entity in Table~\ref{tab:MajorDataEntities}. Changes to the update frequency would also need to account for the price-age display in \rref{FR_ShowRealPrices} and the restriction on trading with stale prices in \rref{FR_MktNoStaleTrade}. Any reduction below the price-freshness or asset-coverage targets in Section~\ref{SecProductVision} would require an agreed revision to those targets and the affected requirements.
 
 \item[LC\refstepcounter{lcnum}\thelcnum\label{LC_fourthChange}:] 
 \textbf{Historical market scenarios}
@@ -3965,25 +3973,25 @@ document and in the Hazard Analysis (HA).
 \texttt{SUPPORTED\_ACTIVITY\_TYPES} & Steps (walking and running), wheelchair pushes, cycling, swimming, and other workouts such as strength training or team sports (5 types, G5) & \rref{FR_EarnCurrencyFromActivity}, \rref{FR_EarnCurrencyFromActivity}, HA SEC-7\\
 \texttt{EARNING\_RATES} & 1 per 100 steps, 1 per 100 wheelchair pushes, and 1 per
   minute of cycling, swimming or another workout & \rref{FR_EarnCurrencyFromActivity}\\
-\texttt{MAX\_DAILY\_CURRENCY} & 300 & \rref{FR_EarnCurrencyFromActivity}, \rref{FR_ActDailyCap}, HA SAF-7\\
-\texttt{MIN\_TRADABLE\_STOCKS} & 50 (G4) & \rref{FR_MktAssetCount}\\
-\texttt{QUOTE\_CURRENCY} & US dollars (USD) & \rref{FR_MktOneCurrency}, HA SEC-27\\
+\texttt{MAX\_DAILY\_CURRENCY} & 300 & \rref{FR_EarnCurrencyFromActivity}, \rref{FR_LimitDailyCurrency}, HA SAF-7\\
+\texttt{MIN\_TRADABLE\_STOCKS} & 50 (G4) & \rref{FR_OfferTradableAssets}\\
+\texttt{QUOTE\_CURRENCY} & US dollars (USD) & \rref{FR_OfferTradableAssets}, HA SEC-27\\
 \texttt{SCENARIO\_START\_BALANCE} & 10,000 & \rref{FR_MktScenarioStart}\\
-\texttt{QUOTE\_STALENESS\_LIMIT} & 15 minutes (G4) & \rref{FR_MktPriceAge},
+\texttt{QUOTE\_STALENESS\_LIMIT} & 15 minutes (G4) & \rref{FR_ShowRealPrices},
   \rref{FR_MktNoStaleTrade}, HA SEC-2, SEC-3\\
 \texttt{FEEDBACK\_THRESHOLD} & 5\% & \rref{FR_LearnValueChange}, \rref{FR_RemindSend}\\
 \texttt{CONCENTRATION\_LIMIT} & 50\% & \rref{FR_LearnConcentration}\\
 \texttt{KNOWLEDGE\_CHECK\_\allowbreak PASS\_MARK} & 70\% & \rref{FR_LearnProgress}\\
 \texttt{DEFAULT\_REMINDER\_PERIOD} & 9:00 to 20:00 in the user's time zone & \rref{FR_RemindInPeriods}, HA SAF-6\\
-\texttt{REST\_DAYS\_PER\_PERIOD} & 2 & \rref{FR_ActRestDay}, HA SAF-1\\
-\texttt{STREAK\_PERIOD} & calendar week (Monday to Sunday) in the user's time zone & \rref{FR_ActRestDay}, HA SAF-1\\
-\texttt{GOAL\_REVIEW\_PERIOD} & 7 & \rref{FR_ActNoAutoGoal}, HA SAF-4\\
+\texttt{REST\_DAYS\_PER\_PERIOD} & 2 & \rref{FR_ShowStreakWithRestDays}, HA SAF-1\\
+\texttt{STREAK\_PERIOD} & calendar week (Monday to Sunday) in the user's time zone & \rref{FR_ShowStreakWithRestDays}, HA SAF-1\\
+\texttt{GOAL\_REVIEW\_PERIOD} & 7 & \rref{FR_SetActivityGoal}, HA SAF-4\\
 \texttt{MAX\_GOAL\_INCREASE} & 10\% & HA SAF-5\\
 \texttt{MILESTONES} & Streaks of 7, 30 and 100 days, and 1,000, 10,000 and
-  100,000 currency earned in total & \rref{FR_ActMilestone}, \rref{FR_RemindSend}\\
-\texttt{MAX\_DAILY\_STEPS} & 150,000 & \rref{FR_ActPlausible}, HA SEC-1\\
-\texttt{MAX\_DAILY\_PUSHES} & 100,000 & \rref{FR_ActPlausible}, HA SEC-1\\
-\texttt{MAX\_WORKOUT\_DURATION} & 12 hours & \rref{FR_ActPlausible}, HA SEC-1\\
+  100,000 currency earned in total & \rref{FR_ShowMilestones}, \rref{FR_RemindSend}\\
+\texttt{MAX\_DAILY\_STEPS} & 150,000 & \rref{FR_RejectImplausibleActivity}, HA SEC-1\\
+\texttt{MAX\_DAILY\_PUSHES} & 100,000 & \rref{FR_RejectImplausibleActivity}, HA SEC-1\\
+\texttt{MAX\_WORKOUT\_DURATION} & 12 hours & \rref{FR_RejectImplausibleActivity}, HA SEC-1\\
 \texttt{SESSION\_TIMEOUT} & 14 days & HA SEC-17\\
 \texttt{DATA\_DELETION\_PERIOD} & 30 days & HA SEC-18\\
 \texttt{SYNC\_LOOKBACK\_PERIOD} & 7 days & HA SEC-20\\
