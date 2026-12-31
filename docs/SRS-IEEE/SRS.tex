@@ -1887,6 +1887,14 @@ The live market is the simulated market that follows current real prices. A mark
   {(HA SAF-8) Before the user's first trade, the system shall show a notice saying that the market is simulated, that virtual currency and holdings have no real value, and that nothing in \progname{} is financial advice. The system shall not complete the first trade until the user acknowledges the notice.}
   {A new test user who tries their first trade sees the notice and cannot complete the trade until they acknowledge it. A trade request that reaches the server before then is refused. The notice has all three statements, which are that the market is simulated, that currency and holdings have no real value, and that nothing in \progname{} is financial advice.}
   {\srref{SR_NotAdvice}, \ucref{UC_BuyAsset}, G4}
+\freq{FR_BuyAndSellShares}
+  {The system shall let the user buy whole shares of an asset with virtual currency, and sell whole shares of an asset they hold for virtual currency.}
+  {While a test asset's market is open, a test user with enough currency buys one share of it. Their balance goes down by the price shown when they confirmed the trade, and their holding of it goes up by one. A test user who holds one share of it sells it. Their balance goes up by the price shown when they confirmed the trade, and their holding of it goes down by one.}
+  {\srref{SR_RiskFree}, \srref{SR_LearnByDoing}, \ucref{UC_BuyAsset}, G4}
+\freq{FR_RecordTradeFullyAndOnce}
+  {The system shall record each trade in full, changing both the currency balance and the holdings, or not at all. It shall reject a purchase that costs more than the user's balance and a sale of more shares than the user holds. When the same trade request is sent more than once, the system shall record the trade only once.}
+  {A test trade that is interrupted before it completes leaves the balance and holdings unchanged, and a completed trade changes both. A purchase that costs more than the balance, or a sale of more shares than are held, is rejected and changes neither. When a test user submits a trade and the same request is sent again, such as on a retry after a dropped connection, exactly one trade is recorded.}
+  {\srref{SR_RealMarket}, \ucref{UC_BuyAsset}, G4, Hazard Analysis SEC-5 and SEC-6}
 \end{itemize}
 
 
