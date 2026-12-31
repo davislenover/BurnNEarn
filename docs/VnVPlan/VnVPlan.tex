@@ -95,8 +95,8 @@ Dec 31, 2026 & Davis Lenover & Added Section 5.2 tests for daily rewards,
   duplicate rewards and the sync window (ut-act-1 to 3) (\#358).\\
 Dec 31, 2026 & Davis Lenover & Added quote and share quantity tests
   (ut-mkt-1 to 3) (\#358).\\
-Dec 31, 2026 & Davis Lenover & Added the default reminder window test
-  \mbox{(ut-remind-1)} in 5.2 (\#358).\\
+Dec 31, 2026 & Davis Lenover & Added reminder and step sync tests
+  (ut-remind-1, ut-api-1) (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -200,7 +200,8 @@ An identifier is a prefix followed by a number, such as FR12 or test-act-5.
 \noindent The middle part of a test identifier names its area: \texttt{acct}
 (Accounts and Profile), \texttt{act} (Activity and Rewards), \texttt{mkt}
 (Simulated Market and Portfolio), \texttt{learn} (Learning and Feedback),
-\texttt{social} (Social Feed), \texttt{remind} (Reminders and Settings), and
+\texttt{social} (Social Feed), \texttt{remind} (Reminders and Settings),
+\texttt{api} (API Service), and
 \texttt{nfr} (Non-functional Requirements, Section 4.2). In an \texttt{nfr}
 identifier, the next part names the quality tested, as in test-nfr-accuracy-1.
 
@@ -4762,6 +4763,44 @@ outputs specified in each test.
    3.~Call \texttt{handleEvents} with the generated event.\par
    4.~Verify that exactly one reminder is scheduled at the expected time
    using the mock notification service.}
+
+\unitcase
+  [The frontend validates responses received from the backend to prevent
+   incorrectly formatted currency values from being displayed to users.]
+  {ut-api-1 (M24) Step synchronization response validation}
+  {MIS M23--M24, NFR1, SEC-30}
+  {Jest}
+  {A mock backend returning an otherwise valid HTTP 200 response for
+   8,421 synchronized steps.}
+  {The \texttt{cash\_balance} field in each response below.}
+  {Acceptance or rejection of the step synchronization response.\par\smallskip
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcl@{}}
+     \toprule
+     \textbf{Cash balance} & \textbf{Expected Output} & \textbf{Scenario} \\
+     \midrule
+     \texttt{"84.0000"}  & Accepted & Valid currency format \\
+     \texttt{84}         & Rejected & Numeric representation \\
+     \texttt{"84.00"}    & Rejected & Insufficient decimal places \\
+     \texttt{"84.00000"} & Rejected & Excessive decimal places \\
+     \texttt{"-84.0000"} & Rejected & Negative balance \\
+     \bottomrule
+   \end{tabular*}\par\smallskip}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item M23 specifies that currency values are transmitted as strings
+       with exactly four decimal places.
+     \item M24 requires the frontend to validate the response before
+       accepting it.
+     \item NFR1 and SEC-30 require accurate currency representation.
+     \item Varying only \texttt{cash\_balance} isolates currency format
+       validation.
+   \end{itemize}}
+  {1.~Configure the mock backend to return each specified balance.\par
+   2.~Call \texttt{sendTodaysSteps} with 8,421 steps.\par
+   3.~Verify that the correctly formatted response is returned unchanged.\par
+   4.~Verify that each invalid response raises an error indicating an
+   invalid step synchronization response.}
 
 \bibliographystyle{plainnat}
 
