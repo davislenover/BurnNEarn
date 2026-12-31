@@ -1960,6 +1960,14 @@ Fitness & Each supported activity type, active minutes, rest day, streak\\
   {When one holding is more than \texttt{CONCENTRATION\_LIMIT} of the user's portfolio value, the system shall show the user an explanation of diversification.}
   {A test portfolio with one holding above \texttt{CONCENTRATION\_LIMIT} of its value shows the explanation, and the explanation names no asset to buy or sell (Hazard Analysis SAF-9).}
   {\srref{SR_LearnFromDecisions}, \srref{SR_NotAdvice}, G1, Hazard Analysis SAF-9}
+\freq{FR_KnowledgeChecksWithResults}
+  {The system shall provide a knowledge check for each core concept in Table~\ref{TblCoreConcepts}. When the user finishes a knowledge check, the system shall show which of their answers were correct, and explain the correct answer to each question they got wrong.}
+  {For every core concept in Table~\ref{TblCoreConcepts}, a tester can start a knowledge check on it. A test user who gets one question wrong sees that question marked incorrect, together with the explanation of its correct answer.}
+  {\srref{SR_LearnByDoing}, \srref{SR_LearnFromDecisions}, G1}
+\freq{FR_ShowLearningProgress}
+  {The system shall show the user their learning progress. A knowledge check is passed when at least \texttt{KNOWLEDGE\_CHECK\_\allowbreak PASS\_MARK} of its answers are correct.}
+  {After a test user views a concept explanation and passes a knowledge check, both appear in their learning progress. A knowledge check with exactly \texttt{KNOWLEDGE\_CHECK\_\allowbreak PASS\_MARK} of its answers correct is passed, and one with fewer is not.}
+  {\srref{SR_SeeProgress}, G1, G2}
 \end{itemize}
 
 
