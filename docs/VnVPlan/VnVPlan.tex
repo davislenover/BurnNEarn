@@ -86,8 +86,9 @@ Nov 2, 2026 & Preston Grewal & Added Sections 3, 3.1, 4.2, 4.3, 6.1, and 8 (Q3 \
 Nov 2, 2026 & Farid Bastoros & Reflection Q1, Q3 and Q4.\\
 Nov 2, 2026 & Davis Lenover & Reflection Q1.\\
 Dec 31, 2026 & Davis Lenover & Added unit tests for minimum password
-  length (ut-acct-1), age confirmation (ut-acct-2), and username
-  uniqueness (ut-acct-3) to Section 5.2 (\#358).\\
+  length (ut-acct-1), age confirmation (ut-acct-2), username
+  uniqueness (ut-acct-3), and password storage and verification
+  (ut-acct-4) to Section 5.2 (\#358).\\
 \bottomrule
 \end{xltabular}
 
@@ -3978,6 +3979,28 @@ Revision~0.
    2.~Assert that both existing username variants are rejected.\par
    3.~Verify that \texttt{Jordan\_Test} is stored with its original
    capitalization.}
+
+\unitcase
+  {ut-acct-4 (M8) Password storage and verification}
+  {FR4, Hazard Analysis C9}
+  {pytest}
+  {A test account created with password \texttt{Walk2026run}.}
+  {\texttt{Walk2026run}, \texttt{Walk2026ruN}.}
+  {A valid password hash is stored. Verification returns \texttt{true},
+   \texttt{false}, respectively.}
+  {\begin{itemize}
+     \setlength{\itemsep}{0pt}
+     \setlength{\parskip}{0pt}
+     \item C9 specifies that passwords are stored as hashes.
+     \item FR4 requires correct passwords to be accepted and incorrect
+       passwords to be rejected.
+     \item The inputs differ by a single uppercase character to detect
+       case-insensitive password comparisons.
+   \end{itemize}}
+  {1.~Verify that the stored password conforms to the expected hash format.\par
+   2.~Pass both inputs and the stored hash to the password verification
+   function.\par
+   3.~Assert that only the original password is accepted.}
 
 \bibliographystyle{plainnat}
 
